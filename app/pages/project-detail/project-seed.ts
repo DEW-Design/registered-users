@@ -166,7 +166,7 @@ function occurrenceRecord(o: SearchOccurrence & { type: "Individual" | "Populati
     code: o.id,
     kind: "occurrence",
     type: o.type,
-    name: o.commonName,
+    name: o.species,
     scientificName: o.species,
     family: o.family,
     group: o.group,
@@ -180,7 +180,7 @@ function occurrenceRecord(o: SearchOccurrence & { type: "Individual" | "Populati
     sections: occurrenceSections({
       type: o.type,
       code: o.id,
-      name: o.commonName,
+      name: o.species,
       description: NP,
       comment: NP,
       legacy: NP,
@@ -204,7 +204,8 @@ function occurrenceRecord(o: SearchOccurrence & { type: "Individual" | "Populati
 }
 
 function observationRecord(ob: SearchObservation, type: "Individual" | "Population" | "Non-biotic" | "Community", parentId: string, note: string | undefined): SurveyRecord {
-  const name = type === "Non-biotic" || type === "Community" ? ob.commonName : `${ob.commonName} observation`;
+  // An observation of a species starts on the scientific name, as a new one does (the business, 1 Dec 2026); a Non-biotic or Community record has no species and keeps its own name.
+  const name = type === "Non-biotic" || type === "Community" ? ob.commonName : ob.species;
   return {
     id: `observation:${ob.id}`,
     code: ob.id,

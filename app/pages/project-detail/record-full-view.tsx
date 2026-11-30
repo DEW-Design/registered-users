@@ -614,12 +614,12 @@ export function RecordFullView({
                   {panel && <span className="font-normal normal-case tracking-normal">, {record.code}</span>}
                 </span>
               </p>
-              <h1 className={cx("font-semibold text-balance text-primary", panel ? "text-xl" : "text-2xl")}>
+              <h1 className={cx("font-semibold text-balance text-primary", panel ? "text-xl" : "text-2xl", !isNew && record.scientificName === record.name && "italic")}>
                 {isNew
                   ? `New ${(record.kind === "event" ? record.type : `${record.type} ${record.kind}`).toLowerCase()}`
                   : record.name}
               </h1>
-              {record.scientificName && (
+              {record.scientificName && record.scientificName !== record.name && (
                 <p className="text-base text-tertiary italic">
                   {record.scientificName}
                 </p>

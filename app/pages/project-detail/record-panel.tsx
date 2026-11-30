@@ -818,8 +818,8 @@ export function RecordPanel({
                   </span>
                 </span>
               </p>
-              <h2 className="text-xl font-semibold text-balance text-primary">{record.name}</h2>
-              {record.scientificName && (
+              <h2 className={cx("text-xl font-semibold text-balance text-primary", record.scientificName === record.name && "italic")}>{record.name}</h2>
+              {record.scientificName && record.scientificName !== record.name && (
                 <p className="text-sm text-tertiary italic">{record.scientificName}</p>
               )}
               <div className="pt-1">

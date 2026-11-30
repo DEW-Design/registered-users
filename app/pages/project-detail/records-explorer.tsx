@@ -420,6 +420,7 @@ export function RecordsExplorer({
               r.id === treeSelectedKey
                 ? "text-brand-secondary"
                 : "text-secondary",
+              r.scientificName === r.name && "italic",
             )}
           >
             {r.name}
@@ -713,11 +714,11 @@ export function RecordsExplorer({
                         </Table.Cell>
                         <Table.Cell>
                           <div className="flex min-w-0 flex-col">
-                            <span className="flex items-center gap-2 text-sm font-medium text-primary">
+                            <span className={cx("flex items-center gap-2 text-sm font-medium text-primary", r.scientificName === r.name && "italic")}>
                               {r.name}
                               <FlagMarker count={flagCounts.get(r.id) ?? 0} />
                             </span>
-                            {r.scientificName && (
+                            {r.scientificName && r.scientificName !== r.name && (
                               <span className="text-xs text-tertiary italic">
                                 {r.scientificName}
                               </span>

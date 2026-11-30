@@ -845,3 +845,6 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-01] Audit log row alignment and timestamp; exports carry a timestamp in the file name - `2026-12-01-27-audit-log-row-alignment-and-timestamp-exports-carry.md`
 - [2026-12-01] The project audit log is the whole life of the project, and flows through from the other screens - `2026-12-01-28-the-project-audit-log-is-the-whole-life.md`
 - [2026-12-01] Once a species is nominated, the project says where the nomination stands - `2026-12-01-29-once-a-species-is-nominated-the-project-says.md`
+- [2026-12-01] An occurrence population has the same voucher as an individual: all nine concepts - `2026-12-01-32-an-occurrence-population-has-the-same-voucher-as.md`
+- [2026-12-01] Occurrences are named by their scientific name, and an observation starts on it - `2026-12-01-33-occurrences-are-named-by-their-scientific-name-and.md`
+- [2026-12-01] A hidden screen-reader span no longer makes the whole page scroll - `2026-12-01-34-a-hidden-screen-reader-span-no-longer-makes.md`
