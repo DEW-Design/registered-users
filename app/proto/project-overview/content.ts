@@ -66,10 +66,9 @@ function factsFor(key: RestrictionTypeKey, p: ProjectState): Fact[] {
   if (key === "embargo") {
     const e = r.embargo;
     return [
-      ...fact("Embargo type", e.types.map((t) => (t === "other" ? e.typeOther || "Other" : EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label)).join(", ")),
+      ...fact("Embargo type", e.types.map((t) => EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t).join(", ")),
       ...fact("Justification", e.reason),
       ...fact("Ends", day(e.endDate)),
-      ...fact("After the embargo ends", e.afterEmbargo),
     ];
   }
   if (key === "species")

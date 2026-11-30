@@ -196,7 +196,7 @@ export function NtDetail({
         </TabPanel>
 
         <TabPanel id="history" className="p-6">
-          <AuditLog id={n.id} idLabel="Notification ID" items={milestones(n.history, { label: "Activated", is: (e) => ["Created", "Turned on", "Enabled"].includes(e.action) }, { created: n.createdAt, updated: n.updatedAt })} changeCount={n.history.length}>
+          <AuditLog id={n.id} idLabel="Notification ID" items={milestones(n.history, { label: "Activated", is: (e) => ["Created", "Turned on", "Enabled"].includes(e.action) }, { created: n.createdAt, updated: n.updatedAt })}>
             <Card>
               {[...n.history].reverse().map((e, i) => (
                 <RecordRow key={`${e.at}-${i}`} label={formatDateTime(e.at)}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FC } from "react";
+import { Fragment, useState, type FC } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { SubmenuTrigger } from "react-aria-components";
 import { Bell01, ChevronDown, Database01, Feather, FileCheck02, FileLock01, Folder, Plus, Upload01, UserPlus01 } from "@untitledui/icons";
@@ -8,7 +8,7 @@ import { Button } from "@/components/base/buttons/button";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { ChooseProjectModal } from "@/app/pages/_shared/dataset-upload/choose-project-modal";
 import { createMenuItemsForRole, type CreateItemId } from "@/lib/create-menu";
-import { useCurrentCreateContext } from "@/lib/create-context";
+import { useCurrentCreateContext, type CreateContext, type CreateContextItem } from "@/lib/create-context";
 import { useRoleHref } from "@/lib/use-role-href";
 import { useUserRole } from "@/lib/use-user-role";
 
@@ -31,6 +31,18 @@ const itemIcons: Record<CreateItemId, FC<{ className?: string }>> = {
   "ctrl-vocab": Database01,
   notification: Bell01,
 };
+
+/** The page's items in the groups they name (`group`), in order, each under its heading; an item with none is under the page's own title. */
+function groupsOf(context: CreateContext): { title: string; items: CreateContextItem[] }[] {
+  const groups: { title: string; items: CreateContextItem[] }[] = [];
+  for (const item of context.items) {
+    const title = item.group ?? context.title;
+    const last = groups[groups.length - 1];
+    if (last?.title === title) last.items.push(item);
+    else groups.push({ title, items: [item] });
+  }
+  return groups;
+}
 
 export function CreateMenu() {
   const role = useUserRole();
@@ -72,28 +84,41 @@ export function CreateMenu() {
           >
             {here ? (
               <>
-                <Dropdown.Section>
-                  <Dropdown.SectionHeader className={heading}>{here.title}</Dropdown.SectionHeader>
-                  {here.items.map((item) =>
-                    item.children ? (
-                      // An item with types opens them beside it, as the record's own Add menu does.
-                      <SubmenuTrigger key={item.id}>
-                        <Dropdown.Item id={`here:${item.id}`} icon={item.icon} label={item.label} />
-                        <Dropdown.Popover placement="start top" className="w-52">
-                          <Dropdown.Menu aria-label={`Add ${item.label.toLowerCase()}`} onAction={(key) => here.onAction(item.id, String(key))}>
-                            {item.children.map((child) => (
-                              <Dropdown.Item key={child.id} id={child.id} label={child.label} />
-                            ))}
-                          </Dropdown.Menu>
-                        </Dropdown.Popover>
-                      </SubmenuTrigger>
-                    ) : (
-                      <Dropdown.Item key={item.id} id={`here:${item.id}`} icon={item.icon} label={item.label} />
-                    ),
-                  )}
-                </Dropdown.Section>
-                {general.length > 0 && <Dropdown.Separator />}
-                {general}
+                {/* The page's items in groups, each under its own heading (the designer, 1 Dec 2026: "these could be grouped better"), then what can be added anywhere under its own. */}
+                {groupsOf(here).map((group, i) => (
+                  <Fragment key={group.title}>
+                    {i > 0 && <Dropdown.Separator />}
+                    <Dropdown.Section>
+                      <Dropdown.SectionHeader className={heading}>{group.title}</Dropdown.SectionHeader>
+                      {group.items.map((item) =>
+                        item.children ? (
+                          // An item with types opens them beside it, as the record's own Add menu does.
+                          <SubmenuTrigger key={item.id}>
+                            <Dropdown.Item id={`here:${item.id}`} icon={item.icon} label={item.label} />
+                            <Dropdown.Popover placement="start top" className="w-52">
+                              <Dropdown.Menu aria-label={`Add ${item.label.toLowerCase()}`} onAction={(key) => here.onAction(item.id, String(key))}>
+                                {item.children.map((child) => (
+                                  <Dropdown.Item key={child.id} id={child.id} label={child.label} />
+                                ))}
+                              </Dropdown.Menu>
+                            </Dropdown.Popover>
+                          </SubmenuTrigger>
+                        ) : (
+                          <Dropdown.Item key={item.id} id={`here:${item.id}`} icon={item.icon} label={item.label} />
+                        ),
+                      )}
+                    </Dropdown.Section>
+                  </Fragment>
+                ))}
+                {general.length > 0 && (
+                  <>
+                    <Dropdown.Separator />
+                    <Dropdown.Section>
+                      <Dropdown.SectionHeader className={heading}>Anywhere</Dropdown.SectionHeader>
+                      {general}
+                    </Dropdown.Section>
+                  </>
+                )}
               </>
             ) : (
               general

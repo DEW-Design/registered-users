@@ -87,8 +87,11 @@ A change to `components/**`, a page, a token, or a `/test-*` screen is done only
 9. Behaviour in its home (§1.10): any behaviour another screen could want (a scrollbar, a dismiss, a cut, a drag) was
    looked for in `components/**` first and, if it is new, built there with the designer's override, not in a
    screen, in `app/pages/_shared` or in the layout. The report says where each behaviour lives.
+10. Saved data (§5.7): a change to what project creation, dataset upload or a record saves reached the code's own sample
+    data and every store that holds the old shape, and was proved with old-shaped data put into localStorage. The report
+    says which stores were checked and which screens were not reachable.
 
-- **Enforcement:** `REVIEW` (item 3 is `AUTO`).
+- **Enforcement:** `REVIEW` (item 3 is `AUTO`; item 10 is `AUTO` for the version and the migration, §5.7).
 
 ### §0.7 Proactive, not reactive
 
@@ -643,6 +646,28 @@ placeholder, so nobody meets a blank box and has to guess the kind, the register
 - **Enforcement:** `REVIEW`. A first occurrence, so no `AUTO` check yet (0.8): whether a field composes text or edits a value it already holds is a judgement from the screen, and a count of `<TextArea` without `placeholder` would flag
   the exempt ones. It is named here as a recurring pattern: when a form is restructured or a field replaced, the first thing to check is that the new one kept the old one's placeholder.
 
+### §2.19 Fields that belong to a choice sit under it, on a guide line
+
+Where a choice (a checkbox or a radio) opens fields of its own, those fields are one group under the choice: the methodology picker under Systematic, the type of analysis under Analysis/Reporting, the
+description under Other. They are drawn the same way wherever a choice opens fields, in every form, edit card and component.
+
+- **MUST** put the group directly under the choice's label and hint, in `NESTED_FIELDS` (`app/pages/_shared/nested-fields.ts`): a 2px guide line in the border colour hanging from the middle of the checkbox
+  (7px in; the checkbox is 16px) and the fields starting 40px past it, 16px past the label's text, with the group's own gap between its fields and 16px under it before the next choice.
+- **MUST** apply it to every choice in a list that opens fields, not to some of them: a list where Systematic and Analysis/Reporting hang from the line and Other is indented another way reads as a fault, and
+  is one.
+- **MUST NOT** indent such a group with padding alone (`pl-6`, `ml-6`), a card, a different line or a different depth. **MUST NOT** copy the classes: import the constant, so a change is made once.
+- **A component that draws a choice with fields** (`components/**`) takes the treatment itself, as an opt-in that is on for that kind of choice (1.6, 1.10), so a screen never has to remember it.
+- **Applies to** a choice that is a control of the form (a checkbox or radio that reveals fields). It does not apply to a list's rows, to a field's own hint, or to fields that are always shown.
+- **Checked live, with numbers.** The 0.6 item 4 pass reads, for each choice in a list that opens fields, the left edge of its guide line, its border width (2px) and its padding (40px), and shows that they are
+  the same in every group of the list (Add Project's Methodology: three groups, all starting at the same x).
+- **Origin:** the methodology groups were given the guide line on 19 Nov 2026 (the designer: "make the indent visually pleasing"); on 30 Nov 2026 Other's text area was found indented another way (`pl-6`), and
+  the designer, naming it a behaviour inconsistency: "the way we indent input fields when we select methodology and analysis/reporting we need to apply the indent to the other methodology field as well", and
+  asked that it be logged to apply to any other components in future.
+- **Open:** Restrictions' "Other restrictions" text area (`form-sections.tsx`, under its checkbox) still has the plain `pl-6` indent; it was not named, so it is unchanged, and it is the first thing this clause
+  would change. Whether the project page's edit cards have a choice that opens fields is unchecked.
+- **Enforcement:** `REVIEW`. The same inconsistency has now been found twice (0.8), but which fields belong to a choice is a judgement of the form, not something a pattern in the source can find, so no `AUTO` check
+  is added. It is named here as a recurring pattern: the first thing to check in any choice that opens fields, new or changed, is that it uses `NESTED_FIELDS`.
+
 ---
 
 ## PART IV - THE SHELL (persona-consistent)
@@ -683,8 +708,12 @@ The header has one "Add" button (Jira-style). What it offers comes from `lib/cre
 the role-access matrix. MUST NOT add a separate creation button to a header.
 
 **The menu is contextual (designer, 11 Nov 2026).** A page that has things of its own to add tells the menu (`useCreateContext`, `lib/create-context.ts`), and the menu lists them first, under a heading that says where they
-go ("This project"), then a divider, then the general list. A page that says nothing gets the general list alone, as before. The project page is the first: Dataset, Attachments, Events, Occurrences and Observations (each
-opening its types beside it, as a record's own Add menu does), and Restriction.
+go ("This project"), then a divider, then the general list, under a heading of its own ("Anywhere"). A page that says nothing gets the general list alone, as before. The project page is the first: Upload a dataset, Add attachment(s) and
+Add a restriction (named as the actions they are, designer, 1 Dec 2026), then its records, Events, Occurrences and Observations (each opening its types beside it, as a record's own Add menu does), under "Records in this project".
+
+**The page's items are in groups, each under its heading (designer, 1 Dec 2026: "these could be grouped better").** An item names its group (`group`); items that share one are together, in the order the page gives them, and the
+menu draws each heading once with a divider between groups. An item with no group is under the page's own title. A page MUST group what it adds by what it is (what is added to the thing itself; the records inside it), not list
+everything under one heading.
 
 - MUST NOT draw a second Add button for a page, and MUST NOT write a page's items into `CreateMenu` or the header: the page registers them and they go when the page does.
 - **Every item is one the page already has a control for.** It is offered on the same test as that control (the role, the feature, the state: Restriction only while a kind is left to add and no card is being edited), and
@@ -1504,6 +1533,27 @@ New information is appended after what is there. Nothing is lost, replaced or re
   repeats before the check existed, are named in the contracts, and are not renumbered), `AUTO §5.5` (a clause
   in the scope map is missing from `CONTRACTS.md`, or has no scope), `REVIEW` for the rest, including the order
   in item 6.
+
+### §5.7 Saved data keeps up with the code
+
+What a person saves in this browser (a project made through Add Project, a draft, a dataset, a record added to a project, a vocabulary, a flagged concept) outlives the code that wrote it. A change to what is saved reaches that data as it
+reaches the sample data, including a project or dataset created or added before the change (designer, 1 Dec 2026).
+
+- **MUST** carry a change to a vocabulary, an option list, a field (added, removed, renamed) or the meaning of a value into (1) the code's own sample and mock data and (2) every persisted store that holds the old shape, in the same task.
+  MUST NOT leave a person's saved data reading the old way beside the new.
+- **How.** A read-time migration where the data is read through one door (`deserializeForm`, `form-storage.ts`: created projects and Add Project drafts), or a zustand `version` bump with a `migrate` (datasets, records added to a project,
+  vocabularies, flagged concepts). A value that has gone is mapped to its nearest current one, or dropped, and the decision file says which and why; a field that is new is added, empty, after its neighbour. Saved data is never rewritten by hand,
+  and a migration is safe to run again.
+- **Every persisted store declares its `version`, and one at 2 or more defines `migrate`.** zustand throws away a saved value whose version differs when the store has no `migrate`, and does not migrate a value that carries no numeric
+  `version` (a store with no `version` option saves 0, so the first bump to 1 needs a `migrate` too).
+- **History is not migrated.** An audit log records what an edit said at the time and is append-only (5.1).
+- **Proved, not assumed.** The 0.6 item 4 pass puts old-shaped payloads into localStorage, in the shape the store saved (`{ state, version }`), and reads them back through the real stores and screens, and shows that data already current
+  comes back unchanged. A screen no role can open in an edition is read through its store, and the report says so (0.5).
+- **Origin:** the embargo types became four, Occurrence status two, and an occurrence gained two fields (1 Dec 2026); the code's own sample data had been changed and what projects, datasets and records the browser already held had not. The
+  designer: "any changes we've made to the project creation / dataset upload should also flow downstream to all mock data / data we created in the browser for consistency ... even if the project / dataset uploads were created / added
+  retrospectively", and, asked whether it should be a clause with a check: "Yep, that should be a system thing too."
+- **Enforcement:** `AUTO §5.7a` (a persisted store with no `version`), `AUTO §5.7b` (a store at version 2 or more with no `migrate`); `REVIEW` for the rest: whether a change to a stored shape moved the version and wrote its migration is a
+  judgement from the diff, not a name a script can find, so it is named here as a recurring pattern and is the first thing to check in any change to a `*-store.ts`, `form-storage.ts` or a type that a store keeps.
 
 ---
 

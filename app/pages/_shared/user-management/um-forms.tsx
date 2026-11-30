@@ -291,8 +291,8 @@ export function AddUserForm({ onCancel, onSubmit, initial }: { onCancel: () => v
           <>
             <FormRow title="Name" required>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input label="First name" isRequired value={s.firstName} onChange={(v) => patch({ firstName: v })} isInvalid={err("details", !!s.firstName.trim())} hint={err("details", !!s.firstName.trim()) ? "Enter a first name" : undefined} />
-                <Input label="Last name" isRequired value={s.lastName} onChange={(v) => patch({ lastName: v })} isInvalid={err("details", !!s.lastName.trim())} hint={err("details", !!s.lastName.trim()) ? "Enter a last name" : undefined} />
+                <Input label="First name" placeholder="Olivia" isRequired value={s.firstName} onChange={(v) => patch({ firstName: v })} isInvalid={err("details", !!s.firstName.trim())} hint={err("details", !!s.firstName.trim()) ? "Enter a first name" : undefined} />
+                <Input label="Last name" placeholder="Wyatt" isRequired value={s.lastName} onChange={(v) => patch({ lastName: v })} isInvalid={err("details", !!s.lastName.trim())} hint={err("details", !!s.lastName.trim()) ? "Enter a last name" : undefined} />
               </div>
               <Input label="Display name / alias" placeholder="Their preferred name, if different" value={s.displayName} onChange={(v) => patch({ displayName: v })} />
             </FormRow>

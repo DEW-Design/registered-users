@@ -98,7 +98,7 @@ export function projectRowFor({ project, seq, seed }: ReportProject, permitNumbe
   }
 
   const speciesName = (id: string) => REGISTRATION_SPECIES.find((s) => s.id === id)?.commonName ?? id;
-  const embargoTypes = on("embargo") ? r.embargo.types.map((t) => (t === "other" ? r.embargo.typeOther || "Other" : (EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t))) : [];
+  const embargoTypes = on("embargo") ? r.embargo.types.map((t) => EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t) : [];
 
   return {
     id: project.id,

@@ -614,6 +614,7 @@ export function RecordsExplorer({
                 <TreeView
                   aria-label="Project records"
                   showConnectors
+                  chevronHover
                   size="md"
                   selectionMode="none"
                   expandedKeys={

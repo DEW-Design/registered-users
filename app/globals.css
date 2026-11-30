@@ -382,6 +382,12 @@
   --ui-text-accent-tertiary:         var(--color-accent-600);
   --ui-text-error-primary:           var(--color-error-600);
   --ui-text-error-primary_hover:     var(--color-error-700);
+  /* An alert's own words (AlertFullWidth, 1 Dec 2026): a warning or an error alert reads in its colour, the title the stronger step. Steps 800 and 700, not 700 and 600 as the brand alert has, because
+     warning-600 on warning-50 is 3.3 to 1 and error-600 on error-50 is 4.4 to 1, under the 4.5 to 1 text needs; 800 and 700 are 7.2 and 5.2 (warning), 8.0 and 6.1 (error). */
+  --ui-text-alert-warning-title:     var(--color-warning-800);
+  --ui-text-alert-warning-body:      var(--color-warning-700);
+  --ui-text-alert-error-title:       var(--color-error-800);
+  --ui-text-alert-error-body:        var(--color-error-700);
   --ui-text-tooltip-supporting-text: var(--color-gray-400);
 
   /* Ring / Border */
@@ -498,6 +504,10 @@
 @utility text-accent-tertiary         { color: var(--ui-text-accent-tertiary); }
 @utility text-error-primary           { color: var(--ui-text-error-primary); }
 @utility text-error-primary_hover     { color: var(--ui-text-error-primary_hover); }
+@utility text-alert-warning-title     { color: var(--ui-text-alert-warning-title); }
+@utility text-alert-warning-body      { color: var(--ui-text-alert-warning-body); }
+@utility text-alert-error-title       { color: var(--ui-text-alert-error-title); }
+@utility text-alert-error-body        { color: var(--ui-text-alert-error-body); }
 @utility text-tooltip-supporting-text { color: var(--ui-text-tooltip-supporting-text); }
 /* text-fg-*, text-featured-icon-light-fg-*, border-fg-*, and bg-fg-brand-primary
    are real @theme colours (see "Foreground colours" above) - Tailwind

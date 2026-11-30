@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { DropZone, FileTrigger, Text, type DropZoneProps } from "react-aria-components";
 import { CheckCircle, File05, Trash01, Upload01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
@@ -36,6 +36,8 @@ export interface QueuedFile {
   status: "uploading" | "complete" | "error";
   /** The headings of each visible sheet, once read. Absent until then, and when the file could not be read as a workbook. */
   sheets?: SheetColumns[];
+  /** Which template upload of the form the file was added to (`TemplateUploadCard`), where the form has several. */
+  slot?: string;
 }
 
 /** The queue's state and the reading of each file. */
@@ -47,12 +49,13 @@ export function useFileQueue(accepts: Accepts = "spreadsheets") {
   const patch = useCallback((id: string, change: Partial<QueuedFile>) => setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, ...change } : f))), []);
 
   const add = useCallback(
-    (incoming: File[]) => {
+    (incoming: File[], slots?: string[]) => {
       const ofType = incoming.filter((f) => isAcceptedFile(f.name, accepts));
       const accepted = ofType.filter((f) => isSpreadsheet(f.name) || f.size <= UNSTRUCTURED_MAX_BYTES);
       setRejection({ type: incoming.filter((f) => !isAcceptedFile(f.name, accepts)).map((f) => f.name), size: ofType.filter((f) => !accepted.includes(f)).map((f) => f.name) });
       if (accepted.length === 0) return;
-      const entries = accepted.map((file) => ({ file, entry: { id: `file-${(counter.current += 1)}`, name: file.name, size: file.size, loaded: 0, status: "uploading" as const } }));
+      // `slots` names, for each accepted file in order, the template upload it belongs to.
+      const entries = accepted.map((file, i) => ({ file, entry: { id: `file-${(counter.current += 1)}`, name: file.name, size: file.size, loaded: 0, status: "uploading" as const, ...(slots?.[i] ? { slot: slots[i] } : {}) } }));
       setFiles((prev) => [...prev, ...entries.map((e) => e.entry)]);
       for (const { file, entry } of entries) {
         const reader = new FileReader();
@@ -79,7 +82,7 @@ export function useFileQueue(accepts: Accepts = "spreadsheets") {
   // What to tell the person about the files that were not added, in the form's error line. A file of the wrong type and a file that is too big are
   // different things to fix, so each is named with its own reason.
   const rejectedMessage = [
-    rejection.type.length ? `Only ${rules.only} files can be uploaded. Not added: ${rejection.type.join(", ")}.` : "",
+    rejection.type.length ? `We can only take ${rules.only} here. Not added: ${rejection.type.join(", ")}.` : "",
     rejection.size.length ? `Files other than spreadsheets can be up to ${UNSTRUCTURED_MAX_BYTES / (1024 * 1024)} MB each. Too big: ${rejection.size.join(", ")}.` : "",
   ]
     .filter(Boolean)
@@ -100,7 +103,10 @@ export function UploadDropzone({
   accepts = "spreadsheets",
   acceptedFileTypes = fileRulesFor(accepts).extensions,
   formats = fileRulesFor(accepts).formats,
+  compact = false,
 }: {
+  /** A shorter drop area, without the icon: for one of several on a form. */
+  compact?: boolean;
   onAdd: (files: File[]) => void;
   isInvalid?: boolean;
   /** What is being added: sets what the picker offers and the line under "Click to upload". */
@@ -120,14 +126,15 @@ export function UploadDropzone({
       onDrop={onDrop}
       className={({ isDropTarget, isFocusVisible }) =>
         cx(
-          "font-barlow flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-primary px-6 py-8 text-center transition duration-100 ease-linear",
+          "font-barlow flex flex-col items-center justify-center rounded-xl border border-dashed bg-primary text-center transition duration-100 ease-linear",
+          compact ? "gap-1.5 px-4 py-5" : "gap-3 px-6 py-8",
           isInvalid ? "border-error" : "border-primary",
           isDropTarget && "border-brand bg-brand-50",
           isFocusVisible && "outline-2 outline-offset-2 outline-focus-ring",
         )
       }
     >
-      <FeaturedIcon icon={Upload01} theme="modern" color="gray" size="md" />
+      {!compact && <FeaturedIcon icon={Upload01} theme="modern" color="gray" size="md" />}
       <Text slot="label" className="flex flex-wrap items-baseline justify-center gap-x-1 text-sm text-tertiary">
         <FileTrigger acceptedFileTypes={acceptedFileTypes} allowsMultiple onSelect={(list) => list && onAdd(Array.from(list))}>
           <Button color="link-color" size="sm">
@@ -141,7 +148,8 @@ export function UploadDropzone({
   );
 }
 
-export function FileQueue({ files, onRemove }: { files: QueuedFile[]; onRemove: (id: string) => void }) {
+/** `renderDetails` draws what belongs to one file under its progress (the upload form: its methodology, permit number and URI or DOI). */
+export function FileQueue({ files, onRemove, renderDetails, quietWhenDone = false }: { files: QueuedFile[]; onRemove: (id: string) => void; renderDetails?: (file: QueuedFile) => ReactNode; /** Once a file is in, its progress bar and 100% go: a finished bar says nothing (for a file inside another card). */ quietWhenDone?: boolean }) {
   if (files.length === 0) return null;
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label="Files to upload">
@@ -166,10 +174,13 @@ export function FileQueue({ files, onRemove }: { files: QueuedFile[]; onRemove: 
                   {file.status === "error" && <span className="text-error-primary">Couldn&apos;t read this file. Remove it and try again.</span>}
                 </p>
               </div>
-              <div className="flex items-center gap-3">
-                <ProgressBarBase value={percent} className="flex-1" />
-                <span className="w-10 shrink-0 text-right text-sm font-medium text-secondary tabular-nums">{percent}%</span>
-              </div>
+              {!(quietWhenDone && file.status === "complete") && (
+                <div className="flex items-center gap-3">
+                  <ProgressBarBase value={percent} className="flex-1" />
+                  <span className="w-10 shrink-0 text-right text-sm font-medium text-secondary tabular-nums">{percent}%</span>
+                </div>
+              )}
+              {renderDetails?.(file)}
             </div>
             <Button color="tertiary" size="sm" iconLeading={Trash01} aria-label={`Remove ${file.name}`} onPress={() => onRemove(file.id)} />
           </li>

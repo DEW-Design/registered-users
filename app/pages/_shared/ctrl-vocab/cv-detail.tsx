@@ -329,7 +329,7 @@ export function CvDetail({
 
 
         <TabPanel id="history" className="p-6">
-          <AuditLog id={cv.id} idLabel="Vocabulary ID" items={milestones(cv.history, { label: "Activated", is: (e) => e.action === "Created" || e.action === "Published" }, { created: cv.createdAt, updated: cv.updatedAt })} changeCount={cv.history.length}>
+          <AuditLog id={cv.id} idLabel="Vocabulary ID" items={milestones(cv.history, { label: "Activated", is: (e) => e.action === "Created" || e.action === "Published" }, { created: cv.createdAt, updated: cv.updatedAt })}>
             <Card>
               {[...cv.history].reverse().map((e, i) => (
                 <RecordRow key={`${e.at}-${i}`} label={formatDateTime(e.at)}>

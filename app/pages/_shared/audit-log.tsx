@@ -1,14 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Button } from "@/components/base/buttons/button";
+import type { ReactNode } from "react";
 import { formatShortDate } from "@/app/pages/_shared/dsa/dsa-data";
 
 // The audit log every record's Audit Log tab opens with, from the Figma "Notification
 // Management" audit log (YMproGZfrFB5jUqPHPxMhk, node 1584:22819): who created the record and when, who
 // made it live and when, and who changed it last and when, as "on" and "by" pairs side by side. The
-// designer, 1 Oct 2026: "do the same everywhere we show the history tab", with the full list of
-// changes kept behind "Show all changes" (the Figma's "Hide Logs").
+// designer, 1 Oct 2026: "do the same everywhere we show the history tab". The full list of changes is under
+// the milestones, always (the designer, 1 Dec 2026: "why have this at all?" of the "Hide all changes" toggle that had been the Figma's "Hide Logs").
 //
 // Each record says which of its own events is the middle milestone (a DLA becoming Active, a
 // nomination being decided, a dataset being approved) and passes its full event list as children.
@@ -52,10 +51,9 @@ export function milestones<E extends AuditEvent>(events: E[], middle: { label: s
   ];
 }
 
-export function AuditLog({ id, idLabel = "ID", items, changeCount, children }: { id?: string; idLabel?: string; items: AuditMilestone[]; changeCount: number; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function AuditLog({ id, idLabel = "ID", items, children }: { id?: string; idLabel?: string; items: AuditMilestone[]; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       {id && (
         <p className="m-0 text-sm text-secondary">
           {idLabel}: <span className="font-medium text-primary tabular-nums">{id}</span>
@@ -69,14 +67,7 @@ export function AuditLog({ id, idLabel = "ID", items, changeCount, children }: {
           </div>
         ))}
       </div>
-      {changeCount > 0 && (
-        <div className="flex justify-end">
-          <Button color="link-color" size="sm" onPress={() => setOpen((v) => !v)} aria-expanded={open}>
-            {open ? "Hide all changes" : `Show all changes (${changeCount})`}
-          </Button>
-        </div>
-      )}
-      {open && children}
+      {children}
     </div>
   );
 }

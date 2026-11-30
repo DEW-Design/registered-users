@@ -58,6 +58,9 @@ import { DATASET_FLOW_STEP_TITLES, datasetFlowStep, withDatasetSection } from ".
 import { RegistrationProgress } from "./registration-progress";
 import { RegistrationShell } from "./registration-shell";
 import { ReviewSection } from "./review-section";
+
+/** "Duplicate previous project" is hidden from the Add Project flow for now (designer, 30 Nov 2026). The component stays; set this to true to bring it back. */
+const SHOW_DUPLICATE_PREVIOUS = false;
 import { isFormValid, isSectionValid, missingFields, sectionMeta, STEP_TITLES, toSavedForm, visibleSections, type FormState, type FormVersion, type SectionId } from "./sections";
 
 const BASE_PATH = "/pages/project-registration";
@@ -205,7 +208,7 @@ export function RegistrationFlow({ datasetStep, basePath = BASE_PATH }: { datase
   else if (created) {
     main = (
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-        <SuccessScreen projectName={state.details.shortTitle || "Untitled project"} onGoToProject={() => router.push(roleHref(`${createdProjectHref(created.id)}${datasetStep?.hasFiles ? "&tab=datasets" : ""}`))} />
+        <SuccessScreen projectName={state.details.shortTitle || "Untitled project"} onGoToProject={() => router.push(roleHref(`${createdProjectHref(created.id)}${datasetStep?.hasFiles ? "&tab=datasets" : ""}`))} onViewTemplates={() => router.push(roleHref("/pages/template-finder"))} />
       </div>
     );
   } else {
@@ -234,7 +237,7 @@ export function RegistrationFlow({ datasetStep, basePath = BASE_PATH }: { datase
           datasetStep?.fields(showErrors)
         ) : (
           <>
-            {current === "basics" && !dirty && !datasetStep?.dirty && (
+            {SHOW_DUPLICATE_PREVIOUS && current === "basics" && !dirty && !datasetStep?.dirty && (
               <DuplicatePreviousProject
                 onDuplicate={(form, from) => {
                   setState(form);

@@ -420,6 +420,7 @@ export function LocationField({
       <GeoExtentPicker
         value={value}
         defaultRadiusKm={0.1}
+        hideRadius
         compactTabs
         referenceBoundaries={allowed.map((a) => a.boundary)}
         onChange={(next) => {
@@ -441,7 +442,8 @@ export function LocationField({
           {warning}
         </p>
       )}
-      {allowed.length > 0 && (
+      {/* Not on the Coordinates tab, which shows no map and no radius (the designer, 1 Dec 2026: "remove this for now"); a point outside the area still says so, above. */}
+      {allowed.length > 0 && value.method !== "coordinates" && (
         <p className="text-xs text-balance text-tertiary">
           Must be inside {allowed.map((a) => a.label).join(" and ")}. The dashed
           outline on the map shows the allowed area.

@@ -43,6 +43,7 @@ function emptyFilters(): SpeciesFilterState {
 const useSpeciesFilterStore = create<SpeciesFilterState>()(
   persist(() => emptyFilters(), {
     name: "biodata-explore-species-filters",
+    version: 0,
     storage: setAwareJsonStorage<SpeciesFilterState>(),
     skipHydration: true,
   }),

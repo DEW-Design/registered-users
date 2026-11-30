@@ -25,6 +25,7 @@ interface GeneratedState {
 const useGeneratedStore = create<GeneratedState>()(
   persist<GeneratedState>(() => ({ runs: [] }), {
     name: "biodata-generated-reports",
+    version: 0,
     storage: createJSONStorage(browserStorage),
     skipHydration: true,
   }),

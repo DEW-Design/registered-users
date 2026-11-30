@@ -37,7 +37,7 @@ export { LOCKED, LONG };
 const DATE_TERMS = new Set(["eventDate", "measurementDeterminedDate"]);
 export const SELECTS: Record<string, string[]> = {
   "Basis of record": ["HumanObservation", "PreservedSpecimen", "MachineObservation"],
-  "Occurrence status": ["Present", "Absent"],
+  "Occurrence status": ["Present", "Not detected"],
   "Establishment means": ["Native", "Introduced", "Uncertain"],
   "Verification status": ["Verified by expert", "Unverified", "Needs review"],
   "Photopoint marker present": ["Yes", "No"],
@@ -356,7 +356,7 @@ export function RecordDrawer({
                     {draft.observers.map((o, i) => (
                       <div key={o.id} className="flex items-end gap-2">
                         <div className="flex-1">
-                          <Input label={i === 0 ? "Name" : undefined} aria-label={`Observer ${i + 1}`} value={o.name} onChange={(v) => patch({ observers: draft.observers.map((x) => (x.id === o.id ? { ...x, name: v } : x)) })} />
+                          <Input label={i === 0 ? "Name" : undefined} aria-label={`Observer ${i + 1}`} placeholder="Olivia Wyatt" value={o.name} onChange={(v) => patch({ observers: draft.observers.map((x) => (x.id === o.id ? { ...x, name: v } : x)) })} />
                         </div>
                         <Button color="secondary" size="md" iconLeading={Trash01} aria-label={`Remove observer ${i + 1}`} onClick={() => patch({ observers: draft.observers.filter((x) => x.id !== o.id) })} />
                       </div>
@@ -383,10 +383,10 @@ export function RecordDrawer({
                             <Button color="secondary" size="sm" iconLeading={Trash01} aria-label={`Remove measurement ${i + 1}`} onClick={() => patch({ measurements: draft.measurements.filter((x) => x.id !== m.id) })} />
                           </div>
                           <div className="grid gap-3 sm:grid-cols-2">
-                            <Input label="Measurement" hint="dwc:measurementType" value={m.type} onChange={(v) => set({ type: v })} isInvalid={!!incomplete && !m.type.trim()} />
-                            <Input label="Value" hint="dwc:measurementValue" value={m.value} onChange={(v) => set({ value: v })} isInvalid={!!incomplete && !m.value.trim()} />
-                            <Input label="Unit" hint="dwc:measurementUnit" value={m.unit} onChange={(v) => set({ unit: v })} />
-                            <Input label="Method" hint="dwc:measurementMethod" value={m.method} onChange={(v) => set({ method: v })} />
+                            <Input label="Measurement" placeholder="Body length" hint="dwc:measurementType" value={m.type} onChange={(v) => set({ type: v })} isInvalid={!!incomplete && !m.type.trim()} />
+                            <Input label="Value" placeholder="12" hint="dwc:measurementValue" value={m.value} onChange={(v) => set({ value: v })} isInvalid={!!incomplete && !m.value.trim()} />
+                            <Input label="Unit" placeholder="mm" hint="dwc:measurementUnit" value={m.unit} onChange={(v) => set({ unit: v })} />
+                            <Input label="Method" placeholder="Callipers" hint="dwc:measurementMethod" value={m.method} onChange={(v) => set({ method: v })} />
                           </div>
                         </div>
                       );
@@ -406,8 +406,8 @@ export function RecordDrawer({
                     {draft.properties.map((p, i) => (
                       <div key={p.id} className="flex items-end gap-2">
                         <div className="grid flex-1 gap-2 sm:grid-cols-2">
-                          <Input label={i === 0 ? "Property" : undefined} aria-label={`Property ${i + 1} name`} value={p.name} onChange={(v) => patch({ properties: draft.properties.map((x) => (x.id === p.id ? { ...x, name: v } : x)) })} />
-                          <Input label={i === 0 ? "Value" : undefined} aria-label={`Property ${i + 1} value`} value={p.value} onChange={(v) => patch({ properties: draft.properties.map((x) => (x.id === p.id ? { ...x, value: v } : x)) })} />
+                          <Input label={i === 0 ? "Property" : undefined} aria-label={`Property ${i + 1} name`} placeholder="Weather" value={p.name} onChange={(v) => patch({ properties: draft.properties.map((x) => (x.id === p.id ? { ...x, name: v } : x)) })} />
+                          <Input label={i === 0 ? "Value" : undefined} aria-label={`Property ${i + 1} value`} placeholder="Light rain" value={p.value} onChange={(v) => patch({ properties: draft.properties.map((x) => (x.id === p.id ? { ...x, value: v } : x)) })} />
                         </div>
                         <Button color="secondary" size="md" iconLeading={Trash01} aria-label={`Remove property ${i + 1}`} onClick={() => patch({ properties: draft.properties.filter((x) => x.id !== p.id) })} />
                       </div>

@@ -9,6 +9,7 @@ import type { Outcome } from "@/app/pages/_shared/dataset-upload/ingestion";
 import type { Dataset, DatasetStatus, UploadDraft } from "@/app/pages/_shared/dataset-upload/dataset-data";
 import { customConceptActions } from "@/app/pages/_shared/dataset-upload/custom-concepts";
 import { SAMPLE_DATASETS } from "@/app/pages/_shared/dataset-upload/sample-datasets";
+import { currentEmbargoSummary } from "@/app/pages/project-registration/data";
 
 // Datasets (uploads to a project) in a zustand store persisted to localStorage, the same client-only
 // persistence as DSA, DLA and nominations (see zustand-persist.ts). Only the files' names and sizes
@@ -26,6 +27,17 @@ interface DatasetStoreState {
 const useDatasetStore = create<DatasetStoreState>()(
   persist(() => ({ datasets: [] as Dataset[], approvals: {} as DatasetStoreState["approvals"] }), {
     name: "biodata-datasets",
+    // 1: a dataset's own embargo line is saved as text, in the embargo types of the day; one saved before the four types (1 Dec 2026) is read in today's words (data.ts `currentEmbargoSummary`).
+    version: 1,
+    migrate: (persisted) => {
+      const state = persisted as DatasetStoreState;
+      return {
+        ...state,
+        datasets: (state.datasets ?? []).map((d) =>
+          d.restrictionLines ? { ...d, restrictionLines: d.restrictionLines.map((line) => (line.label === "Embargo" ? { ...line, value: currentEmbargoSummary(line.value) } : line)) } : d,
+        ),
+      };
+    },
     storage: createJSONStorage(browserStorage),
     skipHydration: true,
   }),
@@ -71,6 +83,9 @@ export function addDataset(project: { id: string; code: string }, draft: UploadD
     ...(draft.iiaReference.trim() ? { iiaReference: draft.iiaReference.trim() } : {}),
     ...(draft.permitNumber.trim() ? { permitNumber: draft.permitNumber.trim() } : {}),
     ...(draft.uriDoi.trim() ? { uriDoi: draft.uriDoi.trim() } : {}),
+    ...(draft.restrictionsFrom ? { restrictionsFrom: draft.restrictionsFrom } : {}),
+    ...(draft.restrictionsFrom === "own" && draft.restrictionLines?.length ? { restrictionLines: draft.restrictionLines } : {}),
+    ...(draft.restrictionsFrom === "own" && draft.speciesNominationNeeded ? { speciesNominationNeeded: true, ...(draft.nominationSpecies?.length ? { nominationSpecies: draft.nominationSpecies } : {}) } : {}),
     status: "file_uploaded",
     uploadedBy: CURRENT_USER_NAME,
     uploadedAt: now,

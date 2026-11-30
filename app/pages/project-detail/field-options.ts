@@ -14,7 +14,16 @@ import type { VocabTerm } from "./field-schema";
 export const SELECT_OPTIONS: Record<string, string[]> = {
   // Occurrence
   "Taxonomic type": ["Fauna", "Flora", "Fungi"],
-  "Occurrence status": ["Present", "Absent", "Present but not counted"],
+  "Occurrence status": ["Present", "Not detected"],
+  // The business's list (1 Dec 2026), in its order. Its lower-case and "Carpet Trap" entries are in sentence case. "No method stated" is the "unknown" option: the field is not mandatory.
+  "Detection method": [
+    "Acoustic recorder", "Active search", "Baited fish trap", "Blue vane trap", "Box trap", "BRUV", "Cage trap", "Cannon trap", "Carpet trap",
+    "Cathedral trap", "CO2 trap", "Dip net", "Drum net", "Dug up", "eDNA", "Electric fishing", "Elliott trap", "Endoscope", "Fishing line & hook",
+    "Fishing line & noose", "Funnel trap", "Fyke net", "Gill net", "Hand net", "Harp trap", "Malaise trap", "Micro-pitfall trap", "Mist net",
+    "No method stated", "Noose and flag", "Opera net", "Pan trap", "Pitfall trap", "Poisoned", "Raked", "Remote camera", "Roadkill",
+    "Satellite tracking", "Sediment corer", "Seedbank germination", "Seine net", "Shot", "Soil core", "Spotlighting", "Sweeping net",
+    "Sweeping tray", "Thermal scope", "Thomas trap-cage", "Tile trap", "UAV (drone)", "UV light trap", "Vehicle net",
+  ],
   "Voucher type": ["Specimen", "Tissue sample", "Hair sample", "Photograph", "Sound recording"],
   "Institution name": ["South Australian Museum", "State Herbarium of South Australia"],
   // Observation: species
@@ -50,6 +59,8 @@ export const SELECT_OPTIONS: Record<string, string[]> = {
 
 /** Multi-selects ("3 Selected"). People come from the observer list. */
 export const MULTI_OPTIONS: Record<string, string[]> = {
+  // The business's list (1 Dec 2026), one to many. Its "molt/shed" is spelt "Moult/shed", and the rest are in sentence case.
+  "Evidence of presence": ["Bone", "Burrow", "Diggings", "Egg", "Feather", "Gall", "Hair", "Leafmine", "Moult/shed", "Nest", "Organism", "Pellet", "Scat", "Shell", "Track", "Vocalisation"],
   "Animal life stage": ["Egg", "Juvenile", "Sub-adult", "Adult"],
   "Plant life stage": ["Seedling", "Juvenile", "Mature", "Flowering", "Fruiting", "Senescent"],
 };
@@ -64,13 +75,6 @@ export const CODE_VOCABS: Record<string, VocabTerm[]> = {
     { code: "G", description: "Grass" },
     { code: "H", description: "Herb" },
     { code: "V", description: "Vertebrate animal" },
-  ],
-  "Collection method": [
-    { code: "OBS", description: "Seen" },
-    { code: "HRD", description: "Heard" },
-    { code: "CAP", description: "Captured and released" },
-    { code: "TRK", description: "Tracks or signs" },
-    { code: "COL", description: "Collected" },
   ],
   Strata: [
     { code: "U", description: "Upper stratum" },
@@ -153,7 +157,6 @@ export const CODE_VOCABS: Record<string, VocabTerm[]> = {
 /** Which code list a code-and-description field uses (the field label and the list name differ). */
 export const CODE_FIELDS: Record<string, string> = {
   "Life form & desc": "Life form",
-  "Collection method & desc": "Collection method",
   "Strata & desc": "Strata",
   "Macro habitat & desc": "Macro habitat",
   "Micro habitat & desc": "Micro habitat",

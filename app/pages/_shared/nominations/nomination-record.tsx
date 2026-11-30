@@ -208,7 +208,7 @@ export function NominationRecord({
         </TabPanel>
 
         <TabPanel id="history" className="p-6">
-          <AuditLog id={n.id} idLabel="Nomination ID" items={milestones(n.history, { label: "Decided", is: (e) => e.status === "accepted" || e.status === "rejected" }, { created: n.createdAt, updated: n.updatedAt })} changeCount={n.history.length}>
+          <AuditLog id={n.id} idLabel="Nomination ID" items={milestones(n.history, { label: "Decided", is: (e) => e.status === "accepted" || e.status === "rejected" }, { created: n.createdAt, updated: n.updatedAt })}>
             <AuditFeed events={n.history} statusMeta={nominationStatusMeta} noun="nomination" />
           </AuditLog>
         </TabPanel>

@@ -26,6 +26,7 @@ export function EmbeddedTable<T extends { id: string }>({
   rows,
   cell,
   minWidth,
+  compact = false,
 }: {
   ariaLabel: string;
   columns: EmbeddedColumn[];
@@ -34,7 +35,11 @@ export function EmbeddedTable<T extends { id: string }>({
   cell: (row: T, columnId: string) => ReactNode;
   /** A narrow window scrolls the table sideways instead of crushing a column (`min-w-[720px]`). */
   minWidth?: string;
+  /** Tighter cells: 16px at the sides (they are 24px) and 12px above and below (16px), for a table in a card with many columns, where 24px at both sides of every column leaves no room for the text. Default `false`, so every table is as it was. */
+  compact?: boolean;
 }) {
+  const headPad = compact ? "px-4 first:pl-4 last:pr-4" : undefined;
+  const cellPad = compact ? "px-4 py-3 first:pl-4 last:pr-4" : undefined;
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(ONE_PAGE);
 
@@ -45,7 +50,7 @@ export function EmbeddedTable<T extends { id: string }>({
           <BasicTable aria-label={ariaLabel} className={cx("table-fixed", minWidth)}>
             <BasicHeader>
               {columns.map((c) => (
-                <BasicColumn key={c.id} id={c.id} isRowHeader={c.isRowHeader} className={c.className}>
+                <BasicColumn key={c.id} id={c.id} isRowHeader={c.isRowHeader} className={cx(c.className, headPad)}>
                   {c.label}
                 </BasicColumn>
               ))}
@@ -54,7 +59,9 @@ export function EmbeddedTable<T extends { id: string }>({
               {(row) => (
                 <BasicRow id={row.id} className="hover:bg-transparent">
                   {columns.map((c) => (
-                    <BasicCell key={c.id}>{cell(row, c.id)}</BasicCell>
+                    <BasicCell key={c.id} className={cellPad}>
+                      {cell(row, c.id)}
+                    </BasicCell>
                   ))}
                 </BasicRow>
               )}
@@ -73,14 +80,14 @@ export function EmbeddedTable<T extends { id: string }>({
       <Table aria-label={ariaLabel} layout="fixed" bodyScrollable className={minWidth}>
         <Table.Header sticky>
           {columns.map((c) => (
-            <Table.Head key={c.id} id={c.id} label={c.label} isRowHeader={c.isRowHeader} className={c.className} />
+            <Table.Head key={c.id} id={c.id} label={c.label} isRowHeader={c.isRowHeader} className={cx(c.className, headPad)} />
           ))}
         </Table.Header>
         <Table.Body items={paged}>
           {(row) => (
             <Table.Row id={row.id} textValue={row.id}>
               {columns.map((c) => (
-                <Table.Cell key={c.id} className="align-top">
+                <Table.Cell key={c.id} className={cx("align-top", cellPad)}>
                   {cell(row, c.id)}
                 </Table.Cell>
               ))}

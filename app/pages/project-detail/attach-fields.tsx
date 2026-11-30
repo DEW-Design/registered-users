@@ -171,7 +171,7 @@ export function AttachmentDetails({ value, onChange, publisher }: { value: Attac
     <div className="flex flex-col gap-4 rounded-xl border border-secondary p-4">
       <p className="m-0 text-sm font-semibold text-primary">Optional details</p>
       <Input label="Title" placeholder="E.g., Looking north from the site marker" hint="Defaults to the file name." value={value.title} onChange={(title) => set({ title })} />
-      <TextArea label="Description" rows={2} value={value.description} onChange={(description) => set({ description })} />
+      <TextArea label="Description" placeholder="What the file shows, and where and when it was made" rows={2} value={value.description} onChange={(description) => set({ description })} />
       <div className="grid gap-4 sm:grid-cols-2">
         <InputDatePicker
           label="Created"
@@ -179,7 +179,7 @@ export function AttachmentDetails({ value, onChange, publisher }: { value: Attac
           value={value.created ? parseDate(value.created) : null}
           onChange={(d) => set({ created: d ? d.toString() : "" })}
         />
-        <Input label="Creator" hint="Defaults to you." value={value.creator} onChange={(creator) => set({ creator })} />
+        <Input label="Creator" placeholder="Olivia Wyatt" hint="Defaults to you." value={value.creator} onChange={(creator) => set({ creator })} />
       </div>
       <Select
         label="Licence"
@@ -192,8 +192,8 @@ export function AttachmentDetails({ value, onChange, publisher }: { value: Attac
         {(item) => <Select.Item {...item} />}
       </Select>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Publisher" hint={publisher ? `Defaults to ${publisher}.` : "Defaults to the project's publisher."} value={value.publisher} onChange={(p) => set({ publisher: p })} />
-        <Input label="Rights holder" hint="Defaults to the publisher." value={value.rightsHolder} onChange={(rightsHolder) => set({ rightsHolder })} />
+        <Input label="Publisher" placeholder={publisher || "Department for Environment and Water"} hint={publisher ? `Defaults to ${publisher}.` : "Defaults to the project's publisher."} value={value.publisher} onChange={(p) => set({ publisher: p })} />
+        <Input label="Rights holder" placeholder={publisher || "Department for Environment and Water"} hint="Defaults to the publisher." value={value.rightsHolder} onChange={(rightsHolder) => set({ rightsHolder })} />
       </div>
     </div>
   );

@@ -13,8 +13,8 @@ import { TemplateFinderShell } from "@/app/pages/_shared/template-finder/templat
 //   - the three filter selects and "Find Templates" are the search box and the filter button every
 //     list uses, applying as you choose; the "Project ID / Title" filter is left out, since nothing
 //     links a template to a project yet;
-//   - the Excel and PDF glyphs are one Download button that opens the two formats, both "Coming soon"
-//     (`TemplateDownloads`, shared with the upload form), instead of a disabled pair on every row;
+//   - the Excel and PDF glyphs are one Download button (`TemplateDownloads`, shared with the upload form) that links to nothing, since there are no template files; it was a menu of the two
+//     formats, both "Coming soon", until 30 Nov 2026;
 //   - rows are not links: a template has no page of its own;
 //   - column 2 (the designer chose "grouped facets" in /proto/column-2, 5 Oct 2026) lists All templates, then the
 //     species types and collection methods under group headings, with counts. They are the Filter menu's own state,

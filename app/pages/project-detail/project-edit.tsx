@@ -13,10 +13,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Plus, Save01, Trash01, XClose } from "@untitledui/icons";
+import { ArrowLeft, Save01, Trash01, XClose } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
-import { Input } from "@/components/base/input/input";
-import { RadioButton, RadioGroup } from "@/components/base/radio-buttons/radio-buttons";
 import { Select } from "@/components/base/select/select";
 import { toast } from "@/components/application/toast/toast";
 import { AlertFullWidth } from "@/components/application/alerts/alerts";
@@ -26,10 +24,9 @@ import { FormRow } from "@/app/pages/_shared/form-row";
 import { ROLE_OF_WORK_OPTIONS } from "@/app/pages/project-registration/data";
 import { GeoExtentPicker } from "@/app/pages/project-registration/geo-extent-picker";
 import { DataOwnersRow, MethodologyRow, RestrictionKindsRow, SectionFields, TargetedTaxonRow } from "@/app/pages/project-registration/option-2/form-sections";
-import { isSectionValid, methodologySummary, missingFields, missingMethodFieldsV2, missingOwnerFields, missingOwnerFieldsV2, toSavedDetails, withLegacyMethodologies } from "@/app/pages/project-registration/option-2/sections";
-import { ManagerCard } from "@/app/pages/project-registration/step-1-project-details";
+import { isSectionValid, methodologySummary, missingFields, missingMethodFieldsV2, missingOwnerFields, missingOwnerFieldsV2, asOwnersList, toSavedDetails, withLegacyMethodologies } from "@/app/pages/project-registration/option-2/sections";
 import { RESTRICTION_TYPE_META } from "@/app/pages/project-registration/step-3-privacy-restrictions";
-import { emptyContact, emptyProjectManager, isGeoExtentComplete, type ContactPerson, type ProjectDetailsState, type ProjectManager, type RestrictionTypeKey } from "@/app/pages/project-registration/types";
+import { isGeoExtentComplete, type ProjectDetailsState, type RestrictionTypeKey } from "@/app/pages/project-registration/types";
 import { useSampleContent } from "@/app/_prototype-tools/sample-content";
 import { EditDrawer } from "./edit-drawer";
 import { flashSavedCard } from "./flash";
@@ -37,12 +34,11 @@ import { PROJECT_STATUSES, useEditStore, type ProjectState, type ProjectStatus }
 import { sampleProjectCard } from "./project-edit-sample";
 
 /** The cards of the Overview tab. Restriction cards use the registration's restriction keys. */
-export type ProjectCardId = "details" | "owner" | "managers" | "extent" | "collection" | "add-restriction" | RestrictionTypeKey;
+export type ProjectCardId = "details" | "owner" | "extent" | "collection" | "add-restriction" | RestrictionTypeKey;
 
 export const CARD_TITLES: Record<ProjectCardId, string> = {
   details: "Project details",
   owner: "Published by",
-  managers: "Project managers",
   extent: "Geographic extent",
   collection: "Methodology",
   "add-restriction": "Add a restriction",
@@ -58,7 +54,6 @@ export const CARD_TITLES: Record<ProjectCardId, string> = {
 const CARD_GROUP: Record<ProjectCardId, string> = {
   details: "Overview",
   owner: "Overview",
-  managers: "Overview",
   extent: "Data collection and methodology",
   collection: "Data collection and methodology",
   "add-restriction": "Privacy and restrictions",
@@ -72,7 +67,6 @@ const CARD_GROUP: Record<ProjectCardId, string> = {
 };
 
 const STATUS_ITEMS = PROJECT_STATUSES.map((s) => ({ id: s, label: s }));
-const REQUIRED = "This field is required";
 
 /** A data owner contact's role: its own, or for the first contact the registration's `roleOfWork`. */
 export function contactRole(d: ProjectDetailsState, index: number): { role: string | null; roleOther: string } {
@@ -106,9 +100,6 @@ export function cardMissing(id: ProjectCardId, s: ProjectState): string[] {
       else if (primary.role === "other" && blank(primary.roleOther)) out.push("Primary contact role (please specify)");
       return out;
     }
-    case "managers":
-      if (!d.projectManagers.some((m) => m.firstName.trim() && m.lastName.trim() && m.email.trim())) out.push("A project manager with a name and email");
-      return out;
     case "extent":
       if (!isGeoExtentComplete(c.geographicExtent)) out.push("Geographic extent");
       return out;
@@ -146,111 +137,17 @@ function DetailsForm({ draft, update, showErrors }: FormProps) {
 
 function OwnerForm({ draft, update, showErrors }: FormProps) {
   const d = draft.details;
-  // Owners saved as a list are edited with Add Project's own row, and written back as creating a project writes them, so the
-  // Published by and Project managers cards and Project access read the change.
-  if (d.dataOwners)
-    return <DataOwnersRow state={draft} onChange={(next) => update({ ...draft, details: toSavedDetails(next.details) })} showErrors={showErrors} />;
-  const patch = (p: Partial<ProjectDetailsState>) => update({ ...draft, details: { ...d, ...p } });
-  // Every contact carries its role. The first contact's role is also written to `roleOfWork`, so the
-  // registration's own rules still see it.
-  const contacts = d.dataOwnerContacts.map((c, i) => ({ ...c, ...contactRole(d, i) }));
-  const setContacts = (next: ContactPerson[]) => {
-    const first = next[0];
-    patch({ dataOwnerContacts: next, roleOfWork: first?.role ?? null, roleOfWorkOther: first?.roleOther ?? "" });
-  };
-  const updateContact = (id: number, p: Partial<ContactPerson>) => setContacts(contacts.map((c) => (c.id === id ? { ...c, ...p } : c)));
-  const missing = (v: string) => showErrors && blank(v);
-
-  return (
-    <>
-      <FormRow title="Data owner" required description="The organisation or person responsible for this project's data.">
-        <RadioGroup aria-label="Data owner type" orientation="horizontal" className="gap-6" value={d.dataOwnerType} onChange={(v) => patch({ dataOwnerType: v as ProjectDetailsState["dataOwnerType"] })}>
-          <RadioButton value="organisation" label="Organisation / Institution" />
-          <RadioButton value="individual" label="Individual / Person" />
-        </RadioGroup>
-        {d.dataOwnerType === "organisation" && (
-          <>
-            <Input
-              label="Organisation / Institution name"
-              isRequired
-              value={d.dataOwnerOrgName}
-              onChange={(v) => patch({ dataOwnerOrgName: v })}
-              isInvalid={missing(d.dataOwnerOrgName)}
-              hint={missing(d.dataOwnerOrgName) ? "Enter the organisation name" : undefined}
-            />
-          </>
-        )}
-      </FormRow>
-      <FormRow title="Contacts" required description="Who people should contact about this data, and their role. The first contact is the primary contact.">
-        {contacts.map((c, i) => {
-          const primary = i === 0;
-          return (
-            <div key={c.id} className="flex flex-col gap-4 rounded-lg border border-secondary p-4">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-primary">{primary ? "Primary contact" : `Contact ${i + 1}`}</p>
-                {!primary && <Button color="secondary" size="sm" iconLeading={Trash01} aria-label={`Remove contact ${i + 1}`} onClick={() => setContacts(contacts.filter((x) => x.id !== c.id))} />}
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input label="First name" isRequired={primary} value={c.firstName} onChange={(v) => updateContact(c.id, { firstName: v })} isInvalid={primary && missing(c.firstName)} hint={primary && missing(c.firstName) ? REQUIRED : undefined} />
-                <Input label="Last name" isRequired={primary} value={c.lastName} onChange={(v) => updateContact(c.id, { lastName: v })} isInvalid={primary && missing(c.lastName)} hint={primary && missing(c.lastName) ? REQUIRED : undefined} />
-              </div>
-              <Select
-                label="Role or type of work"
-                isRequired={primary}
-                placeholder="Select role or type of work"
-                items={ROLE_OF_WORK_OPTIONS}
-                selectedKey={c.role ?? null}
-                onSelectionChange={(key) => updateContact(c.id, { role: key as string, roleOther: key === "other" ? (c.roleOther ?? "") : "" })}
-                isInvalid={primary && showErrors && !c.role}
-                hint={primary && showErrors && !c.role ? "Select a role" : undefined}
-              >
-                {(item) => <Select.Item {...item}>{item.label}</Select.Item>}
-              </Select>
-              {c.role === "other" && <Input label="Please specify" isRequired value={c.roleOther ?? ""} onChange={(v) => updateContact(c.id, { roleOther: v })} />}
-              <Input label="Email" type="email" isRequired={primary} value={c.email} onChange={(v) => updateContact(c.id, { email: v })} isInvalid={primary && missing(c.email)} hint={primary && missing(c.email) ? REQUIRED : undefined} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Input label="Phone number" value={c.phone} onChange={(v) => updateContact(c.id, { phone: v })} />
-                <Input label="Team" placeholder="DEW Biodiversity Team" value={c.organisation ?? ""} onChange={(v) => updateContact(c.id, { organisation: v })} />
-              </div>
-            </div>
-          );
-        })}
-        <Button color="link-color" size="sm" iconLeading={Plus} className="w-max" onClick={() => setContacts([...contacts, { ...emptyContact(Math.max(0, ...contacts.map((c) => c.id)) + 1), role: null, roleOther: "" }])}>
-          Add another contact
-        </Button>
-      </FormRow>
-    </>
-  );
-}
-
-function ManagersForm({ draft, update, showErrors }: FormProps) {
-  const d = draft.details;
-  const setManagers = (projectManagers: ProjectManager[]) => update({ ...draft, details: { ...d, projectManagers } });
-  const updateManager = (id: number, p: Partial<ProjectManager>) => setManagers(d.projectManagers.map((m) => (m.id === id ? { ...m, ...p } : m)));
-  const removeManager = (id: number) => {
-    const removingPrimary = d.projectManagers.find((m) => m.id === id)?.isPrimary;
-    const remaining = d.projectManagers.filter((m) => m.id !== id);
-    setManagers(removingPrimary && remaining.length ? remaining.map((m, i) => (i === 0 ? { ...m, isPrimary: true } : m)) : remaining);
-  };
-  const noneValid = showErrors && !d.projectManagers.some((m) => m.firstName.trim() && m.lastName.trim() && m.email.trim());
-  return (
-    <FormRow title="Project managers" required description="At least one manager. Organisation, role and phone are optional." error={noneValid ? "Add at least one manager with a name and email." : undefined}>
-      {d.projectManagers.map((manager, i) => (
-        <ManagerCard
-          key={manager.id}
-          manager={manager}
-          index={i}
-          canRemove={d.projectManagers.length > 1}
-          onChange={(p) => updateManager(manager.id, p)}
-          onRemove={() => removeManager(manager.id)}
-          onSetPrimary={() => setManagers(d.projectManagers.map((m) => ({ ...m, isPrimary: m.id === manager.id })))}
-        />
-      ))}
-      <Button color="link-color" size="sm" iconLeading={Plus} className="w-max" onClick={() => setManagers([...d.projectManagers, emptyProjectManager(Math.max(0, ...d.projectManagers.map((m) => m.id)) + 1)])}>
-        Add another manager
-      </Button>
-    </FormRow>
-  );
+  // A project saved before owners were a list is opened as one (`asOwnersList`), so every project is edited with the same two sections Add Project has (the designer, 1 Dec 2026: the old Contacts form "is inconsistent
+  // with what we have on the project creation form"): the form shows it as a list at once, and the draft becomes one, so the rules that check it are Add Project's. Cancelling saves nothing.
+  const asList = !d.dataOwners;
+  useEffect(() => {
+    if (asList) update({ ...draft, details: toSavedDetails(asOwnersList(d)) });
+    // Once, when the form opens on a project saved before the list.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Written back as creating a project writes the owners, so the Published by card and Project access read the change.
+  const shown = asList ? { ...draft, details: toSavedDetails(asOwnersList(d)) } : draft;
+  return <DataOwnersRow state={shown} onChange={(next) => update({ ...draft, details: toSavedDetails(next.details) })} showErrors={showErrors} />;
 }
 
 function ExtentForm({ draft, update, showErrors }: FormProps) {
@@ -310,8 +207,6 @@ function CardForm({ id, ...props }: FormProps & { id: ProjectCardId }) {
       return <DetailsForm {...props} />;
     case "owner":
       return <OwnerForm {...props} />;
-    case "managers":
-      return <ManagersForm {...props} />;
     case "extent":
       return <ExtentForm {...props} />;
     case "collection":
@@ -398,12 +293,19 @@ export function ProjectCardDrawer({ card, onChange }: { card: ProjectCardId | nu
  */
 export function InlineCardEditor({
   id,
+  alsoIds = [],
+  title: titleOverride,
   focusLabel,
   footer,
   onClose,
   onOpenNext,
 }: {
   id: ProjectCardId;
+  /** Other cards edited in the same form, one draft and one Cancel and Save changes: a whole section at once (the designer, 30 Nov 2026: "why not let the user edit the whole section").
+   *  Each is checked, sampled and flashed as its own card. */
+  alsoIds?: ProjectCardId[];
+  /** What the toast calls what was saved, where it is more than one card. */
+  title?: string;
   /** The field whose edit icon was pressed: scrolled to and focused. */
   focusLabel?: string;
   /** Where Cancel and Save go: the foot of the card being edited. */
@@ -416,8 +318,9 @@ export function InlineCardEditor({
   const [dirty, setDirty] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const missing = cardMissing(id, draft);
-  const title = CARD_TITLES[id];
+  const ids = [id, ...alsoIds];
+  const missing = [...new Set(ids.flatMap((i) => cardMissing(i, draft)))];
+  const title = titleOverride ?? CARD_TITLES[id];
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Open at the field whose edit icon was pressed: the row whose title matches its label (or holds
@@ -454,7 +357,7 @@ export function InlineCardEditor({
       setDraft(next);
       setDirty(next !== project);
     },
-    sample: () => sampleProjectCard(id, draft),
+    sample: () => ids.reduce((acc, i) => sampleProjectCard(i, acc), draft),
   });
   const save = () => {
     if (missing.length > 0) {
@@ -467,7 +370,7 @@ export function InlineCardEditor({
     const added = RESTRICTION_TYPE_META.map((m) => m.key).filter((k) => draft.restrictions.enabledTypes.has(k) && !project.restrictions.enabledTypes.has(k) && !isSectionValid(k, draft));
     onClose();
     if (added.length > 0) onOpenNext(added[0]);
-    else flashSavedCard(`card-${id}`);
+    else ids.forEach((i) => flashSavedCard(`card-${i}`));
   };
 
   // The card's own corner is 12px with a 1px border, so the bar's is 11px (concentric, CONTRACTS 2.13).
@@ -490,7 +393,11 @@ export function InlineCardEditor({
           <AlertFullWidth contained tintedBackground wrap color="error" className="max-w-none rounded-lg border border-error-300 bg-error-50" title="Details missing" description={`Complete these to save: ${missing.join(", ")}.`} confirmLabel="OK" />
         </div>
       )}
-      <CardForm key={sampleKey} id={id} draft={draft} update={update} showErrors={attempted} />
+      {ids.map((i) => (
+        <div key={`${sampleKey}-${i}`} className="border-t border-secondary pt-6 first:border-t-0 first:pt-0">
+          <CardForm id={i} draft={draft} update={update} showErrors={attempted} />
+        </div>
+      ))}
       {footer && createPortal(bar, footer)}
       <DestructiveModal confirmIcon={Trash01} cancelIcon={ArrowLeft}
         isOpen={confirm}

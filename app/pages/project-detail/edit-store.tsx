@@ -23,7 +23,7 @@ import { logProjectChanges } from "@/app/pages/_shared/project-audit-log-store";
 import type { UserRole } from "@/lib/user-role";
 import type { FormState } from "@/app/pages/project-registration/option-2/sections";
 import type { ProjectMeta, ProjectSeed } from "./project-seed";
-import type { SurveyRecord } from "./survey-data";
+import { migrateRecord, type SurveyRecord } from "./survey-data";
 import { canContain, eventTypeChoices, resolveInherited, retypeEvent } from "./record-rules";
 import { fieldNotesActions } from "./field-notes-store";
 
@@ -63,7 +63,12 @@ const StoreContext = createContext<Store | null>(null);
 const useAddedRecords = create<{ byProject: Record<string, SurveyRecord[]> }>()(
   persist(() => ({ byProject: {} as Record<string, SurveyRecord[]> }), {
     name: "biodata-project-added-records",
-    version: 1,
+    // 2: the records are kept whole, so one added before 1 Dec 2026 is read in today's shape (survey-data.ts `migrateRecord`: the two terms of Occurrence status, Detection method and Evidence of presence, no Collection method on an observation).
+    version: 2,
+    migrate: (persisted) => {
+      const state = persisted as { byProject?: Record<string, SurveyRecord[]> };
+      return { byProject: Object.fromEntries(Object.entries(state.byProject ?? {}).map(([project, records]) => [project, records.map(migrateRecord)])) };
+    },
     storage: createJSONStorage(browserStorage),
     skipHydration: true,
   }),

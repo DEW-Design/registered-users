@@ -2,7 +2,7 @@
 // rather than inventing a second, disconnected dataset. See page.tsx's header comment for why.
 
 import { searchOccurrences, rootProjectForParentEventId, type SpeciesGroup } from "@/app/pages/_shared/map-search/search-data";
-import type { ProjectAccessLevel, ProjectContact, ProjectDetailsState } from "./types";
+import type { EmbargoType, ProjectAccessLevel, ProjectContact, ProjectDetailsState } from "./types";
 
 export const ROLE_OF_WORK_OPTIONS = [
     { id: "field-survey", label: "Field Researcher" },
@@ -87,7 +87,7 @@ export const COLLECTION_METHOD_OPTIONS: { id: "incidental" | "systematic" | "ana
     { id: "systematic", label: "Systematic", description: "Data collected using a structured and repeatable method, often across set time intervals or locations." },
     { id: "analysis", label: "Analysis/Reporting", description: "Data produced by analysing or reporting on data already collected." },
     { id: "unknown", label: "Unknown", description: "The method of data collection is not known or not recorded." },
-    { id: "other", label: "Other", description: "Data will be collected using a method not listed here (e.g. media/images)." },
+    { id: "other", label: "Other", description: "Data will be collected using a method not listed here." },
 ];
 
 /** The labels of the methods a project holds (it can hold more than one), in the order they are offered, as one line. */
@@ -117,12 +117,53 @@ export const EXPECTED_RESTRICTION_OPTIONS: { id: "1km" | "10km" | "government"; 
     { id: "government", label: "Government access only" },
 ];
 
-export const EMBARGO_TYPE_OPTIONS: { id: "publication" | "completion" | "cultural" | "other"; label: string; description: string; maxMonths: number }[] = [
-    { id: "publication", label: "Publication embargo", description: "Data is withheld until related research or reports are officially published.", maxMonths: 24 },
-    { id: "completion", label: "Project completion embargo", description: "Data remains private until all fieldwork, analysis, and QA are completed.", maxMonths: 36 },
-    { id: "cultural", label: "Cultural / Indigenous knowledge embargo", description: "Data involving Indigenous or cultural knowledge remains hidden until custodians approve release.", maxMonths: 120 },
-    { id: "other", label: "Other", description: "A reason not listed here.", maxMonths: 12 },
+// The embargo types, the business's vocabulary (1 Dec 2026): Pending publication, Cultural, Landholder and Sensitivity review, and no others (Project completion and Other were dropped). Each one's longest period: two years for each,
+// ten for Landholder (the designer's rule earlier that day was "each embargo is max 2 years except land holder"), and two years for Sensitivity review "for now" (the designer, 1 Dec 2026). The lines under Landholder and under
+// Sensitivity review are DRAFTS, for the designer to correct; the other two keep the lines they had.
+export const EMBARGO_TYPE_OPTIONS: { id: "publication" | "cultural" | "landholder" | "sensitivity"; label: string; description: string; maxMonths: number }[] = [
+    { id: "publication", label: "Pending publication", description: "Data is withheld until related research or reports are officially published.", maxMonths: 24 },
+    { id: "cultural", label: "Cultural", description: "Data involving Indigenous or cultural knowledge remains hidden until custodians approve release.", maxMonths: 24 },
+    { id: "landholder", label: "Landholder", description: "Data from private land is withheld for the period agreed with the land holder.", maxMonths: 120 },
+    { id: "sensitivity", label: "Sensitivity review", description: "Data is withheld while its sensitivity is reviewed before release.", maxMonths: 24 },
 ];
+
+// What a project or dataset saved before 1 Dec 2026 holds, read as the four types now (the stored data is never rewritten by hand: `deserializeForm` and the dataset store read it through these).
+// "Project completion embargo" becomes Pending publication (data held until the work is finished and released, the nearest of the four); "Other" has no equivalent, so it goes, and an embargo left with
+// no type reads as one that still needs its type (the form's own "Details needed"). The free text typed under "Other" was never kept as a type of its own.
+const EMBARGO_TYPE_RENAMES: Record<string, EmbargoType | null> = { completion: "publication", other: null };
+
+/** The embargo types a saved project holds, in today's four: a type that was renamed is mapped, one that has gone is dropped, repeats are folded. */
+export function currentEmbargoTypes(types: readonly string[] | undefined): EmbargoType[] {
+    const valid = new Set<string>(EMBARGO_TYPE_OPTIONS.map((o) => o.id));
+    const out: EmbargoType[] = [];
+    for (const t of types ?? []) {
+        const id = t in EMBARGO_TYPE_RENAMES ? EMBARGO_TYPE_RENAMES[t] : valid.has(t) ? (t as EmbargoType) : null;
+        if (id && !out.includes(id)) out.push(id);
+    }
+    return out;
+}
+
+// The same, for the one place the types were kept as words: a dataset's own restrictions are saved as lines of text ("Publication embargo, Land holder embargo - until 2/11/2026").
+const EMBARGO_LABEL_RENAMES: Record<string, string | null> = {
+    "Publication embargo": "Pending publication",
+    "Project completion embargo": "Pending publication",
+    "Cultural / Indigenous knowledge embargo": "Cultural",
+    "Land holder embargo": "Landholder",
+    Other: null,
+};
+
+/** A saved embargo line ("Publication embargo, Other - until 2/11/2026") in today's words. A word that is not one of the four, or an old one (what was typed under "Other"), is dropped; none left reads "Not provided". Safe to run again. */
+export function currentEmbargoSummary(value: string): string {
+    const [labels, ...after] = value.split(" - until ");
+    const until = after.length ? ` - until ${after.join(" - until ")}` : "";
+    const current = new Set(EMBARGO_TYPE_OPTIONS.map((o) => o.label));
+    const out: string[] = [];
+    for (const word of labels.split(", ").map((w) => w.trim()).filter(Boolean)) {
+        const label = word in EMBARGO_LABEL_RENAMES ? EMBARGO_LABEL_RENAMES[word] : current.has(word) ? word : null;
+        if (label && !out.includes(label)) out.push(label);
+    }
+    return `${out.length ? out.join(", ") : "Not provided"}${until}`;
+}
 
 /** The system-provided maximum embargo period for a (multi-select) set of embargo types - the
  *  longest of every selected type's own maximum, so combining a stricter reason with a laxer one

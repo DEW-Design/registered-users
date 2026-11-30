@@ -498,6 +498,8 @@ function occurrenceDetailsFields(o: SearchOccurrence): { label: string; value: R
     { label: "Taxonomic Type", value: DASH },
     { label: "NSX Code & Species", value: o.species },
     { label: "Occurrence Status", value: o.status },
+    { label: "Detection Method", value: DASH },
+    { label: "Evidence of Presence", value: DASH },
     { label: "Occurrence Comment", value: DASH },
   ];
 }
@@ -538,7 +540,6 @@ function buildOccurrenceSections(o: SearchOccurrence, role: UserRole): Accordion
 const INDIVIDUAL_SPECIES_FIELDS = [
   "Line",
   "Life Form & Desc",
-  "Collection Method & Desc",
   "Strata & Desc",
   "Macro Habitat & Desc",
   "Micro Habitat & Desc",
@@ -564,7 +565,6 @@ const POPULATION_SPECIES_FIELDS = [
   "Line",
   "Is Annual Herb ?",
   "Life Form & Desc",
-  "Collection Method & Desc",
   "Strata & Desc",
   "Macro Habitat & Desc",
   "Micro Habitat & Desc",

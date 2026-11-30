@@ -10,7 +10,7 @@ import type { Acknowledgement } from "@/app/pages/_shared/dataset-upload/acknowl
 export function DatasetIdentifiers({ answers, update }: { answers: Pick<Acknowledgement, "permitNumber" | "uriDoi">; update: (change: Partial<Acknowledgement>) => void }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Input label="Permit number" value={answers.permitNumber} onChange={(permitNumber) => update({ permitNumber })} />
+      <Input label="Permit number" placeholder="The number printed on your permit" hint="If you collected this data under a permit." value={answers.permitNumber} onChange={(permitNumber) => update({ permitNumber })} />
       <Input
         label="URI / DOI number"
         placeholder="10.5281/zenodo.1234567"

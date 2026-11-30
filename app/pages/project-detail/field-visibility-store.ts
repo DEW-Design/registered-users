@@ -28,6 +28,7 @@ interface VisibilityState {
 const useVisibilityStore = create<VisibilityState>()(
   persist(() => ({ hidden: {}, shown: {} }), {
     name: "biodata-project-field-visibility",
+    version: 0,
     storage: createJSONStorage(browserStorage),
     skipHydration: true,
   }),

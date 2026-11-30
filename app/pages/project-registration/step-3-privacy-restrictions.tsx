@@ -30,9 +30,10 @@ import { SpeciesRestrictionSection, isSpeciesEntryValid } from "./species-restri
 import { LocationRestrictionSection, isLocationEntryValid } from "./location-restriction";
 import { ExpectationSelect, JustificationField, expectationLabel } from "./restriction-fields";
 import { ConceptRows, isConceptRowsValid, conceptLabel } from "./concept-rows";
-import { allRecordsOf, culturalOf, type EmbargoType, type RestrictionTypeKey, type RestrictionsState } from "./types";
+import { allRecordsOf, culturalOf, firstNationsOf, type EmbargoType, type RestrictionTypeKey, type RestrictionsState } from "./types";
 
-const EMBARGO_TYPE_ITEMS = EMBARGO_TYPE_OPTIONS.map((o) => ({ id: o.id, label: o.label }));
+// Each type says its longest period, as a pill at the far right of its row in the list (the designer, 1 Dec 2026).
+const EMBARGO_TYPE_ITEMS = EMBARGO_TYPE_OPTIONS.map((o) => ({ id: o.id, label: o.label, pill: `Max ${formatEmbargoDuration(o.maxMonths)}` }));
 
 export const RESTRICTION_TYPE_META: { key: RestrictionTypeKey; title: string; description: string; icon: typeof Lock01 }[] = [
     { key: "embargo", title: "Embargo", description: "Temporarily hide this project from all users until a specified date", icon: Hourglass03 },
@@ -52,7 +53,6 @@ export const OFFERED_RESTRICTION_TYPES = RESTRICTION_TYPE_META.filter((m) => m.k
 export function isEmbargoValid(embargo: RestrictionsState["embargo"]): boolean {
     return (
         embargo.types.length > 0 &&
-        (!embargo.types.includes("other") || embargo.typeOther.trim().length > 0) &&
         embargo.reason.trim().length > 0 &&
         !!embargo.endDate
     );
@@ -62,7 +62,8 @@ export function isTypeValid(key: RestrictionTypeKey, r: RestrictionsState): bool
     if (key === "embargo") return isEmbargoValid(r.embargo);
     // A "restrict by species/location" choice with nothing nominated restricts nothing - the
     // accordion version let this through silently; each now needs at least one real entry.
-    if (key === "species") return r.species.length > 0 && r.species.every(isSpeciesEntryValid);
+    // Add Project's Species kind (1 Dec 2026) is answered, not nominated: whether the species already restricted statewide cover the person's concerns. A project that names species of its own is checked entry by entry.
+    if (key === "species") return r.species.length > 0 ? r.species.every(isSpeciesEntryValid) : (r.speciesOfConcern?.length ?? 0) > 0 || r.speciesCovered === "yes" || r.speciesCovered === "no";
     if (key === "locations") return r.locations.length > 0 && r.locations.every(isLocationEntryValid);
     if (key === "cultural") {
         const c = culturalOf(r);
@@ -73,7 +74,70 @@ export function isTypeValid(key: RestrictionTypeKey, r: RestrictionsState): bool
     return r.otherRestrictions.trim().length > 0;
 }
 
+/** First Nations considerations (1 Dec 2026): "Authorised" needs the approving authority named; "Restricted" needs the Indigenous Information Authority, how to reach it, and a justification. "None" asks nothing. */
+export function isFirstNationsValid(r: RestrictionsState): boolean {
+    const choice = firstNationsOf(r);
+    if (choice === "authorised") return !!(r.iiaReference ?? "").trim();
+    if (choice === "restricted") {
+        const c = culturalOf(r);
+        return !!c.authority.trim() && !!c.contact.trim() && !!c.justification.trim();
+    }
+    return true;
+}
+
+/** The restrictions as plain lines, each a label and what it says, for a callout or a summary (the dataset upload, 1 Dec 2026): the kinds that are on, in their short names, then First Nations considerations
+ *  when there are any (the choice, and the authority it names). Nothing when nothing applies. Plain text, so it can be kept on a dataset. */
+export function restrictionLines(r: RestrictionsState): { label: string; value: string }[] {
+    const first = firstNationsOf(r);
+    const cultural = culturalOf(r);
+    const lines = r.hasRestrictions || r.enabledTypes.size > 0
+        ? RESTRICTION_TYPE_META.filter((m) => r.enabledTypes.has(m.key) && !(m.key === "cultural" && first === "restricted")).map((m) => ({
+              label: m.key === "species" ? "Species" : m.key === "cultural" ? "Cultural sensitivities" : m.title,
+              value: restrictionSummaryFor(m.key, r),
+          }))
+        : [];
+    if (first !== "none") {
+        const authority = first === "authorised" ? (r.iiaReference ?? "").trim() : cultural.authority.trim();
+        lines.push({ label: "First Nations considerations", value: [first === "authorised" ? "Authorised Open Data under Indigenous Information Authority (IIA) clearance" : "Restricted - subject to Indigenous Information Authority (IIA) conditions", authority].filter(Boolean).join(", ") });
+    }
+    return lines;
+}
+
+/** What a dataset's own restrictions still need (the dataset upload, 1 Dec 2026): one kind, or First Nations considerations, and every kind's own details, named as the form names them. Empty when complete. */
+export function ownRestrictionsMissing(r: RestrictionsState): string[] {
+    const out: string[] = [];
+    const first = firstNationsOf(r);
+    if (r.enabledTypes.size === 0 && first === "none") out.push("At least one kind of restriction, or First Nations considerations");
+    if (r.enabledTypes.has("embargo") && !isEmbargoValid(r.embargo)) out.push("Embargo details");
+    if (r.enabledTypes.has("species") && !isTypeValid("species", r)) out.push("The species you are concerned about");
+    if (r.enabledTypes.has("other") && !r.otherRestrictions.trim()) out.push("Explanation of the other restrictions");
+    if (first === "authorised" && !(r.iiaReference ?? "").trim()) out.push("Indigenous Information Authority (IIA) name or reference");
+    if (first === "restricted") {
+        const c = culturalOf(r);
+        if (!c.authority.trim()) out.push("Indigenous Information Authority");
+        if (!c.contact.trim()) out.push("IIA contact details");
+        if (!c.justification.trim()) out.push("Justification for the First Nations restriction");
+    }
+    return out;
+}
+
+/** The person ticked Species on Add Project and said the species already restricted statewide do not cover their concerns, and has named none of their own: a sensitive species nomination is still to be made, and the
+ *  project page says so (the designer, 1 Dec 2026: "you mentioned you had species restrictions, please fill out the sensitive nomination form"). */
+export function speciesNominationNeeded(r: RestrictionsState): boolean {
+    return r.hasRestrictions && r.enabledTypes.has("species") && r.speciesCovered === "no" && r.species.length === 0;
+}
+
+/** The common names of the species the person named that the statewide list does not cover, for the project page's notice ("Bush Stone-curlew needs a nomination"). Empty where no nomination is needed. */
+export function speciesNeedingNomination(r: RestrictionsState): string[] {
+    if (!speciesNominationNeeded(r)) return [];
+    return (r.speciesOfConcern ?? []).flatMap((id) => {
+        const s = REGISTRATION_SPECIES.find((x) => x.id === id);
+        return s && !s.alreadySensitive ? [s.commonName] : [];
+    });
+}
+
 export function isStep3Valid(restrictions: RestrictionsState): boolean {
+    if (!isFirstNationsValid(restrictions)) return false;
     if (!restrictions.hasRestrictions) return true;
     if (restrictions.enabledTypes.size === 0) return false;
     return Array.from(restrictions.enabledTypes).every((key) => isTypeValid(key, restrictions));
@@ -96,9 +160,17 @@ export const TYPE_CARD_TITLES: Record<RestrictionTypeKey, { title: string; descr
  *  Overview stage, which shows this same summary before the user opens the real editor). */
 export function restrictionSummaryFor(key: RestrictionTypeKey, value: RestrictionsState): string {
     if (key === "embargo") {
-        const labels = value.embargo.types.map((t) => (t === "other" && value.embargo.typeOther ? value.embargo.typeOther : EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label)).join(", ");
+        const labels = value.embargo.types.map((t) => EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t).join(", ");
         const until = value.embargo.endDate ? ` - until ${value.embargo.endDate.toDate(getLocalTimeZone()).toLocaleDateString("en-AU")}` : "";
         return `${labels}${until}`;
+    }
+    if (key === "species" && value.species.length === 0) {
+        const chosen = (value.speciesOfConcern ?? []).map((id) => REGISTRATION_SPECIES.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s);
+        if (chosen.length > 0) {
+            const needs = chosen.filter((s) => !s.alreadySensitive);
+            return `${chosen.map((s) => s.commonName).join(", ")}${needs.length > 0 ? `. A sensitive species nomination is still to be made for ${needs.map((s) => s.commonName).join(", ")}` : ". Already restricted statewide"}`;
+        }
+        return value.speciesCovered === "no" ? "A sensitive species nomination is still to be made" : value.speciesCovered === "yes" ? "The species already restricted statewide cover this project" : "";
     }
     if (key === "species")
         return value.species
@@ -174,7 +246,7 @@ export function RestrictionTypeFields({
               : value.embargo.endDate && value.embargo.endDate.compare(newMaxDate) > 0
                 ? newMaxDate
                 : value.embargo.endDate;
-        patch({ embargo: { ...value.embargo, types, typeOther: types.includes("other") ? value.embargo.typeOther : "", endDate } });
+        patch({ embargo: { ...value.embargo, types, endDate } });
     };
 
     if (typeKey === "embargo")
@@ -211,9 +283,6 @@ export function RestrictionTypeFields({
                                 })}
                             </div>
                         )}
-                        {value.embargo.types.includes("other") && (
-                            <Input label="Please specify" isRequired value={value.embargo.typeOther} onChange={(v) => patch({ embargo: { ...value.embargo, typeOther: v } })} />
-                        )}
                     </>,
                 )}
                 {/* "Justification", as every other kind of restriction asks it (the designer, 25 Oct 2026; it was "Reason"). */}
@@ -239,19 +308,6 @@ export function RestrictionTypeFields({
                             </HintText>
                         )}
                     </div>,
-                )}
-                {/* The designer, 25 Oct 2026: what still needs care once the embargo has ended is asked here, with the embargo. */}
-                {group(
-                    "Data sensitivities after the embargo ends",
-                    false,
-                    <TextArea
-                        {...named("Data sensitivities after the embargo ends")}
-                        placeholder="Please outline below any additional data sensitivities of the project to consider once the embargo has ended"
-                        hint="Optional. A BioData Admin reviews these before the data is released."
-                        rows={3}
-                        value={value.embargo.afterEmbargo ?? ""}
-                        onChange={(v) => patch({ embargo: { ...value.embargo, afterEmbargo: v } })}
-                    />,
                 )}
             </>,
         );

@@ -15,7 +15,7 @@
 import { getLocalTimeZone, parseDate, today } from "@internationalized/date";
 import { SA_NATIONAL_PARKS } from "@/app/pages/_shared/map-search/geo";
 import { REGISTRATION_SPECIES } from "./data";
-import { emptyConceptRow, emptyProjectContact, initialDataCollection, initialProjectDetails, initialRestrictions, type ConceptValueRow, type RestrictionTypeKey } from "./types";
+import { emptyProjectContact, initialDataCollection, initialProjectDetails, initialRestrictions, type RestrictionTypeKey } from "./types";
 import { OTHER_METHODOLOGY } from "./methodology-fields";
 import type { FormState } from "./option-2/sections";
 
@@ -24,7 +24,6 @@ export function sampleProjectForm(): FormState {
   const birds = REGISTRATION_SPECIES.filter((s) => s.group === "Bird")
     .slice(0, 2)
     .map((s) => s.id);
-  const row = (id: number, patch: Partial<ConceptValueRow>): ConceptValueRow => ({ ...emptyConceptRow(id), ...patch });
 
   return {
     details: {
@@ -66,34 +65,23 @@ export function sampleProjectForm(): FormState {
       ...initialRestrictions(),
       hasRestrictions: true,
       // Add Project offers an embargo and Other restrictions (the designer, 19 Nov 2026); the details of the kinds it does not offer stay below, as the project page's cards read them.
-      enabledTypes: new Set<RestrictionTypeKey>(["embargo", "other"]),
+      enabledTypes: new Set<RestrictionTypeKey>(["embargo", "species", "other"]),
       otherRestrictions: "Roost sites of birds that are not yet listed need protection while their status is assessed.",
-      // Every embargo type, so the maximum period and the "Other" reason both show. The end date is inside the longest maximum and the shortest.
+      // Every embargo type, so each one's meaning and the maximum period show. The end date is inside the longest maximum and the shortest.
       embargo: {
-        types: ["publication", "completion", "cultural", "other"],
-        typeOther: "Release waits on a partner agency's review",
+        types: ["publication", "cultural", "landholder", "sensitivity"],
         reason: "The counts are being written up for a report, and the roost positions need a partner agency's review before they are released.",
         endDate: today(getLocalTimeZone()).add({ months: 12 }),
-        afterEmbargo: "Roost positions should stay generalised after release, because disturbance at a roost can cause birds to abandon it.",
       },
-      species: [
-        // One species restricted whole, with one justification.
-        { id: 1, speciesId: birds[0], scope: "all", concepts: [emptyConceptRow(1)], justification: "Every record of this species is held back while the project's counts are checked.", expectation: "10km" },
-        // One restricted by the details chosen, each with its own value and justification (one of every kind of value control: a menu, a date range, a list, a menu again, and a free description).
-        {
-          id: 2,
-          speciesId: birds[1],
-          scope: "selected",
-          justification: "",
-          expectation: "government",
-          concepts: [
-            row(1, { concept: "location", value: "10km", justification: "Roost positions are generalised so people are not drawn to them." }),
-            row(2, { concept: "date-observed", dateFrom: parseDate("2026-09-01"), dateTo: parseDate("2027-03-31"), justification: "The breeding season is the most sensitive time." }),
-            row(3, { concept: "observer", values: ["olivia-wyatt", "phoenix-baker"], justification: "Volunteers' names are not released." }),
-            row(4, { concept: "other", conceptOther: "Roost descriptions", value: "Withhold the free-text roost descriptions", justification: "They describe how to reach a roost." }),
-          ],
-        },
-      ],
+      // Species is answered on Add Project, not nominated (1 Dec 2026): the fullest branch is "No", which is a nomination still to be made, so the project page shows its banner. A project that names species of its own
+      // (the project page's Species restriction card) keeps them in `species`; this sample names none.
+      species: [],
+      // Two species of concern, one already restricted statewide and one not, so both statuses and the nomination callout show.
+      speciesOfConcern: [REGISTRATION_SPECIES.find((s) => s.alreadySensitive)?.id ?? "", birds[0]].filter(Boolean),
+      speciesCovered: "no",
+      // First Nations considerations, down the fullest branch: Restricted, with the four fields (below).
+      firstNations: "restricted",
+      iiaReference: "",
       cultural: {
         authority: "Sample Indigenous Information Authority (placeholder)",
         contact: "Maya Dewitt, maya.dewitt@example.com",

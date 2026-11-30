@@ -136,6 +136,7 @@ export function GeoExtentPicker({
     referenceBoundaries = [],
     compactTabs = false,
     expand = "fullscreen",
+    hideRadius = false,
 }: {
     value: GeoExtentValue;
     onChange: (value: GeoExtentValue) => void;
@@ -149,6 +150,8 @@ export function GeoExtentPicker({
      *  (`ExpandableMap`), with the draw tools in its title bar; Add Project option 2's version 2 uses it (the designer,
      *  9 Oct 2026). "fullscreen", the default, keeps this picker's own full screen view for every other caller. */
     expand?: "fullscreen" | "modal";
+    /** Leave out the Radius field of the Coordinates tab: a point is then taken at `defaultRadiusKm` (the designer, 1 Dec 2026, for a survey record's location: "remove this for now"). Default `false`, so Add Project keeps it. */
+    hideRadius?: boolean;
 }) {
     const [activeDrawTool, setActiveDrawTool] = useState<DrawTool | null>(null);
     const [coordRadius, setCoordRadius] = useState(defaultRadiusKm);
@@ -288,6 +291,7 @@ export function GeoExtentPicker({
                             })
                         }
                     />
+                    {!hideRadius && (
                     <InputNumber
                         label="Radius (km)"
                         defaultValue={defaultRadiusKm}
@@ -299,6 +303,7 @@ export function GeoExtentPicker({
                             if (value.boundary?.kind === "circle") onChange({ ...value, boundary: { ...value.boundary, radiusKm } });
                         }}
                     />
+                    )}
                 </TabPanel>
             </Tabs>
         </div>
