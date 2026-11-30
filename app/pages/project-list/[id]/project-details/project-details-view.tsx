@@ -58,7 +58,7 @@ function ProjectShell({ project, record = null, children }: { project: SearchEve
   const projectHref = roleHref(projectDetailsPath(project.id));
 
   return (
-    <div className="font-barlow flex h-screen flex-col overflow-hidden">
+    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -183,7 +183,7 @@ export function ProjectNotFound() {
     if (target?.key) router.push(roleHref(keyHref(target.key)));
   };
   return (
-    <div className="font-barlow flex h-screen flex-col overflow-hidden">
+    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader section="Projects" current="Project not found" />
       <div className="flex flex-1 overflow-hidden">

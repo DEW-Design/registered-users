@@ -1445,7 +1445,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
     : null;
 
   return (
-    <div className="font-barlow flex h-screen flex-col overflow-hidden">
+    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       {/* ── Header ── */}
       <AppHeader

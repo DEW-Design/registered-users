@@ -44,7 +44,7 @@ import { RecordIcon, recordIcon } from "./record-inspector";
 import { RecordHeaderMeta } from "./record-header-meta";
 import { typeLabel } from "@/app/pages/_shared/record-shapes";
 import { RecordQuickActions } from "./record-quick-actions";
-import { inheritableSections, inheritanceSource, resolveInherited, withInherits, type ChildOption } from "./record-rules";
+import { inheritableSections, inheritanceSource, nameSubline, resolveInherited, withInherits, type ChildOption } from "./record-rules";
 import {
   formatDate,
   type MetaRow,
@@ -619,10 +619,8 @@ export function RecordFullView({
                   ? `New ${(record.kind === "event" ? record.type : `${record.type} ${record.kind}`).toLowerCase()}`
                   : record.name}
               </h1>
-              {record.scientificName && record.scientificName !== record.name && (
-                <p className="text-base text-tertiary italic">
-                  {record.scientificName}
-                </p>
+              {!isNew && nameSubline(record) && (
+                <p className={cx("text-base text-tertiary", nameSubline(record)?.italic && "italic")}>{nameSubline(record)?.text}</p>
               )}
               <div className="pt-1">
                 <RecordHeaderMeta record={record} isNew={isNew} />

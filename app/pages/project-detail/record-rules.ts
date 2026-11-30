@@ -33,6 +33,8 @@
 // `copyOf`, `duplicateRecord`) starts a new record as a copy of that record, beside it (designer, 16 Nov 2026: a control on the record, not
 // rows in the Add menu).
 
+import { searchOccurrences } from "@/app/pages/_shared/map-search/search-data";
+import { NSX_SPECIES } from "./field-schema";
 import { TYPE_DESCRIPTIONS, eventLabels, hasOwnFrame, eventSections, observationSections, occurrenceSections, siteSections, type EventFields, type RecordKind, type SurveyObservationType, type SurveyOccurrenceType, type SurveyRecord } from "./survey-data";
 
 export const SAMPLING_TYPES = ["Transect", "Quadrat", "Block", "Ramble", "Trap", "Opportune", "Point intercept", "Custom event"] as const;
@@ -258,6 +260,24 @@ export function nameRow(r: Pick<SurveyRecord, "kind" | "type">): { section: stri
   if (r.kind === "event") return { section: "details", label: r.type === "Site" ? "Site name" : eventLabels(r.type).name };
   if (r.kind === "occurrence") return { section: "details", label: "Occurrence name" };
   return { section: "details", label: "Observation name" };
+}
+
+/** A species' common name, from the NSX list and then Explore's records (a record keeps only the scientific name, so a record saved before this was written reads it too). Not provided where neither list has the species. */
+export function commonNameOf(scientificName?: string): string | undefined {
+  const name = scientificName?.trim();
+  if (!name) return undefined;
+  return NSX_SPECIES.find((s) => s.scientific === name)?.common ?? searchOccurrences.find((o) => o.species === name)?.commonName;
+}
+
+/**
+ * The line under a record's name (CONTRACTS 2.15: a species is the scientific name first, in italic, and the common name under it, as the report's Species column writes it). A record named by its species, as an occurrence is and an
+ * observation starts, has its common name there; a record the person has named something else has the scientific name there, in italic; a record with no species has none.
+ */
+export function nameSubline(record: Pick<SurveyRecord, "name" | "scientificName">): { text: string; italic: boolean } | undefined {
+  if (!record.scientificName) return undefined;
+  if (record.scientificName !== record.name) return { text: record.scientificName, italic: true };
+  const common = commonNameOf(record.scientificName);
+  return common ? { text: common, italic: false } : undefined;
 }
 
 /**

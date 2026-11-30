@@ -63,8 +63,8 @@ const StoreContext = createContext<Store | null>(null);
 const useAddedRecords = create<{ byProject: Record<string, SurveyRecord[]> }>()(
   persist(() => ({ byProject: {} as Record<string, SurveyRecord[]> }), {
     name: "biodata-project-added-records",
-    // 2: the records are kept whole, so one added before 1 Dec 2026 is read in today's shape (survey-data.ts `migrateRecord`: the two terms of Occurrence status, Detection method and Evidence of presence, no Collection method on an observation).
-    version: 2,
+    // 2: the records are kept whole, so one added before 1 Dec 2026 is read in today's shape (survey-data.ts `migrateRecord`: the two terms of Occurrence status, Detection method and Evidence of presence, no Collection method on an observation). 3: a Population's Voucher section has the nine concepts, and an Observation Population has one.
+    version: 3,
     migrate: (persisted) => {
       const state = persisted as { byProject?: Record<string, SurveyRecord[]> };
       return { byProject: Object.fromEntries(Object.entries(state.byProject ?? {}).map(([project, records]) => [project, records.map(migrateRecord)])) };
