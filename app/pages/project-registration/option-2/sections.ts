@@ -1,7 +1,7 @@
 import { accessKey, accessOf, COLLECTION_METHOD_OPTIONS, PROJECT_MANAGER_ROLE } from "../data";
 import { OTHER_METHODOLOGY } from "../methodology-fields";
-import { allRecordsOf, culturalOf, isGeoExtentComplete, ownersOf, type CollectionMethod, type DataCollectionState, type DataOwner, type MethodologyChoice, type ProjectContact, type ProjectDetailsState, type RestrictionsState, type RestrictionTypeKey } from "../types";
-import { isTypeValid, OFFERED_RESTRICTION_TYPES } from "../step-3-privacy-restrictions";
+import { allRecordsOf, culturalOf, firstNationsOf, isGeoExtentComplete, officersOf, ownersOf, type CollectionMethod, type DataCollectionState, type DataOwner, type MethodologyChoice, type ProjectContact, type ProjectDetailsState, type RestrictionsState, type RestrictionTypeKey } from "../types";
+import { isFirstNationsValid, isTypeValid, OFFERED_RESTRICTION_TYPES } from "../step-3-privacy-restrictions";
 
 // The Add Project flow's sections for the second (three-column) layout. The first layout asks one
 // question per card (~14 cards before Create); here related fields share a screen, grouped by how
@@ -41,7 +41,8 @@ export interface SectionMeta {
 export const STEP_TITLES: Record<1 | 2 | 3, string> = {
   1: "Project Identification",
   2: "Data Collection and Methodology",
-  3: "Privacy and Restrictions",
+  // "Data sensitivities and restrictions" (the designer, 1 Dec 2026, from "Privacy and Restrictions"): the step's eyebrow and its heading in column 2.
+  3: "Data sensitivities and restrictions",
 };
 
 const FIXED_SECTIONS: Record<Exclude<SectionId, RestrictionTypeKey>, Omit<SectionMeta, "id">> = {
@@ -59,9 +60,13 @@ const FIXED_SECTIONS: Record<Exclude<SectionId, RestrictionTypeKey>, Omit<Sectio
 // Version 2 took survey type and your role out of Method and details. Focus areas and the permits and identifiers were then taken
 // out of it (the designer, 19 Nov 2026), the permits and identifiers to the dataset upload, and it is called Data collection methodology.
 const FIXED_SECTIONS_V2: Partial<typeof FIXED_SECTIONS> = {
-  owner: { step: 1, title: "Data owner", description: "The organisation or person responsible for this project's data, and the people to contact about it." },
+  // A project contact is a data owner or a project officer (the designer, 30 Nov 2026: the step and its title are "Project contacts"; its two sections are Data owners and Project officers).
+  owner: { step: 1, title: "Project contacts", description: "The organisation or person responsible for this project's data, and the people to contact about it." },
   extent: { step: 2, title: "Geographic extent", description: "Where the data was collected." },
   method: { step: 2, title: "Data collection methodology", description: "How the data was collected, and which taxa it targets." },
+  // The section was "Restrictions" (the designer, 1 Dec 2026: "we'll probably need to change the title 'restrictions' to something else"). It asks how the project's data is distributed, what is sensitive in it, and
+  // First Nations considerations, so it is "Data distribution". PROPOSED title, for the designer to confirm.
+  restrictions: { step: 3, title: "Data distribution", description: "BioData SA is open access by default." },
 };
 
 const TYPE_TITLES: Record<RestrictionTypeKey, { title: string; description: string }> = {
@@ -76,7 +81,9 @@ const TYPE_TITLES: Record<RestrictionTypeKey, { title: string; description: stri
 
 // "Other restrictions" is hidden for now (the designer, 2 Oct 2026): nothing offers it, so it never has a
 // section here, even though the type still exists for a project that already has one.
-const OFFERED_TYPES = OFFERED_RESTRICTION_TYPES.map((m) => m.key);
+// The Species kind is answered on the Data distribution section itself (the statewide list, and whether it covers the person's concerns: 1 Dec 2026), so it has no section of its own to go to. Nor has Embargo
+// (the designer, 1 Dec 2026): its type, justification and end date are under its checkbox on that section.
+const OFFERED_TYPES = OFFERED_RESTRICTION_TYPES.map((m) => m.key).filter((k) => k !== "species" && k !== "embargo");
 
 export function sectionMeta(id: SectionId, version: FormVersion = 1): SectionMeta {
   if (id in TYPE_TITLES) return { id, step: 3, ...TYPE_TITLES[id as RestrictionTypeKey] };
@@ -100,46 +107,53 @@ function roleValid(d: ProjectDetailsState): boolean {
 
 // ── Version 2 ──
 
-export const contactsOf = (d: ProjectDetailsState): ProjectContact[] => d.projectContacts ?? [];
+export const contactsOf = (d: ProjectDetailsState): ProjectContact[] => officersOf(d);
 /** A Project contact is a project manager when that is their role in the project. */
 export const isManager = (p: ProjectContact) => p.role === PROJECT_MANAGER_ROLE;
 const contactRoleValid = (p: ProjectContact) => !!p.role && (p.role !== "other" || p.roleOther.trim().length > 0);
 
-/** The data owners as written: `dataOwners`, with the flat fields kept in step (the first owner, and every officer in one
- *  list), so the project page, project access and the reports read a project with several owners as they read one. */
-export function withOwners(owners: DataOwner[]): Pick<ProjectDetailsState, "dataOwners" | "dataOwnerType" | "dataOwnerOrgName" | "projectContacts"> {
+/** The data owners and the officers as written: `dataOwners` (each with the officers whose organisation it is) and `projectContacts` (every officer,
+ *  one list), with the flat owner fields kept in step (the first owner), so the project page, project access and the reports read a project with
+ *  several owners as they read one. An officer's `organisation` is the name of the owner they belong to (nothing for an individual owner), or what
+ *  was typed under "Other". */
+export function withOwners(owners: DataOwner[], officers: ProjectContact[]): Pick<ProjectDetailsState, "dataOwners" | "dataOwnerType" | "dataOwnerOrgName" | "projectContacts"> {
+  const linked = owners.map((o) => ({ ...o, officers: officers.filter((p) => p.orgOwnerId === o.id) }));
+  const people = officers.map((p) => {
+    const o = linked.find((x) => x.id === p.orgOwnerId);
+    return p.orgOwnerId === null || p.orgOwnerId === undefined ? p : { ...p, organisation: o && o.type === "organisation" ? o.orgName.trim() : "" };
+  });
   return {
-    dataOwners: owners,
+    dataOwners: linked.map((o) => ({ ...o, officers: people.filter((p) => p.orgOwnerId === o.id) })),
     dataOwnerType: owners[0]?.type ?? "organisation",
     dataOwnerOrgName: owners[0]?.orgName ?? "",
-    projectContacts: owners.flatMap((o) => o.officers),
+    projectContacts: people,
   };
 }
 
-/** The next free officer id, across every owner (officers are one list when saved). */
-export const nextOfficerId = (owners: DataOwner[]) => Math.max(0, ...owners.flatMap((o) => o.officers.map((p) => p.id))) + 1;
+/** The next free officer id. */
+export const nextOfficerId = (officers: ProjectContact[]) => Math.max(0, ...officers.map((p) => p.id)) + 1;
 
-/** Every mandatory detail of the data owners and their project officers, named the way the form labels it. */
+/** Every mandatory detail of the data owners and of the project officers, named the way the form labels it. */
 export function missingOwnerFieldsV2(d: ProjectDetailsState): string[] {
   const owners = ownersOf(d);
+  const officers = officersOf(d);
   const out: string[] = [];
   owners.forEach((o, oi) => {
-    // Each item names the field, then the owner it belongs to in brackets, so the comma-separated alert reads one item at a time:
-    // "Officer 3 first name (data owner 1)".
     const of = owners.length > 1 ? ` (data owner ${oi + 1})` : "";
     if (o.type === "organisation" && !o.orgName.trim()) out.push(`Organisation / Institution name${of}`);
-    o.officers.forEach((p, i) => {
-      const who = o.officers.length > 1 ? `Officer ${i + 1}` : "Project officer";
-      if (!p.firstName.trim()) out.push(`${who} first name${of}`);
-      if (!p.lastName.trim()) out.push(`${who} last name${of}`);
-      if (!p.email.trim()) out.push(`${who} email${of}`);
-      if (!p.role) out.push(`${who} role in project${of}`);
-      else if (!contactRoleValid(p)) out.push(`${who} role in project, please specify${of}`);
-    });
-    if (!o.officers.some((p) => p.isPrimary)) out.push(`A primary contact${of}`);
+  });
+  officers.forEach((p, i) => {
+    // Each item names the field, then which officer it is, so the comma-separated alert reads one item at a time: "Officer 3 first name".
+    const who = officers.length > 1 ? `Officer ${i + 1}` : "Project officer";
+    if (!p.firstName.trim()) out.push(`${who} first name`);
+    if (!p.lastName.trim()) out.push(`${who} last name`);
+    if (!p.email.trim()) out.push(`${who} email`);
+    if (!p.role) out.push(`${who} role in project`);
+    else if (!contactRoleValid(p)) out.push(`${who} role in project, please specify`);
+    if (p.orgOwnerId === null && !p.organisation.trim()) out.push(`${who} organisation / institution name`);
   });
   // No officer has to be a Project Manager: there is no prerequisite to be a data owner (the designer, 17 Nov 2026; before it, an
-  // organisation needed one).
+  // organisation needed one). The primary contact is one for the project, and `officersOf` always has one.
   return out.map((m) => m.charAt(0).toUpperCase() + m.slice(1));
 }
 
@@ -216,23 +230,47 @@ export function toSavedForm(s: FormState, version: FormVersion): FormState {
   const { names, notes } = methodologySummary(s.collection);
   return {
     ...s,
+    restrictions: toSavedRestrictions(s.restrictions),
     details: toSavedDetails(s.details),
     collection: { ...s.collection, surveyType: null, methodDetails: names, limitationsAndBiases: notes },
   };
 }
 
+/** First Nations "Restricted - subject to IIA conditions" is a restriction on the project, and the project page already shows and edits one (the Cultural sensitivities card: the Indigenous Information Authority, its
+ *  contact, what is expected and why), so it is saved as that kind too. Nothing else changes. */
+export function toSavedRestrictions(r: RestrictionsState): RestrictionsState {
+  if (firstNationsOf(r) !== "restricted" || r.enabledTypes.has("cultural")) return r;
+  return { ...r, hasRestrictions: true, enabledTypes: new Set([...r.enabledTypes, "cultural" as const]) };
+}
+
+/** A project saved before owners were a list, as Add Project writes one (the designer, 1 Dec 2026: the project page's edit form for contacts "is inconsistent with what we have on the project creation form"). Its one owner and its
+ *  contacts (the primary first, each with the role they hold) become the owner and the project officers, each in that owner's organisation, and its project managers become officers too, keeping the role they were given: the
+ *  people are the same, in the one list the form edits. A project that is already a list is returned as it is. Nothing is saved by this: it is what the edit form opens with, and what saving writes (`toSavedDetails`). */
+export function asOwnersList(d: ProjectDetailsState): ProjectDetailsState {
+  if (d.dataOwners || d.projectContacts?.length) return d;
+  const organisation = d.dataOwnerType === "organisation" ? d.dataOwnerOrgName.trim() : "";
+  // A manager in the owner's organisation (or with none named) belongs to the owner; one in another organisation or team ("DEW Biodiversity Team") is "Other", with its name kept. A contact is the owner's: the page always showed them under it.
+  const inOwner = (org: string | undefined): number | null => (!org?.trim() || org.trim() === organisation ? 1 : null);
+  const contacts = d.dataOwnerContacts.map<ProjectContact>((c, i) => {
+    const role = c.role !== undefined ? { role: c.role ?? null, roleOther: c.roleOther ?? "" } : i === 0 ? { role: d.roleOfWork, roleOther: d.roleOfWorkOther } : { role: null, roleOther: "" };
+    return { id: c.id, firstName: c.firstName, lastName: c.lastName, email: c.email, phone: c.phone, organisation, ...role, isPrimary: i === 0, isManager: false, orgOwnerId: 1 };
+  });
+  const next = Math.max(0, ...contacts.map((c) => c.id)) + 1;
+  const managers = d.projectManagers.map<ProjectContact>((m, i) => ({ ...m, id: next + i, organisation: m.organisation || organisation, isPrimary: false, isManager: false, orgOwnerId: inOwner(m.organisation) }));
+  return { ...d, projectContacts: [...contacts, ...managers] };
+}
+
 /** The people half of `toSavedForm`, also used when the project page's Published by card is saved. The project's primary
  *  contact is the first owner's. */
 export function toSavedDetails(d: ProjectDetailsState): ProjectDetailsState {
-  const people = contactsOf(d);
-  const firstOwner = ownersOf(d)[0]?.officers ?? [];
-  const primary = firstOwner.find((p) => p.isPrimary) ?? people.find((p) => p.isPrimary) ?? people[0];
+  const people = officersOf(d);
+  const primary = people.find((p) => p.isPrimary) ?? people[0];
   const ordered = primary ? [primary, ...people.filter((p) => p !== primary)] : people;
   return {
     ...d,
     // Saved as a list even when the owner section was never changed (a draft that kept the flat fields), so the project page
     // edits the owners as Add Project does.
-    ...withOwners(ownersOf(d)),
+    ...withOwners(ownersOf(d), people),
     roleOfWork: primary?.role ?? null,
     roleOfWorkOther: primary?.roleOther ?? "",
     dataOwnerContacts: ordered.map(({ id, firstName, lastName, email, phone, role, roleOther }) => ({ id, firstName, lastName, email, phone, role, roleOther })),
@@ -266,7 +304,14 @@ export function isSectionValid(id: SectionId, s: FormState, version: FormVersion
       return !!c.surveyType && c.collectionMethods.length > 0 && c.methodDetails.trim().length > 0 && (d.dataOwnerType === "individual" || roleValid(d));
     case "restrictions":
       // "Other restrictions" is explained on this page, so its explanation is part of it being complete.
-      return !s.restrictions.hasRestrictions || (s.restrictions.enabledTypes.size > 0 && (!s.restrictions.enabledTypes.has("other") || s.restrictions.otherRestrictions.trim().length > 0));
+      return (
+        isFirstNationsValid(s.restrictions) &&
+        (!s.restrictions.hasRestrictions ||
+          (s.restrictions.enabledTypes.size > 0 &&
+            (!s.restrictions.enabledTypes.has("other") || s.restrictions.otherRestrictions.trim().length > 0) &&
+            (!s.restrictions.enabledTypes.has("species") || isTypeValid("species", s.restrictions)) &&
+            (!s.restrictions.enabledTypes.has("embargo") || isTypeValid("embargo", s.restrictions))))
+      );
     case "dataset":
       return true; // option 2's step answers for itself (with-dataset/dataset-step.tsx); here it asks for nothing, so a flow without it is unchanged
     case "review":
@@ -344,10 +389,22 @@ export function missingFields(id: SectionId, s: FormState, version: FormVersion 
     case "restrictions":
       if (r.hasRestrictions && r.enabledTypes.size === 0) out.push("At least one kind of restriction");
       if (r.hasRestrictions && r.enabledTypes.has("other") && blank(r.otherRestrictions)) out.push("Explanation of the other restrictions");
+      if (r.hasRestrictions && r.enabledTypes.has("species") && !isTypeValid("species", r)) out.push("The species you are concerned about");
+      if (r.hasRestrictions && r.enabledTypes.has("embargo")) {
+        if (r.embargo.types.length === 0) out.push("Type of embargo");
+        if (blank(r.embargo.reason)) out.push("Embargo justification");
+        if (!r.embargo.endDate) out.push("Embargo end date");
+      }
+      if (firstNationsOf(r) === "authorised" && blank(r.iiaReference ?? "")) out.push("Indigenous Information Authority (IIA) name or reference");
+      if (firstNationsOf(r) === "restricted") {
+        const cu = culturalOf(r);
+        if (blank(cu.authority)) out.push("Indigenous Information Authority");
+        if (blank(cu.contact)) out.push("IIA contact details");
+        if (blank(cu.justification)) out.push("Justification for the First Nations restriction");
+      }
       break;
     case "embargo":
       if (r.embargo.types.length === 0) out.push("Type of embargo");
-      if (r.embargo.types.includes("other") && blank(r.embargo.typeOther)) out.push("Embargo type (please specify)");
       if (blank(r.embargo.reason)) out.push("Embargo justification");
       if (!r.embargo.endDate) out.push("Embargo end date");
       break;

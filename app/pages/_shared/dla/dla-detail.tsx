@@ -88,7 +88,7 @@ function LocationCard({ location, index, locked, newRequestHref }: { location: D
       </div>
       <p className="pl-7 text-sm font-medium text-primary">{location.name}</p>
       <div className="pl-7">
-        <Field label="License Category">
+        <Field label="Licence Category">
           <div className="flex flex-col gap-1">
             <Badge size="sm" color={location.level === "level3" ? "warning" : "brand"}>
               {level.short}
@@ -457,7 +457,7 @@ export function DlaDetail({
           <TabPanel id="locations">
             <div className="flex flex-col rounded-lg border border-secondary">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-secondary p-6">
-                <h2 className="text-sm font-semibold text-primary">Data Locations &amp; License Categories</h2>
+                <h2 className="text-sm font-semibold text-primary">Data Locations &amp; Licence Categories</h2>
                 {dla.status === "active" && (
                   <Button color="secondary" size="sm" iconLeading={Plus} onPress={() => setAddLocationOpen(true)}>
                     Add location
@@ -496,7 +496,7 @@ export function DlaDetail({
           )}
 
           <TabPanel id="audit">
-            <AuditLog id={dla.id} idLabel="DLA ID" items={milestones(dla.history, { label: "Activated", is: (e) => e.status === "active" }, { created: dla.submittedAt, updated: dla.updatedAt })} changeCount={dla.history.length}>
+            <AuditLog id={dla.id} idLabel="DLA ID" items={milestones(dla.history, { label: "Activated", is: (e) => e.status === "active" }, { created: dla.submittedAt, updated: dla.updatedAt })}>
               <AuditFeed events={dla.history} statusMeta={dlaStatusMeta} noun="request" />
             </AuditLog>
           </TabPanel>

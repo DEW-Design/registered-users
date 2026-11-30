@@ -642,6 +642,35 @@ export function runChecks() {
     }
   }
 
+  // 5.7 saved data keeps up with the code: every zustand persisted store declares its `version`, and one that has been bumped (2 or more)
+  // has the `migrate` that reads what was saved under the older ones. Without it zustand throws the saved value away. Whether a store's
+  // shape changed without its version moving is a judgement from the diff, so that part stays REVIEW (CONTRACTS.md 5.7).
+  for (const dir of ["app", "components", "lib", "config", "hooks", "utils"]) {
+    for (const file of walk(join(ROOT, dir))) {
+      const r = rel(file);
+      if (r.startsWith("app/proto/") || !/\.tsx?$/.test(r)) continue;
+      const src = readFileSync(file, "utf8");
+      if (!/zustand\/middleware/.test(src)) continue;
+      for (const m of src.matchAll(/\bpersist\s*[<(]/g)) {
+        const lineNo = src.slice(0, m.index).split("\n").length;
+        if (isComment(src.split("\n")[lineNo - 1])) continue;
+        // The call's own text: from its opening parenthesis to the one that closes it.
+        let depth = 0;
+        let end = src.indexOf("(", m.index);
+        const open = end;
+        for (; end < src.length; end++) {
+          if (src[end] === "(") depth++;
+          else if (src[end] === ")" && --depth === 0) break;
+        }
+        const call = src.slice(open, end);
+        if (!/\bname:\s*["'`]/.test(call)) continue;
+        const version = call.match(/\bversion:\s*(\d+)/);
+        if (!version) violations.push({ clause: "5.7a", file: `${r}:${lineNo}`, message: "A persisted store with no `version`. State it (`version: 0` if it has never changed) so a change to what it saves is a number that moves and a `migrate` that reads the old (CONTRACTS.md 5.7)." });
+        else if (Number(version[1]) >= 2 && !/\bmigrate\s*[:(]/.test(call)) violations.push({ clause: "5.7b", file: `${r}:${lineNo}`, message: `A persisted store at version ${version[1]} with no \`migrate\`: zustand drops what was saved under an older version. Write the migration (CONTRACTS.md 5.7).` });
+      }
+    }
+  }
+
   // 5.1b the decision index is generated from context/decisions/*.md and nothing dated is appended to
   // CONTEXT.md; 5.5 the scoped rule files are generated from CONTRACTS.md and every clause has a scope.
   const indexProblem = checkIndex();

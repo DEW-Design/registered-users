@@ -127,9 +127,7 @@ export function ExtentBlock({ c, mapClass = "h-64", fixedLabel = true }: { c: Co
       {c.hasExtent ? (
         <>
           {c.boundary && (
-            <div className={cx("overflow-hidden rounded-xl border border-secondary", mapClass)}>
-              <ExpandableMap title="Geographic extent" boundaries={[{ ...c.boundary, id: "project-extent" }]} onBoundaryAdd={() => {}} activeDrawTool={null} onDrawToolChange={() => {}} className="size-full" />
-            </div>
+            <ExpandableMap title="Geographic extent" boundaries={[{ ...c.boundary, id: "project-extent" }]} onBoundaryAdd={() => {}} activeDrawTool={null} onDrawToolChange={() => {}} className={mapClass} />
           )}
           <p className="text-sm text-primary">{c.extentText}</p>
           {c.centre && (

@@ -71,6 +71,10 @@ export interface ProjectContact extends ProjectManager {
     /** What this person can do on the project (lab `/proto/project-access`, 25 Oct 2026). Optional so stored projects still
      *  read; a Project Manager is always "full", whatever is stored (`accessOf`). */
     access?: ProjectAccessLevel;
+    /** The data owner this officer belongs to, by its id: the "Organisation / Institution" dropdown of Project officers (the designer, 30 Nov
+     *  2026). `null` is "Other", the organisation then being the typed `organisation`. Left out on a project saved before the dropdown: the
+     *  officer was in an owner's own list, or, with a single owner, is that owner's (read through `officersOf`). */
+    orgOwnerId?: number | null;
 }
 
 /** One data owner and its project officers (the designer, 16 Nov 2026: "Allow for the users to add multiple data owners and their
@@ -80,13 +84,37 @@ export interface DataOwner {
     type: DataOwnerType;
     /** The organisation's name; empty for an individual, who is named by their primary officer. */
     orgName: string;
+    /** An optional branch of the organisation (30 Nov 2026), chosen from `branchesFor` (organisations.ts). */
+    branch?: string;
+    /** The officers whose organisation is this owner, kept in step by `withOwners` (option-2/sections.ts); the people themselves are the project's
+     *  `projectContacts`, one list (`officersOf`), since Project officers are their own section. */
     officers: ProjectContact[];
+    /** Set only by `ownerGroupsOf`, never stored: a group for an organisation that officers are in but that is not a data owner. */
+    affiliate?: boolean;
 }
 
 /** The data owners of a project. A project saved before there could be more than one has its one owner in the flat fields
  *  (`dataOwnerType`, `dataOwnerOrgName`, `projectContacts`), read here as a list of one. */
 export function ownersOf(d: Pick<ProjectDetailsState, "dataOwners" | "dataOwnerType" | "dataOwnerOrgName" | "projectContacts">): DataOwner[] {
     return d.dataOwners ?? [{ id: 1, type: d.dataOwnerType, orgName: d.dataOwnerOrgName, officers: d.projectContacts ?? [] }];
+}
+
+/** The project's officers as one list, each with the owner it belongs to (`orgOwnerId`) and exactly one primary contact (the designer, 30 Nov 2026:
+ *  Data owners and Project officers are separate sections, so the primary contact is the project's, not each owner's). A project saved with
+ *  officers inside each owner reads the same way: each officer keeps the owner they were in; and the first of several primary ticks wins. */
+export function officersOf(d: Pick<ProjectDetailsState, "dataOwners" | "dataOwnerType" | "dataOwnerOrgName" | "projectContacts">): ProjectContact[] {
+    const byId = new Map<number, ProjectContact>();
+    (d.projectContacts ?? []).forEach((p) => byId.set(p.id, p));
+    const inOwner = new Map<number, number>();
+    (d.dataOwners ?? []).forEach((o) =>
+        o.officers.forEach((p) => {
+            inOwner.set(p.id, o.id);
+            if (!byId.has(p.id)) byId.set(p.id, p);
+        }),
+    );
+    const list = [...byId.values()].map((p) => ({ ...p, orgOwnerId: p.orgOwnerId !== undefined ? p.orgOwnerId : (inOwner.get(p.id) ?? (d.dataOwners ? null : 1)) }));
+    const first = list.findIndex((p) => p.isPrimary);
+    return list.map((p, i) => ({ ...p, isPrimary: first === -1 ? i === 0 : i === first }));
 }
 
 /** An owner's name: the organisation's, or an individual's primary officer. */
@@ -96,8 +124,25 @@ export function ownerName(o: DataOwner): string {
     return p ? `${p.firstName} ${p.lastName}`.trim() : "";
 }
 
-export function emptyDataOwner(id: number, officerId: number): DataOwner {
-    return { id, type: "organisation", orgName: "", officers: [{ ...emptyProjectContact(officerId), isPrimary: true }] };
+/** A new data owner: no officers of its own, since people are added under Project officers. */
+/** An owner as a person reads it: its name, then its branch if it has one ("Department for Environment and Water, Marine"). */
+export function ownerLabel(o: DataOwner): string {
+    return [ownerName(o), o.affiliate ? "not a data owner" : o.branch?.trim()].filter(Boolean).join(", ");
+}
+
+export function emptyDataOwner(id: number): DataOwner {
+    return { id, type: "organisation", orgName: "", officers: [] };
+}
+
+/** The owners for showing people under: every data owner, then one group for each organisation an officer is in that is not a data owner
+ *  ("Other" in the dropdown), so nobody the project lists is left out of its page. */
+export function ownerGroupsOf(d: Pick<ProjectDetailsState, "dataOwners" | "dataOwnerType" | "dataOwnerOrgName" | "projectContacts">): DataOwner[] {
+    const owners = ownersOf(d).map((o) => ({ ...o, officers: officersOf(d).filter((p) => p.orgOwnerId === o.id) }));
+    const others = new Map<string, ProjectContact[]>();
+    officersOf(d)
+        .filter((p) => p.orgOwnerId === null)
+        .forEach((p) => others.set(p.organisation.trim(), [...(others.get(p.organisation.trim()) ?? []), p]));
+    return [...owners, ...[...others].map(([name, officers], i): DataOwner => ({ id: -(i + 1), type: "organisation", orgName: name, officers, affiliate: true }))];
 }
 
 /** What a project contact can do on the project. Read through `accessOf` (data.ts). */
@@ -260,7 +305,7 @@ export type RestrictionTypeKey = "embargo" | "species" | "cultural" | "locations
  *  only: a BioData Admin decides the level after an internal review. */
 export type ExpectedRestriction = "1km" | "10km" | "government";
 
-export type EmbargoType = "publication" | "completion" | "cultural" | "other";
+export type EmbargoType = "publication" | "cultural" | "landholder" | "sensitivity";
 
 export interface EmbargoState {
     /** Multi-select, per direct feedback - a project can have more than one real reason to stay
@@ -269,15 +314,12 @@ export interface EmbargoState {
      *  `data.ts`'s `maxEmbargoMonths`) - the strictest single reason never gets silently
      *  shortened just because a less-restrictive one is also selected. */
     types: EmbargoType[];
-    typeOther: string;
     reason: string;
     endDate: DateValue | null;
-    /** Any other sensitivity of the data to consider once the embargo has ended. Optional; older projects have none. */
-    afterEmbargo?: string;
 }
 
 export function emptyEmbargo(): EmbargoState {
-    return { types: [], typeOther: "", reason: "", endDate: null, afterEmbargo: "" };
+    return { types: [], reason: "", endDate: null };
 }
 
 /** "Restrict all concepts" vs. "restrict only the concepts I pick" - the one choice a species
@@ -364,7 +406,21 @@ export interface RestrictionsState {
     /** Optional so a project saved before these kinds existed still reads; read them with `culturalOf` and `allRecordsOf`. */
     cultural?: CulturalRestrictionState;
     allRecords?: AllRecordsRestrictionState;
+    /** First Nations considerations (the designer, 1 Dec 2026): asked on Add Project's Data distribution section, apart from the kinds of restriction. "Restricted" brings the four fields of `cultural`
+     *  (the Indigenous Information Authority, its contact, what is expected and why); "Authorised" brings `iiaReference`. Optional so a project saved before it reads as "none" (`firstNationsOf`). */
+    firstNations?: FirstNationsChoice;
+    /** The approving authority named when First Nations is "authorised". */
+    iiaReference?: string;
+    /** The Species kind (1 Dec 2026): after the species already restricted statewide are shown, whether they cover the person's concerns. "no" is a nomination still to be made, which the project page says. */
+    speciesCovered?: "yes" | "no" | null;
+    /** The species the person is concerned about (1 Dec 2026: they search and select them): each is already restricted statewide or needs a nomination, and `speciesCovered` follows from that ("yes" when every one is already
+     *  restricted, "no" when any is not, none when none is picked). */
+    speciesOfConcern?: string[];
 }
+
+export type FirstNationsChoice = "none" | "authorised" | "restricted";
+
+export const firstNationsOf = (r: RestrictionsState): FirstNationsChoice => r.firstNations ?? "none";
 
 export const culturalOf = (r: RestrictionsState): CulturalRestrictionState => r.cultural ?? emptyCulturalRestriction();
 export const allRecordsOf = (r: RestrictionsState): AllRecordsRestrictionState => r.allRecords ?? emptyAllRecordsRestriction();
@@ -380,5 +436,9 @@ export function initialRestrictions(): RestrictionsState {
         otherRestrictions: "",
         cultural: emptyCulturalRestriction(),
         allRecords: emptyAllRecordsRestriction(),
+        firstNations: "none",
+        iiaReference: "",
+        speciesCovered: null,
+        speciesOfConcern: [],
     };
 }

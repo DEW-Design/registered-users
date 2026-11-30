@@ -65,9 +65,9 @@ function ManagerOptionalFields({ manager, onChange }: { manager: ProjectManager;
                 {(item) => <Select.Item {...item}>{item.label}</Select.Item>}
             </Select>
             {manager.role === "other" && (
-                <Input label="Please specify" value={manager.roleOther} onChange={(v) => onChange({ roleOther: v })} />
+                <Input label="Please specify" placeholder="Describe their role in the project" value={manager.roleOther} onChange={(v) => onChange({ roleOther: v })} />
             )}
-            <Input label="Phone Number" placeholder="Enter contact number" value={manager.phone} onChange={(v) => onChange({ phone: v })} />
+            <Input label="Phone Number" placeholder="08 5550 0123" value={manager.phone} onChange={(v) => onChange({ phone: v })} />
         </div>
     );
 }
@@ -229,7 +229,7 @@ export function Step1ProjectDetails({
                     <Input label="Last Name" placeholder="Doe" isRequired value={contact.lastName} onChange={(v) => updateContact(contact.id, { lastName: v })} />
                 </div>
                 <Input label="Email" placeholder="john.doe@sa.gov.au" type="email" isRequired value={contact.email} onChange={(v) => updateContact(contact.id, { email: v })} />
-                <Input label="Phone Number (optional)" placeholder="Enter contact number" value={contact.phone} onChange={(v) => updateContact(contact.id, { phone: v })} />
+                <Input label="Phone Number (optional)" placeholder="08 5550 0123" value={contact.phone} onChange={(v) => updateContact(contact.id, { phone: v })} />
             </TypeformCard>
         );
     }
@@ -321,10 +321,10 @@ export function Step1ProjectDetails({
                         <BentoCard key={c.id} className="gap-4">
                             <p className="text-sm font-medium text-primary">Contact {i + 2}</p>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <Input label="First Name" value={c.firstName} onChange={(v) => updateContact(c.id, { firstName: v })} />
-                                <Input label="Last Name" value={c.lastName} onChange={(v) => updateContact(c.id, { lastName: v })} />
-                                <Input label="Email" value={c.email} onChange={(v) => updateContact(c.id, { email: v })} />
-                                <Input label="Phone Number" value={c.phone} onChange={(v) => updateContact(c.id, { phone: v })} />
+                                <Input label="First Name" placeholder="Phoenix" value={c.firstName} onChange={(v) => updateContact(c.id, { firstName: v })} />
+                                <Input label="Last Name" placeholder="Baker" value={c.lastName} onChange={(v) => updateContact(c.id, { lastName: v })} />
+                                <Input label="Email" placeholder="phoenix.baker@example.com" value={c.email} onChange={(v) => updateContact(c.id, { email: v })} />
+                                <Input label="Phone Number" placeholder="08 5550 0123" value={c.phone} onChange={(v) => updateContact(c.id, { phone: v })} />
                             </div>
                         </BentoCard>
                     ))}

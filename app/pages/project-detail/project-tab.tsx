@@ -17,7 +17,7 @@
 import { createContext, createElement, useContext, useEffect, useImperativeHandle, useRef, useState, type Key, type ReactNode, type Ref } from "react";
 import { getLocalTimeZone } from "@internationalized/date";
 import type { DateValue } from "react-aria-components";
-import { ArrowLeft, Edit05, LockUnlocked01, Mail01, MarkerPin04, Phone01, Plus, Trash01, User01, Users01 } from "@untitledui/icons";
+import { ArrowLeft, Edit05, LockUnlocked01, Mail01, MarkerPin04, Phone01, Plus, Trash01, User01 } from "@untitledui/icons";
 import { Accordion } from "@/components/base/accordion/accordion";
 import { AvatarLabelGroup } from "@/components/base/avatar/avatar-label-group";
 import { Badge, CountBadge } from "@/components/base/badges/badges";
@@ -34,13 +34,12 @@ import { usePermitNumbers } from "@/app/pages/_shared/dataset-upload/permit-numb
 import { drawnShapeLine } from "@/app/pages/_shared/map-search/draw-tool-buttons";
 import { geoExtentSummary } from "@/app/pages/project-registration/geo-extent-picker";
 import { OFFERED_RESTRICTION_TYPES, RESTRICTION_TYPE_META } from "@/app/pages/project-registration/step-3-privacy-restrictions";
-import { allRecordsOf, culturalOf, isGeoExtentComplete, ownerName, ownersOf, type RestrictionTypeKey } from "@/app/pages/project-registration/types";
+import { allRecordsOf, culturalOf, isGeoExtentComplete, ownerGroupsOf, ownerLabel, type RestrictionTypeKey } from "@/app/pages/project-registration/types";
 import { expectationLabel } from "@/app/pages/project-registration/restriction-fields";
 import { cx } from "@/utils/cx";
-import { useFeatureAccess } from "@/lib/use-feature-access";
 import { useEditStore } from "./edit-store";
 import { boundaryCentre } from "./field-schema";
-import { OwnersSummary, Label, ownersAndPeople } from "./people-summary";
+import { OwnersSummary, Label, contactsNote, ownersAndPeople, useSeesContacts } from "./people-summary";
 import { Chip, ExtentBlock, FoldedChapter, MethodologyBlock, Peek, PermitNumbersBlock, RestrictionRow, TaxonBlock } from "./overview-blocks";
 import { contentOf } from "./overview-content";
 import { sectionMeta } from "@/app/pages/project-registration/option-2/sections";
@@ -238,6 +237,8 @@ const InlineEditContext = createContext<{
   /** Opens a card in edit mode, focused on one field (by its label). */
   open: (card: ProjectCardId, focusLabel?: string) => void;
   focusLabel?: string;
+  /** A whole section is being edited (`SectionEditor`): its cards are not drawn, and no other edit is offered beside it. */
+  sectionEditing?: boolean;
 }>({ editing: null, setEditing: () => {}, open: () => {} });
 const CardIdContext = createContext<ProjectCardId | null>(null);
 /** With the `disclosure` prop: the sections after the first are collapsed under their headings (progressive disclosure). `mounted` holds the ones opened at least once: a section's cards are not drawn until then. */
@@ -260,7 +261,27 @@ function CardIcon({ label, icon, onPress, always }: { label: string; icon: typeo
   );
 }
 
-function Card({ card, description, onEdit, onRemove, className, bare = false, hideTitle = false, children }: { card: ProjectCardId; description?: string; onEdit: (id: ProjectCardId) => void; onRemove?: () => void; /** Where the card sits in a grid it is placed in (a row span). */ className?: string; /** No border, fill or padding of its own, while it is not being edited: what is inside it (a person, as a card) carries them. Its title and its actions stay. */ bare?: boolean; /** The block names itself (a label inside it): the title is kept for a screen reader and the actions sit at the card's top right, until the card is edited. */ hideTitle?: boolean; children: ReactNode }) {
+/**
+ * A card's edit control, in the Button's smallest size (xs). An icon alone did not say that the card could be edited (the designer, 30 Nov 2026: "the user is unable to identify that this is a button they
+ * can click to edit"), so it is a small secondary button that says what it does, "Edit details", shown while the card is pointed at or has focus. A card that needs details
+ * keeps it on screen as "Add details". Where there is no hover (touch) it stays on screen, since there is nothing to point with.
+ */
+function CardEditButton({ title, needs, onPress }: { title: string; needs: boolean; onPress: () => void }) {
+  return (
+    <Button
+      color="secondary"
+      size="xs"
+      iconLeading={Edit05}
+      onClick={onPress}
+      aria-label={needs ? `Add details to ${title.toLowerCase()}` : `Edit details of ${title.toLowerCase()}`}
+      className={cx("transition-opacity focus-visible:opacity-100", !needs && "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:opacity-100")}
+    >
+      {needs ? "Add details" : "Edit details"}
+    </Button>
+  );
+}
+
+function Card({ card, description, onEdit, onRemove, editFromSection = false, className, bare = false, hideTitle = false, actionsInset = false, children }: { /** The badge and icons of a card whose title is hidden sit inside its block's own padding (a restriction, a bordered block), not in the corner. */ actionsInset?: boolean; card: ProjectCardId; description?: string; onEdit: (id: ProjectCardId) => void; onRemove?: () => void; /** The card is edited with the rest of its section, from the section "Edit details" button: it draws no edit button of its own, only its Remove. */ editFromSection?: boolean; /** Where the card sits in a grid it is placed in (a row span). */ className?: string; /** No border, fill or padding of its own, while it is not being edited: what is inside it (a person, as a card) carries them. Its title and its actions stay. */ bare?: boolean; /** The block names itself (a label inside it): the title is kept for a screen reader and the actions sit at the card's top right, until the card is edited. */ hideTitle?: boolean; children: ReactNode }) {
   const { canEdit, project } = useEditStore();
   const layout = useContext(LayoutContext);
   const inline = useContext(InlineEditContext);
@@ -269,7 +290,7 @@ function Card({ card, description, onEdit, onRemove, className, bare = false, hi
   const needs = cardMissing(card, project).length > 0;
   const isEditing = layout === "v3" && inline.editing === card;
   const hidden = hideTitle && layout === "v3" && !isEditing;
-  const anyEditing = layout === "v3" && inline.editing !== null;
+  const anyEditing = layout === "v3" && (inline.editing !== null || !!inline.sectionEditing);
   const stripped = bare && !isEditing;
   // Where the editing card puts its Cancel and Save changes: the foot of the card itself, pinned to the bottom of the window while the card runs past it.
   const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
@@ -286,7 +307,7 @@ function Card({ card, description, onEdit, onRemove, className, bare = false, hi
         className,
       )}
     >
-      <div className={cx("flex items-start justify-between gap-3", hidden && "absolute top-0 right-0 z-10")}>
+      <div className={cx("flex items-start justify-between gap-3", hidden && (actionsInset ? "absolute top-3 right-3 z-10" : "absolute top-0 right-0 z-10"))}>
         <div className={cx("flex flex-col gap-0.5", hidden && "flex-row items-center")}>
           <h3 className={cx("flex items-center gap-2 text-sm font-semibold text-primary", hidden && "sr-only")}>
             {title}
@@ -303,10 +324,10 @@ function Card({ card, description, onEdit, onRemove, className, bare = false, hi
           )}
           {description && <p className="text-sm text-balance text-tertiary">{description}</p>}
         </div>
-        {canEdit && layout === "v3" && !anyEditing && (
+        {canEdit && layout === "v3" && !anyEditing && (onRemove || !editFromSection) && (
           <div className="flex shrink-0 items-center gap-0.5">
             {onRemove && <CardIcon label={`Remove ${title.toLowerCase()}`} icon={Trash01} onPress={onRemove} />}
-            <CardIcon label={needs ? `Add details to ${title.toLowerCase()}` : `Edit ${title.toLowerCase()}`} icon={Edit05} onPress={() => onEdit(card)} always={needs} />
+            {!editFromSection && <CardEditButton title={title} needs={needs} onPress={() => onEdit(card)} />}
           </div>
         )}
         {canEdit && layout === "default" && (
@@ -325,6 +346,20 @@ function Card({ card, description, onEdit, onRemove, className, bare = false, hi
       )}
       {isEditing && <div ref={setFooterSlot} className="sticky bottom-0 z-10 -mx-5 -mb-5" />}
     </section>
+  );
+}
+
+/**
+ * A whole section edited at once (the designer, 30 Nov 2026: "why not let the user edit the whole section ... what if we have edit on the section"): every card the section holds in one
+ * editing card, with one Cancel and Save changes at its foot, in the same editing treatment a card has (brand border and halo, CONTRACTS 4.8).
+ */
+function SectionEditor({ ids, title, onClose }: { ids: ProjectCardId[]; title: string; onClose: () => void }) {
+  const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border border-[var(--color-brand-500)] bg-primary p-5 ring-4 ring-[var(--color-brand-50)]">
+      <InlineCardEditor id={ids[0]} alsoIds={ids.slice(1)} title={title} footer={footerSlot} onClose={onClose} onOpenNext={() => {}} />
+      <div ref={setFooterSlot} className="sticky bottom-0 z-10 -mx-5 -mb-5" />
+    </div>
   );
 }
 
@@ -558,6 +593,8 @@ export function ProjectTab({
     revealSection(`card-${card}`);
   };
   const [removing, setRemoving] = useState<RestrictionTypeKey | null>(null);
+  // The summary Overview is edited a section at a time: which chapter is being edited as a whole, if one is.
+  const [editingSection, setEditingSection] = useState<"overview" | "data-collection" | "privacy" | null>(null);
   const { details: d, collection: c, restrictions: r } = project;
   const [openSections, setOpenSections] = useState<Set<Key>>(new Set(summary ? ["overview"] : []));
   const [mountedSections, setMountedSections] = useState<Set<Key>>(new Set(summary ? ["overview"] : []));
@@ -592,16 +629,14 @@ export function ProjectTab({
   useImperativeHandle(ref, () => ({ addRestriction: () => setEditing("add-restriction") }));
   // A person is there when something of them is written: a contact or manager the form left blank is not one.
   const written = (p: { firstName: string; lastName: string; email: string }) => `${p.firstName}${p.lastName}${p.email}`.trim() !== "";
-  // DEW privacy standard (the designer, 11 Nov 2026): a person's details are not shared outside DEW. Every other role sees the data
-  // owner's organisation and no one in it, and no Project managers card (`personDetails`, config/role-access.config.ts).
-  const seesPeople = useFeatureAccess("personDetails");
-  const hasContact = seesPeople && d.dataOwnerContacts.some(written);
-  const owners = d.dataOwners ? ownersOf(d) : [];
-  const hasManager = d.projectManagers.some(written);
+  // A person's details are for the project's team and the admins (the designer, 1 Dec 2026): anyone else sees the data owner's organisation and no one in it, and no Project managers card
+  // (`useSeesContacts`, people-summary.tsx, over `personDetails` in config/role-access.config.ts).
   const { owners: ownerList, people } = ownersAndPeople(d);
+  const { sees: seesPeople, admin: seesAsAdmin } = useSeesContacts(meta.contributor, [...people.map((p) => p.name), ...d.projectManagers.filter((m) => written(m)).map((m) => `${m.firstName} ${m.lastName}`)]);
+  const hasContact = seesPeople && d.dataOwnerContacts.some(written);
+  const owners = d.dataOwners ? ownerGroupsOf(d) : [];
   // A project saved before owners were a list keeps its managers as a list of their own, and this card is the only place that edits it.
-  const showManagers = seesPeople && (!summary || !d.dataOwners);
-  const overviewStacked = editing === "details" || editing === "owner" || editing === "managers";
+  const overviewStacked = editing === "details" || editing === "owner";
   const needsDetails = (ids: ProjectCardId[]) => ids.some((x) => cardMissing(x, project).length > 0);
   const detailsNeeded = (
     <Badge size="sm" color="warning">
@@ -610,7 +645,7 @@ export function ProjectTab({
   );
 
   const toc: TocItem[] = [
-    { id: "overview", label: CHAPTER_TITLES[1], children: [card("details"), card("owner"), ...(showManagers ? [card("managers")] : [])] },
+    { id: "overview", label: CHAPTER_TITLES[1], children: [card("details"), card("owner")] },
     { id: "data-collection", label: CHAPTER_TITLES[2], children: [card("extent"), card("collection")] },
     { id: "privacy", label: CHAPTER_TITLES[3], children: enabled.map((m) => card(m.key)) },
   ];
@@ -635,16 +670,56 @@ export function ProjectTab({
   const chapter = (key: string) => ({ id: key, open: openSections.has(key), mounted: mountedSections.has(key), onToggle: () => toggleChapter(key) });
   const noteFor = (ids: ProjectCardId[]) => (needsDetails(ids) ? detailsNeeded : undefined);
   const methodPeek = [oc.methodKind, oc.methodologies.length > 1 ? `${oc.methodologies.length} methodologies` : oc.methodologies.length === 1 ? oc.methodologies[0].name : ""].filter(Boolean).join(", ");
+  // A chapter is edited as a whole (the designer, 30 Nov 2026): its "Edit details" button on its title row opens every card it holds in one editor, with one Cancel and Save changes. The chapter opens
+  // if it is closed. While any card or section is being edited, none is offered, as the page edits one thing at a time (CONTRACTS 4.8).
+  const startSection = (key: "overview" | "data-collection" | "privacy") => {
+    setFocusLabel(undefined);
+    setEditingState(null);
+    setEditingSection(key);
+    onEditingChange?.(true);
+    if (!openSections.has(key)) changeOpenSections(new Set([...openSections, key]));
+  };
+  const endSection = () => {
+    setEditingSection(null);
+    onEditingChange?.(false);
+  };
+  const overviewIds: ProjectCardId[] = ["details", "owner"];
+  const collectionIds: ProjectCardId[] = ["extent", "collection"];
+  const privacyIds: ProjectCardId[] = enabled.map((m) => m.key);
+  const idle = editing === null && editingSection === null;
+  const editChapterButton = (key: "overview" | "data-collection" | "privacy", title: string, ids: ProjectCardId[]) =>
+    canEdit && layout === "v3" && idle && ids.length > 0 ? (
+      <Button
+        color="secondary"
+        size="xs"
+        iconLeading={Edit05}
+        onClick={() => startSection(key)}
+        aria-label={`Edit details of ${title.toLowerCase()}`}
+      >
+        {/* Always "Edit details" (the designer, 1 Dec 2026: "add details, add restriction? this is weird. it should be edit details"): a chapter holds cards that are filled as well as ones that are not, and the "Details needed" badge already says something is missing. */}
+        Edit details
+      </Button>
+    ) : null;
+  const addRestrictionButton =
+    canEdit && idle && hasRestrictionToAdd(r) ? (
+      <Button color="secondary" size="xs" iconLeading={Plus} onClick={() => setEditing("add-restriction")}>
+        Add restriction
+      </Button>
+    ) : null;
   const summaryView = (
     <>
       <FoldedChapter
         {...chapter("overview")}
         title={CHAPTER_TITLES[1]}
-        note={noteFor(["details", "owner", ...(showManagers ? (["managers"] as ProjectCardId[]) : [])])}
+        action={editChapterButton("overview", CHAPTER_TITLES[1], overviewIds)}
+        note={noteFor(["details", "owner"])}
         peek={<span className="line-clamp-2 block max-w-prose text-sm text-primary">{d.abstract || "Not provided"}</span>}
       >
+        {editingSection === "overview" ? (
+          <SectionEditor ids={overviewIds} title={CHAPTER_TITLES[1]} onClose={endSection} />
+        ) : (
         <div className="flex flex-col gap-8">
-          <Card card="details" onEdit={setEditing} bare hideTitle>
+          <Card card="details" onEdit={setEditing} bare hideTitle editFromSection>
             <div className="flex min-w-0 flex-col gap-6">
               {!d.sameAsShortTitle && d.fullTitle && (
                 <div className="flex flex-col gap-2">
@@ -658,11 +733,12 @@ export function ProjectTab({
               </div>
             </div>
           </Card>
-          <Card card="owner" onEdit={setEditing} bare hideTitle>
+          <Card card="owner" onEdit={setEditing} bare hideTitle editFromSection>
             <OwnersSummary
               owners={ownerList}
               people={people}
               seesPeople={seesPeople}
+              note={contactsNote(seesAsAdmin)}
               reserveEdit={canEdit && layout === "v3"}
               empty={
                 <ListEmptyState
@@ -675,41 +751,14 @@ export function ProjectTab({
               }
             />
           </Card>
-              {showManagers && (
-                <Card card="managers" onEdit={setEditing} bare>
-                  {hasManager ? (
-                    <ul className="flex flex-col gap-2">
-                      {d.projectManagers.filter(written).map((m) => (
-                        <li key={m.id} className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
-                          <span>
-                            <span className="font-medium text-primary">{`${m.firstName} ${m.lastName}`.trim()}</span>
-                            {roleLabel(m.role, m.roleOther) && <span className="text-tertiary">{`, ${roleLabel(m.role, m.roleOther)}`}</span>}
-                          </span>
-                          {m.email && (
-                            <a href={`mailto:${m.email}`} className="text-tertiary outline-focus-ring hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
-                              {m.email}
-                            </a>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <ListEmptyState
-                      compact
-                      icon={Users01}
-                      title="No project managers yet"
-                      description={canEdit ? "Name who manages this project. Project managers can change its access and restrictions." : "No project manager has been named yet."}
-                      action={canEdit ? { label: "Add project manager", icon: Plus, onPress: () => setEditing("managers") } : undefined}
-                    />
-                  )}
-                </Card>
-              )}
         </div>
+        )}
       </FoldedChapter>
 
       <FoldedChapter
         {...chapter("data-collection")}
         title={CHAPTER_TITLES[2]}
+        action={editChapterButton("data-collection", CHAPTER_TITLES[2], collectionIds)}
         note={noteFor(["extent", "collection"])}
         peek={
           <span className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
@@ -719,8 +768,11 @@ export function ProjectTab({
           </span>
         }
       >
+        {editingSection === "data-collection" ? (
+          <SectionEditor ids={collectionIds} title={CHAPTER_TITLES[2]} onClose={endSection} />
+        ) : (
         <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
-          <Card card="extent" onEdit={setEditing} bare hideTitle>
+          <Card card="extent" onEdit={setEditing} bare hideTitle editFromSection>
             {hasExtent ? (
               <ExtentBlock c={oc} />
             ) : (
@@ -734,7 +786,7 @@ export function ProjectTab({
             )}
           </Card>
           <div className="flex min-w-0 flex-col gap-8">
-            <Card card="collection" onEdit={setEditing} bare hideTitle>
+            <Card card="collection" onEdit={setEditing} bare hideTitle editFromSection>
               <div className="flex min-w-0 flex-col gap-6">
                 <TaxonBlock c={oc} />
                 <MethodologyBlock c={oc} />
@@ -743,11 +795,20 @@ export function ProjectTab({
             </Card>
           </div>
         </div>
+        )}
       </FoldedChapter>
 
       <FoldedChapter
         {...chapter("privacy")}
         title={CHAPTER_TITLES[3]}
+        action={
+          addRestrictionButton || editChapterButton("privacy", CHAPTER_TITLES[3], privacyIds) ? (
+            <>
+              {editChapterButton("privacy", CHAPTER_TITLES[3], privacyIds)}
+              {addRestrictionButton}
+            </>
+          ) : null
+        }
         note={noteFor(enabled.map((m) => m.key))}
         peek={
           oc.hasRestrictions ? (
@@ -762,18 +823,13 @@ export function ProjectTab({
         }
       >
         {layout === "v3" && editing === "add-restriction" && <Card card="add-restriction" onEdit={setEditing}>{null}</Card>}
-        {canEdit && hasRestrictionToAdd(r) && !(layout === "v3" && editing !== null) && (
-          <div className="flex justify-end">
-            <Button color="secondary" size="sm" iconLeading={Plus} onClick={() => setEditing("add-restriction")}>
-              Add restriction
-            </Button>
-          </div>
-        )}
-        {oc.hasRestrictions ? (
+        {editingSection === "privacy" ? (
+          <SectionEditor ids={privacyIds} title={CHAPTER_TITLES[3]} onClose={endSection} />
+        ) : oc.hasRestrictions ? (
           <ul className="flex flex-col gap-3">
             {oc.restrictions.map((x) => (
               <li key={x.key}>
-                <Card card={x.key} onEdit={setEditing} onRemove={() => setRemoving(x.key)} bare hideTitle>
+                <Card card={x.key} onEdit={setEditing} onRemove={() => setRemoving(x.key)} bare hideTitle editFromSection actionsInset>
                   <RestrictionRow item={x} reserve={canEdit && layout === "v3"} />
                 </Card>
               </li>
@@ -792,7 +848,7 @@ export function ProjectTab({
       <LayoutContext.Provider value={layout}>
       <PeopleStyleContext.Provider value={peopleStyle}>
       <TitleContext.Provider value={summary ? SUMMARY_TITLES : {}}>
-      <InlineEditContext.Provider value={{ editing, setEditing, open: openCard, focusLabel }}>
+      <InlineEditContext.Provider value={{ editing, setEditing, open: openCard, focusLabel, sectionEditing: editingSection !== null }}>
       <div className={cx("flex min-w-0 flex-1 flex-col", sheet ? "gap-8" : "gap-10", layout === "default" && "max-w-4xl")}>
         {lead}
         <SheetContext.Provider value={sheet}>
@@ -824,12 +880,12 @@ export function ProjectTab({
               />
             </Card>
             <Card card="owner" onEdit={setEditing} bare={peopleStyle === "card" && hasContact}>
-              {owners.length > 1 ? (
+              {owners.filter((o) => seesPeople || !o.affiliate).length > 1 ? (
               // Several data owners (Add Project, 16 Nov 2026): each owner's name, then its project officers, one owner after another.
               <div className="flex flex-col gap-5">
-                {owners.map((o, oi) => (
+                {owners.filter((o) => seesPeople || !o.affiliate).map((o, oi) => (
                   <div key={o.id} className={cx("flex flex-col gap-3", oi > 0 && "border-t border-secondary pt-5")}>
-                    <p className="text-sm font-medium text-primary">{ownerName(o) || "Individual / Person"}</p>
+                    <p className="text-sm font-medium text-primary">{ownerLabel(o) || "Individual / Person"}</p>
                     {seesPeople &&
                       o.officers.filter(written).map((p) => (
                         <div key={p.id} className={cx(peopleStyle !== "card" && "border-t border-secondary pt-3")}>
@@ -878,27 +934,6 @@ export function ProjectTab({
               </div>
               )}
             </Card>
-            {seesPeople && (
-            <Card card="managers" onEdit={setEditing} bare={peopleStyle === "card" && hasManager}>
-              {hasManager ? (
-                <div className="flex flex-col gap-3">
-                  {d.projectManagers.map((m, i) => (
-                    <div key={m.id} className={cx(i > 0 && peopleStyle !== "card" && "border-t border-secondary pt-3")}>
-                      <Person name={`${m.firstName} ${m.lastName}`.trim()} role={roleLabel(m.role, m.roleOther)} team={m.organisation} email={m.email} phone={m.phone} primary={m.isPrimary} />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <ListEmptyState
-                  compact
-                  icon={Users01}
-                  title="No project managers yet"
-                  description={canEdit ? "Name who manages this project. Project managers can change its access and restrictions." : "No project manager has been named yet."}
-                  action={canEdit ? { label: "Add project manager", icon: Plus, onPress: () => setEditing("managers") } : undefined}
-                />
-              )}
-            </Card>
-            )}
           </div>
         </Section>
 
@@ -976,10 +1011,9 @@ export function ProjectTab({
               {m.key === "embargo" && (
                 <Rows
                   rows={[
-                    { label: "Embargo type", value: r.embargo.types.map((t) => (t === "other" ? r.embargo.typeOther || "Other" : EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label)).join(", ") },
+                    { label: "Embargo type", value: r.embargo.types.map((t) => EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t).join(", ") },
                     { label: "Justification", value: r.embargo.reason },
                     { label: "Ends", value: formatDay(r.embargo.endDate) },
-                    { label: "After the embargo ends", value: r.embargo.afterEmbargo ?? "" },
                   ]}
                 />
               )}

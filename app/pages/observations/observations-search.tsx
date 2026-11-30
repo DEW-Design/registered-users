@@ -701,7 +701,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
     const title = viewMode === "species" ? "BioData SA - Species Search Results" : "BioData SA - Projects Results";
     if (kind === "csv") downloadCsv(`${baseName}.csv`, headers, rowsOut);
     if (kind === "excel") downloadExcel(`${baseName}.xls`, headers, rowsOut);
-    if (kind === "pdf") printAsPdf(title, headers, rowsOut);
+    if (kind === "pdf") printAsPdf(title, headers, rowsOut, baseName);
   };
 
   const iconRail = (

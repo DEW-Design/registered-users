@@ -25,6 +25,7 @@ interface TreeViewContextType {
     size: "sm" | "md";
     showConnectors: boolean;
     alignLeaves: boolean;
+    chevronHover: boolean;
     selectedKeys: "all" | Iterable<Key>;
     collectionRef: RefObject<TreeCollection | null>;
 }
@@ -33,6 +34,7 @@ const TreeViewContext = createContext<TreeViewContextType>({
     size: "sm",
     showConnectors: false,
     alignLeaves: false,
+    chevronHover: false,
     selectedKeys: new Set(),
     collectionRef: { current: null },
 });
@@ -78,6 +80,11 @@ interface TreeViewRootProps<T extends object> extends AriaTreeProps<T> {
      * and a child's label sits one step in from its parent's. Off by default; has no effect with `showConnectors`, which does this itself.
      */
     alignLeaves?: boolean;
+    /**
+     * The chevron has a hover of its own, and while the pointer is on it the row does not light up: the hover says what pressing it does (open or close the branch) and not that the row would be chosen (the designer, 1 Dec 2026:
+     * "on hover, if we can get the hover only on the icon, that would be better"). Off by default, so every tree is as it was.
+     */
+    chevronHover?: boolean;
     /** Enable built-in drag and drop. Pass `dragAndDropHooks` directly for full control instead. */
     draggable?: boolean;
     /** Called when items are reordered via drag and drop. */
@@ -90,6 +97,7 @@ const TreeViewRoot = <T extends object>({
     size = "sm",
     showConnectors = false,
     alignLeaves = false,
+    chevronHover = false,
     draggable = false,
     onReorder: onReorderProp,
     onMove: onMoveProp,
@@ -204,7 +212,7 @@ const TreeViewRoot = <T extends object>({
 
     const dragAndDropHooks = externalDragAndDropHooks ?? (draggable ? internalDragAndDropHooks : undefined);
 
-    const contextValue = useMemo<TreeViewContextType>(() => ({ size, showConnectors, alignLeaves, selectedKeys, collectionRef }), [size, showConnectors, alignLeaves, selectedKeys]);
+    const contextValue = useMemo<TreeViewContextType>(() => ({ size, showConnectors, alignLeaves, chevronHover, selectedKeys, collectionRef }), [size, showConnectors, alignLeaves, chevronHover, selectedKeys]);
 
     return (
         <TreeViewContext.Provider value={contextValue}>
@@ -240,7 +248,7 @@ interface TreeViewItemContentProps {
 }
 
 const TreeViewItemContent = ({ icon: Icon, action, weight = "semibold", children, className }: TreeViewItemContentProps) => {
-    const { size, showConnectors, alignLeaves, selectedKeys: ctxSelectedKeys, collectionRef } = useContext(TreeViewContext);
+    const { size, showConnectors, alignLeaves, chevronHover, selectedKeys: ctxSelectedKeys, collectionRef } = useContext(TreeViewContext);
     return (
         <AriaTreeItemContent>
             {(state) => {
@@ -322,6 +330,9 @@ const TreeViewItemContent = ({ icon: Icon, action, weight = "semibold", children
                             isDropTarget && "bg-secondary_hover outline-2",
                             !isDropTarget && (isSelected || isIndeterminate) && "bg-secondary hover:bg-secondary_hover",
                             !isDropTarget && !isSelected && !isIndeterminate && "hover:bg-primary_hover",
+                            // With `chevronHover`, the row keeps the fill it has when the pointer is on the chevron (none, or the selected one): the chevron shows the hover.
+                            chevronHover && !isDropTarget && (isSelected || isIndeterminate) && "has-[[data-tree-chevron]:hover]:bg-secondary!",
+                            chevronHover && !isDropTarget && !isSelected && !isIndeterminate && "has-[[data-tree-chevron]:hover]:bg-transparent!",
                             isDisabled && "cursor-not-allowed opacity-50",
                             isFocusVisible && "outline-2",
                             className,
@@ -333,7 +344,15 @@ const TreeViewItemContent = ({ icon: Icon, action, weight = "semibold", children
                         {alignLeaves && !showConnectors && !hasChildItems && <div aria-hidden="true" className="size-4 shrink-0" />}
 
                         {hasChildItems && (
-                            <AriaButton slot="chevron" className="hit-area flex shrink-0 items-center justify-center outline-hidden">
+                            <AriaButton
+                                slot="chevron"
+                                data-tree-chevron
+                                className={cx(
+                                    "hit-area flex shrink-0 items-center justify-center outline-hidden",
+                                    // The ghost box (CONTRACTS 2.16): 28px drawn on hover, with the room given back, so nothing moves.
+                                    chevronHover && "ghost-fill rounded-md transition-colors hover:bg-secondary",
+                                )}
+                            >
                                 {isExpanded ? <ChevronDown className="size-4 text-fg-quaternary" /> : <ChevronRight className="size-4 text-fg-quaternary" />}
                             </AriaButton>
                         )}

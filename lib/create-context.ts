@@ -17,6 +17,8 @@ export interface CreateContextItem {
   icon: FC<{ className?: string }>;
   /** A second list beside the item (the types of event, occurrence or observation). An item with one is not picked itself. */
   children?: { id: string; label: string }[];
+  /** The heading over this item and the ones after it that share it ("Records in this project"). Items with none are under the context's `title`. The menu draws each heading once, in the order the items come. */
+  group?: string;
 }
 
 export interface CreateContext {

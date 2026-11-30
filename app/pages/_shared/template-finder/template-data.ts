@@ -1,7 +1,7 @@
 // The standard dataset templates: one list, read by the Template Finder and by the upload form's
 // recommended templates. Names, descriptions and the two facts are the wireframe's own copy (Figma
 // YMproGZfrFB5jUqPHPxMhk node 38:59905). There are no template files in the preview, so every
-// download is shown but disabled (`TemplateDownloads`).
+// download is a button that links to nothing (`TemplateDownloads`).
 
 export interface DatasetTemplate {
   id: string;

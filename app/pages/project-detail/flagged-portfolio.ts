@@ -172,9 +172,9 @@ const SEED: Seed[] = [
     recordType: "Individual",
     sectionTitle: "Occurrence details",
     field: "Occurrence status",
-    value: "Absent",
+    value: "Not detected",
     flag: {
-      reason: "Absent after a 10 minute search; the protocol needs 20.",
+      reason: "Not detected after a 10 minute search; the protocol needs 20.",
       by: "Phoenix Baker",
       date: "11 Aug 2026",
     },
@@ -188,7 +188,7 @@ const SEED: Seed[] = [
     recordType: "Individual",
     sectionTitle: "Occurrence details",
     field: "Occurrence status",
-    value: "Absent",
+    value: "Not detected",
     resolved: {
       reason: "The nest platform was checked twice; the pair had left.",
       by: "Jane Harlow",
@@ -286,7 +286,20 @@ interface State {
 const useStore = create<State>()(
   persist(() => ({ entries: SEED }), {
     name: "biodata-flagged-portfolio",
-    version: 1,
+    // 2: the whole seed is kept, so an entry saved before Occurrence status became two terms (1 Dec 2026) says "Not detected" where it said "Absent", in its value and in the reason that named it.
+    version: 2,
+    migrate: (persisted) => {
+      const state = persisted as State;
+      const reworded = (text: string) => text.replace(/^Absent\b/, "Not detected");
+      return {
+        ...state,
+        entries: state.entries.map((e) =>
+          e.field === "Occurrence status" && e.value === "Absent"
+            ? { ...e, value: "Not detected", ...(e.flag ? { flag: { ...e.flag, reason: reworded(e.flag.reason) } } : {}), ...(e.resolved ? { resolved: { ...e.resolved, flagReason: reworded(e.resolved.flagReason) } } : {}) }
+            : e,
+        ),
+      };
+    },
     storage: createJSONStorage(browserStorage),
     skipHydration: true,
   }),

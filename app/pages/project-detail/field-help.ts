@@ -48,7 +48,9 @@ export const FIELD_HELP: Record<string, string> = {
 
   // Occurrence (NSX; Darwin Core occurrenceStatus, catalogNumber)
   "NSX code & species": "The species recorded, with its NSX code, the code BDBSA gives each taxon.",
-  "Occurrence status": "Whether the species was present at the location, present but not counted, or absent.",
+  "Occurrence status": "Species-specific search techniques resulted in a detection confirming its \"presence\" at this time, or \"not detected\" confirming its absence at this time.",
+  "Detection method": "The tool or mechanism by which this record was made.",
+  "Evidence of presence": "What the physical proof of the record is.",
   "Voucher number": "The specimen's catalogue number at the institution that holds it.",
 
   // Site scores (site-scores/vegetation-condition.ts, conservation-significance.ts, landscape.ts, summary.tsx)
@@ -166,7 +168,6 @@ export const FIELD_HELP: Record<string, string> = {
   "Assemblage information": "The vegetation assemblage, each row a Muir code with a canopy code.",
   "Upper stratum (code & desc)": "The species of the upper stratum, as a code with its description.",
   "Life form & desc": "The life form, such as tree, shrub or grass, as a code with its description.",
-  "Collection method & desc": "How the record was collected, such as seen, heard or captured and released, as a code with its description.",
   "Strata & desc": "The stratum the record belongs to, upper, mid or ground, as a code with its description.",
   "Macro habitat & desc": "The broad habitat, such as woodland or riparian, as a code with its description.",
   "Micro habitat & desc": "The fine-scale habitat, such as leaf litter or under a rock, as a code with its description.",

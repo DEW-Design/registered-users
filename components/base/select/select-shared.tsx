@@ -17,6 +17,10 @@ export type SelectItemType = {
     labelEnd?: string;
     /** Secondary text displayed alongside the label. */
     supportingText?: string;
+    /** A pill at the far right of the row (a limit that goes with the choice: "Max 2 years"). Opt-in; the row is as it was without it. */
+    pill?: string;
+    /** The pill's colour, for a pill that has to stand out (a status that decides the choice). Default gray, so every existing pill is unchanged. */
+    pillColor?: "gray" | "brand" | "success" | "warning" | "error";
     /** Leading icon component or element. */
     icon?: FC | ReactNode;
 };

@@ -5,6 +5,7 @@ import { Plus, Trash01 } from "@untitledui/icons";
 import { Badge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
+import { HintText } from "@/components/base/input/hint-text";
 import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Input } from "@/components/base/input/input";
 import { RadioButton, RadioGroup } from "@/components/base/radio-buttons/radio-buttons";
@@ -14,6 +15,7 @@ import { TextArea } from "@/components/base/textarea/textarea";
 import { AlertFullWidth } from "@/components/application/alerts/alerts";
 import { InputDatePicker } from "@/components/custom/date-picker/input-date-picker";
 import { FormRow } from "@/app/pages/_shared/form-row";
+import { NESTED_FIELDS } from "@/app/pages/_shared/nested-fields";
 import { BentoCard } from "@/app/pages/_shared/bento-card";
 import { ANALYSIS_REPORTING_OPTIONS, COLLECTION_METHOD_OPTIONS, COLLECTION_METHOD_OPTIONS_V2, REGISTRATION_SPECIES, ROLE_IN_PROJECT_OPTIONS, ROLE_OF_WORK_OPTIONS } from "../data";
 import { GeoExtentMapFirst } from "@/app/pages/_shared/geo-extent/geo-extent-map-first";
@@ -21,7 +23,10 @@ import { ProjectAccessSelect } from "../project-access";
 import { OTHER_METHODOLOGY, useMethodologyOptions } from "../methodology-fields";
 import { ManagerCard } from "../step-1-project-details";
 import { OFFERED_RESTRICTION_TYPES, RESTRICTION_TYPE_META, RestrictionTypeFields } from "../step-3-privacy-restrictions";
-import { emptyContact, emptyDataOwner, emptyProjectContact, ownersOf, type DataOwner, emptyProjectManager, type CollectionMethod, type DataCollectionState, type MethodologyChoice, type ProjectContact, type ProjectDetailsState, type ProjectManager, type RestrictionsState } from "../types";
+import { SpeciesOfConcern, StatewideRestrictedSpeciesDialog } from "../species-restriction";
+import { firstNationsOptions } from "@/app/pages/_shared/dataset-upload/dataset-data";
+import { emptyContact, emptyDataOwner, firstNationsOf, type FirstNationsChoice, emptyProjectContact, officersOf, ownersOf, type DataOwner, emptyProjectManager, type CollectionMethod, type DataCollectionState, type MethodologyChoice, type ProjectContact, type ProjectDetailsState, type ProjectManager, type RestrictionsState } from "../types";
+import { branchesFor, PARTNER_ORGANISATIONS } from "../organisations";
 import { nextOfficerId, PROJECT_NAME_MAX, withOwners, type FormState, type FormVersion, type SectionId } from "./sections";
 
 // One component per section of the second Add Project layout. Every field is a real DEW component
@@ -42,6 +47,14 @@ export interface SectionProps {
 
 const SPECIES_ITEMS = REGISTRATION_SPECIES.map((s) => ({ id: s.id, label: `${s.commonName} (${s.species})` }));
 const REQUIRED = "This field is required";
+
+/** A typed organisation that nothing on the list matches, or "Other" chosen: carry on, an admin approves it (the designer, 30 Nov 2026). Shown where the name is asked, once. A warning, yellow, not a blocker (the designer, 1 Dec 2026); the form's other notices are the primary colour. */
+function UnlistedOrganisationNotice() {
+  return <AlertFullWidth color="warning" title="Your organisation isn't on our usual list." description="Carry on with the form. An admin will review it and approve your organisation." confirmLabel="" contained wrap />;
+}
+
+/** True when the typed name is something, and no listed organisation contains it (so nothing is left to choose from). */
+const isUnlisted = (name: string) => name.trim() !== "" && !PARTNER_ORGANISATIONS.some((o) => o.toLowerCase().includes(name.trim().toLowerCase()));
 
 function useSectionPatches(state: FormState, onChange: (next: FormState) => void) {
   return {
@@ -246,7 +259,7 @@ function OwnerRows(props: SectionProps) {
           <Input label="Last name" isRequired placeholder="Wyatt" value={contact.lastName} onChange={(v) => updateContact(contact.id, { lastName: v })} isInvalid={missing(contact.lastName)} hint={missing(contact.lastName) ? REQUIRED : undefined} />
         </div>
         <Input label="Email" type="email" isRequired placeholder="olivia.wyatt@example.com" value={contact.email} onChange={(v) => updateContact(contact.id, { email: v })} isInvalid={missing(contact.email)} hint={missing(contact.email) ? REQUIRED : undefined} />
-        <Input label="Phone number" value={contact.phone} onChange={(v) => updateContact(contact.id, { phone: v })} />
+        <Input label="Phone number" placeholder="08 5550 0123" value={contact.phone} onChange={(v) => updateContact(contact.id, { phone: v })} />
         {d.dataOwnerContacts.slice(1).map((c, i) => (
           <div key={c.id} className="flex flex-col gap-4 border-t border-secondary pt-4">
             <div className="flex items-center justify-between">
@@ -254,10 +267,10 @@ function OwnerRows(props: SectionProps) {
               <ButtonUtility color="tertiary" size="xs" icon={Trash01} tooltip="Remove contact" aria-label={`Remove contact ${i + 2}`} onClick={() => patchDetails({ dataOwnerContacts: d.dataOwnerContacts.filter((x) => x.id !== c.id) })} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="First name" value={c.firstName} onChange={(v) => updateContact(c.id, { firstName: v })} />
-              <Input label="Last name" value={c.lastName} onChange={(v) => updateContact(c.id, { lastName: v })} />
-              <Input label="Email" value={c.email} onChange={(v) => updateContact(c.id, { email: v })} />
-              <Input label="Phone number" value={c.phone} onChange={(v) => updateContact(c.id, { phone: v })} />
+              <Input label="First name" placeholder="Phoenix" value={c.firstName} onChange={(v) => updateContact(c.id, { firstName: v })} />
+              <Input label="Last name" placeholder="Baker" value={c.lastName} onChange={(v) => updateContact(c.id, { lastName: v })} />
+              <Input label="Email" type="email" placeholder="phoenix.baker@example.com" value={c.email} onChange={(v) => updateContact(c.id, { email: v })} />
+              <Input label="Phone number" placeholder="08 5550 0123" value={c.phone} onChange={(v) => updateContact(c.id, { phone: v })} />
               <Input label="Organisation" placeholder="Their team or organisation" value={c.organisation ?? ""} onChange={(v) => updateContact(c.id, { organisation: v })} className="sm:col-span-2" />
             </div>
           </div>
@@ -270,101 +283,156 @@ function OwnerRows(props: SectionProps) {
   );
 }
 
-// Version 2's data owners and their project officers. One list of people per data owner (the designer, 9 Oct 2026: the separate
-// Primary contact and Project managers blocks became one list, each person with a role in the project and one the primary
-// contact; 16 Oct 2026: Project Manager is a role, not a tick). The designer, 16 Nov 2026: "Allow for the users to add multiple data
-// owners and their respective project officers", "change the project contacts to project officers", and keep it clean while adding
-// several. So each owner is one card (its type and name, then its officers), and its officers are rows inside that card divided by a
-// line, not cards in a card. Each owner has its own primary contact (the tick only works with two or more officers; one officer is the
-// primary contact). Nobody has to be a Project Manager: there is no prerequisite to be a data owner (the designer, 17 Nov 2026). The role belongs to the officer (CONTRACTS 4.7). `showAccess`
-// adds what each officer can do on the project; only `/proto/project-access` turns it on, since Project access was archived (16 Nov
-// 2026: not a tranche 1 feature, not in the approved wireframes or the BRD). Also the project page's Published by editor.
+// Version 2's data owners and, in a section of their own below, their project officers. The designer, 30 Nov 2026: "Data owners and Project officers
+// can be separate sections stacked one below the other", so several organisations can be added, "Add another data owner" sits under the
+// organisation / institution name, the name is a combo box (search and list), a Branch dropdown (optional) sits beside it, and each officer has an
+// "Organisation / Institution" dropdown of the owners entered above, with Other for one that is not an owner (a field then asks for its name).
+// Earlier (the designer, 9 Oct 2026: the separate Primary contact and Project managers blocks became one list, each person with a role in the project,
+// one the primary contact; 16 Oct 2026: Project Manager is a role, not a tick; 16 Nov 2026: several owners, each with its officers). The primary
+// contact is now the project's: one tick across every officer (the tick only works with two or more; one officer is the primary contact). Nobody has to
+// be a Project Manager: there is no prerequisite to be a data owner (the designer, 17 Nov 2026). The role belongs to the officer (CONTRACTS 4.7).
+// `showAccess` adds what each officer can do on the project; only `/proto/project-access` turns it on, since Project access was archived (16 Nov 2026:
+// not a tranche 1 feature, not in the approved wireframes or the BRD). Also the project page's Published by editor.
 export function DataOwnersRow({ state, onChange, showErrors, showAccess = false }: SectionProps & { showAccess?: boolean }) {
   const { patchDetails } = useSectionPatches(state, onChange);
   const owners = ownersOf(state.details);
-  const set = (next: DataOwner[]) => patchDetails(withOwners(next));
+  const officers = officersOf(state.details);
+  const set = (nextOwners: DataOwner[], nextOfficers: ProjectContact[] = officers) => patchDetails(withOwners(nextOwners, nextOfficers));
   const updateOwner = (id: number, p: Partial<DataOwner>) => set(owners.map((o) => (o.id === id ? { ...o, ...p } : o)));
-  const setOfficers = (owner: DataOwner, officers: ProjectContact[]) => updateOwner(owner.id, { officers });
-  const removeOfficer = (owner: DataOwner, id: number) => {
-    const removingPrimary = owner.officers.find((m) => m.id === id)?.isPrimary;
-    const rest = owner.officers.filter((m) => m.id !== id);
+  // A new officer starts in the first organisation entered: the dropdown defaults to what the section above holds.
+  const defaultOwner = owners.find((o) => o.type === "organisation") ?? owners[0];
+  const addOwner = () => set([...owners, emptyDataOwner(Math.max(0, ...owners.map((o) => o.id)) + 1)]);
+  const removeOwner = (owner: DataOwner) =>
+    // An officer in the removed owner keeps their organisation, as a typed name under Other, so nobody is moved to another organisation.
+    set(
+      owners.filter((o) => o.id !== owner.id),
+      officers.map((p) => (p.orgOwnerId === owner.id ? { ...p, orgOwnerId: null, organisation: owner.type === "organisation" ? owner.orgName.trim() : "" } : p)),
+    );
+  const setOfficers = (next: ProjectContact[]) => set(owners, next);
+  const removeOfficer = (id: number) => {
+    const removingPrimary = officers.find((m) => m.id === id)?.isPrimary;
+    const rest = officers.filter((m) => m.id !== id);
     // The one officer left is the primary contact, whatever was ticked before.
-    setOfficers(owner, removingPrimary || rest.length === 1 ? rest.map((m, i) => (i === 0 ? { ...m, isPrimary: true } : m)) : rest);
+    setOfficers(removingPrimary || rest.length === 1 ? rest.map((m, i) => ({ ...m, isPrimary: i === 0 })) : rest);
   };
-  const addOfficer = (owner: DataOwner) => setOfficers(owner, [...owner.officers, emptyProjectContact(nextOfficerId(owners))]);
-  const addOwner = () => set([...owners, emptyDataOwner(Math.max(0, ...owners.map((o) => o.id)) + 1, nextOfficerId(owners))]);
+  const addOfficer = () => setOfficers([...officers, { ...emptyProjectContact(nextOfficerId(officers)), orgOwnerId: defaultOwner?.id ?? null }]);
   const many = owners.length > 1;
 
   return (
-    <FormRow
-      title={many ? "Data owners" : "Data owner"}
-      required
-      description="A data owner can be an organisation or an individual. Enter the details that match your circumstances."
-    >
-      {owners.map((owner, oi) => {
-        const title = many ? `Data owner ${oi + 1}` : "Data owner";
-        // One owner is asked what it is; with several, each card is told apart by its number.
-        const heading = many ? title : "Are you an organisation or an individual?";
-        const missing = (v: string) => showErrors && !v.trim();
-        const noPrimary = showErrors && !owner.officers.some((p) => p.isPrimary);
-        return (
-          <BentoCard key={owner.id} className="gap-5">
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-sm font-semibold text-primary">{heading}</p>
-              {many && <Button color="secondary" size="sm" iconLeading={Trash01} aria-label={`Remove ${title.toLowerCase()}`} onClick={() => set(owners.filter((o) => o.id !== owner.id))} />}
-            </div>
-            <RadioGroup
-              aria-label={`${title} type`}
-              orientation="horizontal"
-              className="gap-6"
-              value={owner.type}
-              onChange={(v) => updateOwner(owner.id, { type: v as DataOwner["type"] })}
-            >
-              <RadioButton value="organisation" label="Organisation / Institution" />
-              <RadioButton value="individual" label="Individual / Person" />
-            </RadioGroup>
-            {owner.type === "organisation" && (
-              <Input
-                label="Organisation / Institution name"
-                isRequired
-                placeholder="Department for Housing and Urban Development"
-                value={owner.orgName}
-                onChange={(v) => updateOwner(owner.id, { orgName: v })}
-                isInvalid={missing(owner.orgName)}
-                hint={missing(owner.orgName) ? "Enter the organisation name" : undefined}
-              />
-            )}
-            <div className="flex flex-col border-t border-secondary">
-              {owner.officers.map((person, i) => (
-                <OfficerFields
-                  key={person.id}
-                  person={person}
-                  title={owner.officers.length > 1 ? `Project officer ${i + 1}` : "Project officer"}
-                  showErrors={showErrors}
-                  showAccess={showAccess}
-                  canRemove={owner.officers.length > 1}
-                  canChoosePrimary={owner.officers.length > 1}
-                  onChange={(p) => setOfficers(owner, owner.officers.map((m) => (m.id === person.id ? { ...m, ...p } : m)))}
-                  onRemove={() => removeOfficer(owner, person.id)}
-                  onSetPrimary={() => setOfficers(owner, owner.officers.map((m) => ({ ...m, isPrimary: m.id === person.id })))}
-                />
-              ))}
-              {/* The foot of the officers keeps the card's own step (gap-5, the rows' py-5): 20px under the last row's line, as every
-                  officer's content sits 20px from its lines. The button had none and touched the line. */}
-              <div className="flex flex-col items-start gap-3 pt-5">
-                {noPrimary && <p className="text-sm text-error-primary">Mark one officer as the primary contact.</p>}
-                <Button color="link-color" size="sm" iconLeading={Plus} onClick={() => addOfficer(owner)}>
-                  Add project officer
-                </Button>
+    <>
+      <FormRow
+        title={many ? "Data owners" : "Data owner"}
+        required
+        description="A data owner can be an organisation or an individual. Enter the details that match your circumstances."
+      >
+        {owners.map((owner, oi) => {
+          const title = many ? `Data owner ${oi + 1}` : "Data owner";
+          // One owner is asked what it is; with several, each card is told apart by its number.
+          const heading = many ? title : "Are you an organisation or an individual?";
+          const isLast = oi === owners.length - 1;
+          return (
+            <BentoCard key={owner.id} className="gap-5">
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-sm font-semibold text-primary">{heading}</p>
+                {many && <Button color="secondary" size="sm" iconLeading={Trash01} aria-label={`Remove ${title.toLowerCase()}`} onClick={() => removeOwner(owner)} />}
               </div>
+              <RadioGroup
+                aria-label={`${title} type`}
+                orientation="horizontal"
+                className="gap-6"
+                value={owner.type}
+                onChange={(v) => updateOwner(owner.id, { type: v as DataOwner["type"] })}
+              >
+                <RadioButton value="organisation" label="Organisation / Institution" />
+                <RadioButton value="individual" label="Individual / Person" />
+              </RadioGroup>
+              {owner.type === "organisation" ? (
+                <OrganisationFields owner={owner} showErrors={showErrors} onChange={(p) => updateOwner(owner.id, p)} />
+              ) : (
+                <p className="text-sm text-tertiary">This person is added under Project officers.</p>
+              )}
+              {isLast && (
+                <Button color="link-color" size="sm" iconLeading={Plus} className="w-max" onClick={addOwner}>
+                  Add another data owner
+                </Button>
+              )}
+            </BentoCard>
+          );
+        })}
+      </FormRow>
+
+      <FormRow title="Project officers" required description="Who should we talk to about this project's data? We'll only get in touch if we need to know more.">
+        {/* Who can see the contacts, said above them (the designer, 1 Dec 2026: an alert callout above Project officers, human, friendly and inviting, on one line like the other alerts). It matches the page's note, "Only visible to you and admins". */}
+        <AlertFullWidth color="brand" title="Your details stay between us." description="Only you, your team and admins can see them." confirmLabel="" contained inline />
+        <BentoCard className="gap-0">
+          <div className="flex flex-col">
+            {officers.map((person, i) => (
+              <OfficerFields
+                key={person.id}
+                person={person}
+                title={officers.length > 1 ? `Project officer ${i + 1}` : "Project officer"}
+                owners={owners}
+                showErrors={showErrors}
+                showAccess={showAccess}
+                canRemove={officers.length > 1}
+                canChoosePrimary={officers.length > 1}
+                onChange={(p) => setOfficers(officers.map((m) => (m.id === person.id ? { ...m, ...p } : m)))}
+                onRemove={() => removeOfficer(person.id)}
+                onSetPrimary={() => setOfficers(officers.map((m) => ({ ...m, isPrimary: m.id === person.id })))}
+              />
+            ))}
+            <div className="flex flex-col items-start gap-3 pt-5">
+              <Button color="link-color" size="sm" iconLeading={Plus} onClick={addOfficer}>
+                Add project officer
+              </Button>
             </div>
-          </BentoCard>
-        );
-      })}
-      <Button color="secondary" size="sm" iconLeading={Plus} className="w-max" onClick={addOwner}>
-        Add data owner
-      </Button>
-    </FormRow>
+          </div>
+        </BentoCard>
+      </FormRow>
+    </>
+  );
+}
+
+/** The organisation's name, a combo box (search the list, or type one that is not on it), and its optional Branch beside it. */
+function OrganisationFields({ owner, showErrors, onChange }: { owner: DataOwner; showErrors: boolean; onChange: (p: Partial<DataOwner>) => void }) {
+  const missing = showErrors && !owner.orgName.trim();
+  const query = owner.orgName.trim().toLowerCase();
+  // Typing narrows the list; a name already chosen shows the whole list again when the field is opened.
+  const listed = PARTNER_ORGANISATIONS.includes(owner.orgName) ? PARTNER_ORGANISATIONS : PARTNER_ORGANISATIONS.filter((o) => o.toLowerCase().includes(query));
+  const branches = branchesFor(owner.orgName);
+  const NO_BRANCH = "none";
+  return (
+    <>
+    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]">
+      <Select.ComboBox
+        label="Organisation / Institution name"
+        isRequired
+        placeholder="Search, or type a name"
+        allowsCustomValue
+        validationBehavior="aria"
+        items={listed.map((name) => ({ id: name, label: name }))}
+        inputValue={owner.orgName}
+        onInputChange={(v) => onChange({ orgName: v, branch: branchesFor(v).includes(owner.branch ?? "") ? owner.branch : "" })}
+        onSelectionChange={(k) => k != null && onChange({ orgName: String(k), branch: branchesFor(String(k)).includes(owner.branch ?? "") ? owner.branch : "" })}
+        isInvalid={missing}
+        hint={missing ? "Enter the organisation name" : undefined}
+      >
+        {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+      </Select.ComboBox>
+      <Select
+        label="Branch"
+        placeholder={branches.length ? "Select a branch" : "None listed"}
+        isDisabled={branches.length === 0}
+        items={[{ id: NO_BRANCH, label: "No branch" }, ...branches.map((b) => ({ id: b, label: b }))]}
+        selectedKey={owner.branch ? owner.branch : null}
+        onSelectionChange={(k) => onChange({ branch: k === NO_BRANCH ? "" : String(k) })}
+      >
+        {(item) => <Select.Item {...item}>{item.label}</Select.Item>}
+      </Select>
+    </div>
+    {/* Nothing on the list matches what was typed: say so once, here, where the name is asked. */}
+    {isUnlisted(owner.orgName) && <UnlistedOrganisationNotice />}
+    </>
   );
 }
 
@@ -372,6 +440,7 @@ function OfficerFields({
   person,
   title,
   showErrors,
+  owners,
   showAccess,
   canRemove,
   canChoosePrimary,
@@ -381,6 +450,8 @@ function OfficerFields({
 }: {
   person: ProjectContact;
   title: string;
+  /** The data owners entered above: what the Organisation / Institution dropdown offers. */
+  owners: DataOwner[];
   showErrors: boolean;
   showAccess: boolean;
   canRemove: boolean;
@@ -393,9 +464,19 @@ function OfficerFields({
   const missing = (v: string) => showErrors && !v.trim();
   const roleMissing = showErrors && !person.role;
   const otherMissing = showErrors && person.role === "other" && !person.roleOther.trim();
+  // The dropdown: each data owner as it is named above, then Other. An owner not yet named is told apart by its number.
+  const orgItems = [
+    ...owners.map((o, i) => ({
+      id: String(o.id),
+      label: o.type === "organisation" ? o.orgName.trim() || `Organisation ${i + 1}, name not entered yet` : `Individual data owner${owners.length > 1 ? ` ${i + 1}` : ""}`,
+    })),
+    { id: "other", label: "Other" },
+  ];
+  const orgKey = person.orgOwnerId === null ? "other" : String(person.orgOwnerId ?? owners[0]?.id ?? "other");
+  const orgOtherMissing = showErrors && person.orgOwnerId === null && !person.organisation.trim();
 
   return (
-    <div className="flex flex-col gap-4 border-b border-secondary py-5">
+    <div className="flex flex-col gap-4 border-b border-secondary py-5 first:pt-0">
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm font-medium text-secondary">{title}</p>
         <div className="flex items-center gap-4">
@@ -407,13 +488,14 @@ function OfficerFields({
         <Input label="First name" isRequired placeholder="Olivia" value={person.firstName} onChange={(v) => onChange({ firstName: v })} isInvalid={missing(person.firstName)} hint={missing(person.firstName) ? REQUIRED : undefined} />
         <Input label="Last name" isRequired placeholder="Wyatt" value={person.lastName} onChange={(v) => onChange({ lastName: v })} isInvalid={missing(person.lastName)} hint={missing(person.lastName) ? REQUIRED : undefined} />
         <Input label="Email" type="email" isRequired placeholder="olivia.wyatt@example.com" value={person.email} onChange={(v) => onChange({ email: v })} isInvalid={missing(person.email)} hint={missing(person.email) ? REQUIRED : undefined} />
-        <Input label="Phone number" value={person.phone} onChange={(v) => onChange({ phone: v })} />
+        <Input label="Phone number" placeholder="08 5550 0123" value={person.phone} onChange={(v) => onChange({ phone: v })} />
         {/* Role and access side by side: what the officer does, and what that lets them do. */}
         <Select
           label="Role in project"
           isRequired
           placeholder="Select a role"
-          items={ROLE_IN_PROJECT_OPTIONS}
+          // A role the form no longer offers (Research, Management, Student) stays in the list while the person holds it, so it shows and is not asked for again.
+          items={ROLE_IN_PROJECT_OPTIONS.some((o) => o.id === person.role) || !person.role ? ROLE_IN_PROJECT_OPTIONS : [...ROLE_IN_PROJECT_OPTIONS, ...ROLE_OF_WORK_OPTIONS.filter((o) => o.id === person.role)]}
           selectedKey={person.role}
           onSelectionChange={(key) => onChange({ role: key as string, roleOther: key === "other" ? person.roleOther : "" })}
           isInvalid={roleMissing}
@@ -421,7 +503,33 @@ function OfficerFields({
         >
           {(item) => <Select.Item {...item}>{item.label}</Select.Item>}
         </Select>
+        <Select
+          label="Organisation / Institution"
+          isRequired
+          placeholder="Select an organisation"
+          items={orgItems}
+          selectedKey={orgKey}
+          onSelectionChange={(key) => onChange(key === "other" ? { orgOwnerId: null, organisation: person.orgOwnerId === null ? person.organisation : "" } : { orgOwnerId: Number(key) })}
+        >
+          {(item) => <Select.Item {...item}>{item.label}</Select.Item>}
+        </Select>
         {showAccess && <ProjectAccessSelect person={person} onChange={(access) => onChange({ access })} />}
+        {person.orgOwnerId === null && (
+          <Input
+            label="Organisation / Institution name"
+            isRequired
+            placeholder="Birds SA"
+            value={person.organisation}
+            onChange={(v) => onChange({ organisation: v })}
+            isInvalid={orgOtherMissing}
+            hint={orgOtherMissing ? "Enter the organisation name" : undefined}
+          />
+        )}
+        {person.orgOwnerId === null && (
+          <div className="sm:col-span-2">
+            <UnlistedOrganisationNotice />
+          </div>
+        )}
         {person.role === "other" && (
           <Input label="Please specify" isRequired placeholder="Describe their role in the project" value={person.roleOther} onChange={(v) => onChange({ roleOther: v })} isInvalid={otherMissing} hint={otherMissing ? REQUIRED : undefined} className="sm:col-span-2" />
         )}
@@ -489,6 +597,8 @@ export function TargetedTaxonRow({ state, onChange }: Pick<SectionProps, "state"
   const c = state.collection;
   return (
     <FormRow title="Targeted taxon" description="Only add this if it applies to this project.">
+      {/* Why to add one, as an information alert above the field (the designer, 30 Nov 2026), not a line of help text. */}
+      <AlertFullWidth color="brand" title="Selecting key species for your project" description="at this stage will allow better metadata discovery." confirmLabel="" contained inline />
       <MultiSelect
         aria-label="Targeted taxon"
         placeholder="Search and select species"
@@ -522,14 +632,16 @@ function MethodologyList({ state, onChange, showErrors, kind }: SectionProps & {
   const update = (rid: number, patch: Partial<MethodologyChoice>) => set(chosen.map((m) => (m.rid === rid ? { ...m, ...patch } : m)));
   const add = (id: string) => set([...chosen, { rid: Math.max(0, ...chosen.map((m) => m.rid ?? 0)) + 1, id, note: "" }]);
   const addable = options.filter((name) => name === OTHER_METHODOLOGY || !chosen.some((m) => m.id === name));
-  // With one added, the picker is out of the way behind "Add another" and opens when it is pressed; before the first it is there, as it is the only way to add one.
+  // The picker is out of the way behind "Add a methodology" (or "Add another ..." once one is added) and opens when it is pressed, so the group opens as one quiet action,
+  // not a field to fill (the designer, 30 Nov 2026: "that systematic bit should just be a '+ Add a methodology', no?").
   const [adding, setAdding] = useState(false);
-  const showPicker = chosen.length === 0 || adding;
+  const noneYet = chosen.length === 0;
+  const noun = analysis ? "type of analysis or reporting" : "methodology";
 
   return (
     // Under its choice as a group: a guide line hangs from the middle of the checkbox (8px in, the checkbox is 16px) and the list starts 16px past the label's text,
     // so the line says what it belongs to and the fields do not run into the next choice (the designer, 19 Nov 2026: "make the indent visually pleasing").
-    <div className="mt-1 mb-4 ml-[7px] flex flex-col gap-4 border-l-2 border-secondary pl-10">
+    <div className={NESTED_FIELDS}>
       {chosen.map((m, i) => {
         const isOther = m.id === OTHER_METHODOLOGY;
         const name = isOther ? m.other?.trim() || (analysis ? "other analysis or reporting" : "other methodology") : m.id;
@@ -561,22 +673,13 @@ function MethodologyList({ state, onChange, showErrors, kind }: SectionProps & {
           </div>
         );
       })}
-      {showPicker ? (
+      {adding ? (
         <MultiSelect
-          aria-label={analysis ? "Add a type of analysis or reporting" : "Add a methodology"}
+          aria-label={`Add a ${noun}`}
           selectionMode="single"
-          defaultOpen={adding}
+          defaultOpen
           onOpenChange={(open) => !open && setAdding(false)}
-          placeholder={
-            analysis
-              ? chosen.length === 0
-                ? "Search and add a type of analysis or reporting"
-                : "Search and add another type of analysis or reporting"
-              : chosen.length === 0
-                ? "Search and add a methodology"
-                : "Search and add another methodology"
-          }
-          isInvalid={showErrors && chosen.length === 0}
+          placeholder={`Search and add ${noneYet ? "a" : "another"} ${noun}`}
           emptyStateTitle={analysis ? "No type found" : "No methodology found"}
           emptyStateDescription="Pick Other and name it."
           items={addable.map((name) => ({ id: name, label: name }))}
@@ -590,9 +693,12 @@ function MethodologyList({ state, onChange, showErrors, kind }: SectionProps & {
           {(item) => <MultiSelect.Item {...item} />}
         </MultiSelect>
       ) : (
-        <Button color="link-color" size="sm" iconLeading={Plus} className="w-max" onClick={() => setAdding(true)}>
-          {analysis ? "Add another type of analysis or reporting" : "Add another methodology"}
-        </Button>
+        <div className="flex flex-col gap-1.5">
+          <Button color="link-color" size="sm" iconLeading={Plus} className="w-max" onClick={() => setAdding(true)}>
+            {`Add ${noneYet ? "a" : "another"} ${noun}`}
+          </Button>
+          {showErrors && noneYet && <HintText isInvalid>{REQUIRED}</HintText>}
+        </div>
       )}
     </div>
   );
@@ -645,7 +751,7 @@ export function MethodologyRow(props: SectionProps) {
             {option.id === "systematic" && has("systematic") && <MethodologyList {...props} kind="systematic" />}
             {option.id === "analysis" && has("analysis") && <MethodologyList {...props} kind="analysis" />}
             {option.id === "other" && has("other") && (
-              <div className="pl-6">
+              <div className={NESTED_FIELDS}>
                 <TextArea
                   label="Describe the methodology"
                   isRequired
@@ -668,9 +774,37 @@ export function MethodologyRow(props: SectionProps) {
 
 type RestrictionKind = (typeof RESTRICTION_TYPE_META)[number]["key"];
 
-/** The "Kinds of restriction" list: every kind that can be switched on, as a checkbox with what it does under it. One list for Add Project's
- *  Restrictions section and the project page's "Add a restriction" card, so the two cannot drift (the designer, 11 Nov 2026: "the same lift and
- *  shift from the restriction list"). `locked` (opt-in) are kinds that stay ticked and cannot be changed here. */
+/** The kinds of restriction as checkboxes, each with what it does under it and, when ticked, the fields that kind asks for (`below`). No row of its own: Add Project's Data distribution section puts it in a form row
+ *  (`RestrictionKindsRow`), and a dataset's own restrictions put it under a choice (`DatasetRestrictions`), so the same list asks the same way in both (0.9). `locked` kinds stay ticked and cannot be changed. */
+export function RestrictionKindsList({
+  enabled,
+  onToggle,
+  locked,
+  types = OFFERED_RESTRICTION_TYPES,
+  below,
+}: {
+  /** The kinds listed. Default: every kind that can be switched on. Add Project lists fewer (19 Nov 2026). */
+  types?: { key: RestrictionKind; title: string; description: string }[];
+  /** Under a kind's checkbox, when it is ticked: the field that kind asks for. */
+  below?: (key: RestrictionKind) => ReactNode;
+  enabled: Set<RestrictionKind>;
+  onToggle: (key: RestrictionKind, on: boolean) => void;
+  locked?: Set<RestrictionKind>;
+}) {
+  return (
+    <>
+      {types.map(({ key, title, description: hint }) => (
+        <Fragment key={key}>
+          <Checkbox size="sm" label={title} hint={hint || undefined} isSelected={enabled.has(key)} isDisabled={locked?.has(key)} onChange={(on) => onToggle(key, on)} />
+          {enabled.has(key) && below?.(key)}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** The "Kinds of restriction" row: one list for Add Project's Restrictions section and the project page's "Add a restriction" card, so the two cannot drift (the designer, 11 Nov 2026: "the same lift and
+ *  shift from the restriction list"). */
 export function RestrictionKindsRow({
   enabled,
   onToggle,
@@ -682,11 +816,9 @@ export function RestrictionKindsRow({
   notice,
   below,
 }: {
-  /** The kinds listed. Default: every kind that can be switched on. Add Project lists fewer (19 Nov 2026). */
   types?: { key: RestrictionKind; title: string; description: string }[];
   /** Above the list: what ticking a kind means. */
   notice?: ReactNode;
-  /** Under a kind's checkbox, when it is ticked: the field that kind asks for. */
   below?: (key: RestrictionKind) => ReactNode;
   enabled: Set<RestrictionKind>;
   onToggle: (key: RestrictionKind, on: boolean) => void;
@@ -698,45 +830,146 @@ export function RestrictionKindsRow({
   return (
     <FormRow title="Kinds of restriction" required={required} description={description} error={error}>
       {notice}
-      {types.map(({ key, title, description: hint }) => (
-        <Fragment key={key}>
-          <Checkbox size="sm" label={title} hint={hint || undefined} isSelected={enabled.has(key)} isDisabled={locked?.has(key)} onChange={(on) => onToggle(key, on)} />
-          {enabled.has(key) && below?.(key)}
-        </Fragment>
-      ))}
+      <RestrictionKindsList enabled={enabled} onToggle={onToggle} locked={locked} types={types} below={below} />
     </FormRow>
   );
 }
 
-// The kinds of restriction Add Project offers for now (the designer, 19 Nov 2026: species, cultural sensitivities, locations and all records are hidden "for next
-// week's test"): an Embargo, which has its own section, and Other restrictions, explained on this page. A kind a saved draft already ticked stays in the list, so it can
-// still be unticked.
-const SHOWN_KINDS: RestrictionKind[] = ["embargo", "other"];
+// The kinds of restriction Add Project offers for now (the designer, 19 Nov 2026: species, cultural sensitivities, locations and all records were hidden "for next
+// week's test"): an Embargo, which has its own section, and Other restrictions, explained on this page. Species came back on 1 Dec 2026, answered on this page (the statewide list, and whether it covers the
+// person's concerns). A kind a saved draft already ticked stays in the list, so it can still be unticked.
+const SHOWN_KINDS: RestrictionKind[] = ["embargo", "species", "other"];
 const OTHER_KIND = { key: "other" as const, title: "Other restrictions", description: "" };
+// Species in this list is "Species" (the designer, 1 Dec 2026), not the project page's "Restrict data based on Species". The line under it is a DRAFT, for the designer to correct.
+const SPECIES_KIND = { key: "species" as const, title: "Species", description: "Some of the species recorded in this project are sensitive." };
 
-function RestrictionsSection({ state, onChange, showErrors }: SectionProps) {
+/** The kinds a person can tick on Add Project and on a dataset's own restrictions: Embargo, Species, Other restrictions (the designer, 1 Dec 2026: "these are the three options"). A kind a saved draft already ticked stays.
+ *  `of` says what the restriction is on, so the line under a kind says "this dataset" where it is one. */
+export function shownRestrictionKinds(enabled: Set<RestrictionKind>, of: "project" | "dataset" = "project") {
+  const species = of === "dataset" ? { ...SPECIES_KIND, description: "Some of the species recorded in this dataset are sensitive." } : SPECIES_KIND;
+  return [...OFFERED_RESTRICTION_TYPES.map((m) => (m.key === "species" ? species : m.key === "embargo" && of === "dataset" ? { ...m, description: "Temporarily hide this dataset from all users until a specified date" } : m)), OTHER_KIND].filter(
+    (m) => SHOWN_KINDS.includes(m.key) || enabled.has(m.key),
+  );
+}
+
+/** What a ticked kind asks for, under its checkbox, on the guide line (CONTRACTS 2.19): Species, the statewide list and whether it covers the person's concerns; Other restrictions, its explanation; and, only where the
+ *  caller has no section for it (a dataset's own restrictions), the embargo's fields. `where` says whose nomination follows a "No": the project's or the dataset's. */
+export function RestrictionKindDetails({
+  kind,
+  r,
+  onChange,
+  showErrors,
+  where = "project",
+  inlineEmbargo = false,
+}: {
+  kind: RestrictionKind;
+  r: RestrictionsState;
+  onChange: (patch: Partial<RestrictionsState>) => void;
+  showErrors: boolean;
+  where?: "project" | "dataset";
+  inlineEmbargo?: boolean;
+}) {
+  if (kind === "other") {
+    const missing = showErrors && !r.otherRestrictions.trim();
+    return (
+      // Under its choice, on the guide line, as every group that belongs to a choice is (CONTRACTS 2.19); it was a plain indent.
+      <div className={NESTED_FIELDS}>
+        <TextArea
+          label="Please explain any other sensitivities that should be considered"
+          isRequired
+          rows={4}
+          placeholder="Tell us the risk(s) of releasing your data or any privacy concerns you might have"
+          value={r.otherRestrictions}
+          onChange={(otherRestrictions) => onChange({ otherRestrictions })}
+          isInvalid={missing}
+          hint={missing ? REQUIRED : undefined}
+        />
+      </div>
+    );
+  }
+  if (kind === "species")
+    return (
+      <div className={NESTED_FIELDS}>
+        <SpeciesOfConcern r={r} onChange={onChange} showErrors={showErrors} where={where} />
+      </div>
+    );
+  if (kind === "embargo" && inlineEmbargo)
+    return (
+      <div className={NESTED_FIELDS}>
+        <RestrictionTypeFields typeKey="embargo" value={r} onChange={(next) => onChange(next)} showErrors={showErrors} />
+      </div>
+    );
+  return null;
+}
+
+const FIRST_NATIONS_OPTION = Object.fromEntries(firstNationsOptions.map((o) => [o.id, o.label])) as Record<"none" | "authorised" | "restricted", string>;
+
+/** First Nations considerations (the designer, 1 Dec 2026): three options, as the dataset upload's acknowledgement asks them. The first does nothing; "Authorised" brings the approving authority (mandatory);
+ *  "Restricted" brings the four fields of a cultural restriction (the Indigenous Information Authority, how to reach it, what is expected, and why). They were steps of their own and are in one screen to save a click.
+ *  Each is a group under its choice, on the guide line (CONTRACTS 2.19). No row of its own: Add Project wraps it in one (`FirstNationsRow`), a dataset's own restrictions put it under a choice. */
+export function FirstNationsFields({ r, onChange, showErrors }: { r: RestrictionsState; onChange: (patch: Partial<RestrictionsState>) => void; showErrors: boolean }) {
+  const choice = firstNationsOf(r);
+  const iiaMissing = showErrors && !(r.iiaReference ?? "").trim();
+  return (
+    <RadioGroup aria-label="First Nations considerations" value={choice} onChange={(v) => onChange({ firstNations: v as FirstNationsChoice })}>
+      <RadioButton value="none" label={FIRST_NATIONS_OPTION.none} />
+      <RadioButton value="authorised" label={FIRST_NATIONS_OPTION.authorised} />
+      {choice === "authorised" && (
+        <div className={NESTED_FIELDS}>
+          <Input
+            label="Indigenous Information Authority (IIA) name or reference"
+            isRequired
+            placeholder="The authority that cleared this data, or the reference it gave"
+            value={r.iiaReference ?? ""}
+            onChange={(iiaReference) => onChange({ iiaReference })}
+            isInvalid={iiaMissing}
+            hint={iiaMissing ? "Enter the authority's name or reference" : undefined}
+          />
+        </div>
+      )}
+      <RadioButton value="restricted" label={FIRST_NATIONS_OPTION.restricted} />
+      {choice === "restricted" && (
+        <div className={NESTED_FIELDS}>
+          <RestrictionTypeFields typeKey="cultural" value={r} onChange={(next) => onChange(next)} showErrors={showErrors} />
+        </div>
+      )}
+    </RadioGroup>
+  );
+}
+
+function FirstNationsRow({ state, onChange, showErrors }: SectionProps) {
+  const { patchRestrictions } = useSectionPatches(state, onChange);
+  return (
+    <FormRow title="First Nations considerations" required description="Let us know if First Nations considerations apply to this project's data. Select one.">
+      <FirstNationsFields r={state.restrictions} onChange={patchRestrictions} showErrors={showErrors} />
+    </FormRow>
+  );
+}
+
+function RestrictionsSection(props: SectionProps) {
+  const { state, onChange, showErrors } = props;
   const { patchRestrictions } = useSectionPatches(state, onChange);
   const r = state.restrictions;
+  const [showSpecies, setShowSpecies] = useState(false);
   const toggleType = (key: RestrictionKind, on: boolean) => {
     const enabledTypes = new Set(r.enabledTypes);
     if (on) enabledTypes.add(key);
     else enabledTypes.delete(key);
-    // Un-ticking Other takes its explanation with it, as un-ticking an embargo's Other type does.
-    patchRestrictions({ enabledTypes, ...(key === "other" && !on ? { otherRestrictions: "" } : {}) });
+    // Un-ticking Other takes its explanation with it, as un-ticking an embargo's Other type does; un-ticking Species takes its answer.
+    patchRestrictions({ enabledTypes, ...(key === "other" && !on ? { otherRestrictions: "" } : {}), ...(key === "species" && !on ? { speciesCovered: null, speciesOfConcern: [] } : {}) });
   };
-  const kinds = [...OFFERED_RESTRICTION_TYPES, OTHER_KIND].filter((m) => SHOWN_KINDS.includes(m.key) || r.enabledTypes.has(m.key));
-  const otherMissing = showErrors && r.enabledTypes.has("other") && !r.otherRestrictions.trim();
+  const linkClass = "relative z-10 font-medium text-brand-tertiary underline underline-offset-2 outline-focus-ring hover:text-brand-secondary focus-visible:outline-2";
 
   return (
     <>
-      <FormRow title="Restrictions on distribution" required description="Whether some or all of this project's data needs protecting.">
-        {/* No restrictions is the default (the form starts on it) and is the recommended answer. */}
-        <RadioGroup aria-label="Restrictions on distribution" value={r.hasRestrictions ? "yes" : "no"} onChange={(v) => patchRestrictions({ hasRestrictions: v === "yes" })}>
+      <FormRow title="Data distribution sensitivities" required description="Whether some or all of this project's data needs protecting.">
+        {/* No sensitivities or restrictions is the default (the form starts on it) and is the recommended answer. */}
+        <RadioGroup aria-label="Data distribution sensitivities" value={r.hasRestrictions ? "yes" : "no"} onChange={(v) => patchRestrictions({ hasRestrictions: v === "yes" })}>
           <RadioButton
             value="no"
             label={
               <span className="inline-flex items-center gap-2">
-                No restrictions
+                No sensitivities / restrictions
                 <Badge size="sm" color="brand">
                   Recommended
                 </Badge>
@@ -744,17 +977,34 @@ function RestrictionsSection({ state, onChange, showErrors }: SectionProps) {
             }
             hint={
               <>
-                Everything in this project is available in accordance with the Department&apos;s{" "}
-                {/* `relative z-10` lifts the link above the radio's invisible hit area, which would otherwise take the press. A link with nowhere to go yet (the designer, 19 Nov 2026: "doesn't need to link to anywhere for now"): the policy's address is not known, so none is made up. */}
-                <a href="#" onClick={(e) => e.preventDefault()} className="relative z-10 font-medium text-brand-tertiary underline underline-offset-2 outline-focus-ring hover:text-brand-secondary focus-visible:outline-2">
+                {/* One line (the designer, 1 Dec 2026: "the hint text under no sensitivities / restrictions all in one line"): the first wording ("Everything in this project is available in accordance with the
+                    Department's restricted data policy which includes a list of species that are already restricted.") is 930px on one line and the field is 720px, so it is shortened to fit; the meaning and both links stay. */}
+                Everything is available under the Department&apos;s{" "}
+                {/* `relative z-10` lifts a link above the radio's invisible hit area, which would otherwise take the press. The policy link has nowhere to go yet (the designer, 19 Nov 2026: "doesn't need to link to anywhere for now"):
+                    its address is not known, so none is made up. The list of species opens the list (1 Dec 2026). */}
+                <a href="#" onClick={(e) => e.preventDefault()} className={linkClass}>
                   restricted data policy
                 </a>
-                .
+                , including a{" "}
+                <a
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowSpecies(true);
+                  }}
+                  className={linkClass}
+                >
+                  list of species
+                </a>{" "}
+                already restricted.
               </>
             }
           />
-          <RadioButton value="yes" label="Yes, apply restrictions" hint="Choose an embargo, or describe any other restriction." />
+          {/* The line under Yes names the three kinds (the designer, 1 Dec 2026: "the goal is to deter the users from a design perspective to add any sensitivities / restrictions to a project"): it says what Yes
+              leads to, and nothing that makes it the easy answer. */}
+          <RadioButton value="yes" label="Yes, apply sensitivities" hint="Choose an embargo, name species, or describe any other restriction." />
         </RadioGroup>
+        <StatewideRestrictedSpeciesDialog isOpen={showSpecies} onClose={() => setShowSpecies(false)} />
       </FormRow>
       {r.hasRestrictions && (
         <RestrictionKindsRow
@@ -763,10 +1013,10 @@ function RestrictionsSection({ state, onChange, showErrors }: SectionProps) {
           error={showErrors && r.enabledTypes.size === 0 ? "Select at least one kind of restriction" : undefined}
           enabled={r.enabledTypes}
           onToggle={toggleType}
-          types={kinds}
+          types={shownRestrictionKinds(r.enabledTypes)}
           notice={
             <AlertFullWidth
-              color="gray"
+              color="warning"
               title="Your project stays restricted until its sensitivities are set"
               description="We will get back to you within two weeks. You will be notified when the restrictions have been approved."
               confirmLabel=""
@@ -774,24 +1024,10 @@ function RestrictionsSection({ state, onChange, showErrors }: SectionProps) {
               wrap
             />
           }
-          below={(key) =>
-            key === "other" ? (
-              <div className="pl-6">
-                <TextArea
-                  label="Please explain any other sensitivities that should be considered"
-                  isRequired
-                  rows={4}
-                  placeholder="Tell us the risk(s) of releasing your data or any privacy concerns you might have"
-                  value={r.otherRestrictions}
-                  onChange={(otherRestrictions) => patchRestrictions({ otherRestrictions })}
-                  isInvalid={otherMissing}
-                  hint={otherMissing ? REQUIRED : undefined}
-                />
-              </div>
-            ) : null
-          }
+          below={(key) => <RestrictionKindDetails kind={key} r={r} onChange={patchRestrictions} showErrors={showErrors} inlineEmbargo />}
         />
       )}
+      <FirstNationsRow {...props} />
     </>
   );
 }

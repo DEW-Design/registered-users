@@ -651,7 +651,7 @@ export const seedCvs: Cv[] = [
       entry("FossilSpecimen", "Fossil specimen"),
     ],
   }),
-  // Darwin Core occurrenceStatus, the standard's recommended values.
+  // Darwin Core occurrenceStatus, narrowed to the two terms BDBSA uses (the business, 1 Dec 2026): Present, and Not detected for a species the search did not find.
   base({
     id: "BIODATA-107",
     name: "Occurrence status",
@@ -660,7 +660,7 @@ export const seedCvs: Cv[] = [
     state: "published",
     startDate: "2026-08-25",
     createdAt: "2026-08-25",
-    entries: [entry("present", "Present"), entry("absent", "Absent")],
+    entries: [entry("present", "Present"), entry("notDetected", "Not detected")],
   }),
   // Still being set up. Numbered: no published codes.
   base({

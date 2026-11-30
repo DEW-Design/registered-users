@@ -75,8 +75,8 @@ export const dataLicenceOptions: { id: DataLicence; label: string }[] = [
 
 export const firstNationsOptions: { id: FirstNationsConsideration; label: string }[] = [
   { id: "none", label: "No First Nations considerations identified" },
-  { id: "authorised", label: "Authorised Open Data under IIA clearance" },
-  { id: "restricted", label: "Restricted - subject to IIA conditions" },
+  { id: "authorised", label: "Authorised Open Data under Indigenous Information Authority (IIA) clearance" },
+  { id: "restricted", label: "Restricted - subject to Indigenous Information Authority (IIA) conditions" },
 ];
 
 /** "Authorised" and "Restricted" both need the approving authority named. */
@@ -131,7 +131,7 @@ export const fileRulesFor = (accepts: Accepts = "spreadsheets") =>
         /** The format list inside a sentence ("Only X files can be uploaded"). */
         only: ".XLS, .XLSX, PDF, image, Word, audio and video",
       }
-    : { extensions: ACCEPTED_EXTENSIONS, formats: "XLS or XLSX", only: ".XLS and .XLSX" };
+    : { extensions: ACCEPTED_EXTENSIONS, formats: "Excel files only (.xls or .xlsx)", only: "Excel files (.xls or .xlsx)" };
 
 // ── Records ──
 export interface DatasetFile {
@@ -140,6 +140,11 @@ export interface DatasetFile {
   size: number;
   /** The headings read from the first row of each visible sheet (names and letters only, never values). Absent on files saved before custom concepts, or when the file could not be read. */
   sheets?: SheetColumns[];
+  /** What belongs to this template upload (the designer, 30 Nov 2026: "Upload template and a field to tag it to a methodology. To that dataset template we'll keep the permit and uri/doi number"):
+   *  the methodology of the project it was collected with, its permit number and its URI or DOI. Each file has its own, so two files uploaded together carry two sets. All optional on a file saved before. */
+  methodology?: string;
+  permitNumber?: string;
+  uriDoi?: string;
 }
 
 export interface Dataset {
@@ -151,6 +156,14 @@ export interface Dataset {
   firstNations: FirstNationsConsideration;
   /** The approving authority, only when First Nations is Authorised or Restricted. */
   iiaReference?: string;
+  /** Whose restrictions the dataset is under (1 Dec 2026): the project's (the dataset inherits them) or its own. Absent on a dataset saved before it was asked, which is the project's. */
+  restrictionsFrom?: "project" | "own";
+  /** The dataset's own restrictions as plain lines (a label and what it says), when `restrictionsFrom` is "own". */
+  restrictionLines?: { label: string; value: string }[];
+  /** The dataset's own restrictions name species and say the statewide list does not cover them: a sensitive species nomination is still to be made, and the project page says so. */
+  speciesNominationNeeded?: boolean;
+  /** The names of those species, so the project page can list them. */
+  nominationSpecies?: string[];
   /** The permit the data was collected under, and the dataset's URI or DOI: both optional, asked under the files (they were asked when a project was created). */
   permitNumber?: string;
   uriDoi?: string;
@@ -187,9 +200,15 @@ export interface UploadDraft {
   permitNumber: string;
   uriDoi: string;
   privacyConfirmed: boolean;
+  /** Under the project's restrictions, or the dataset's own (the upload form, 1 Dec 2026). */
+  restrictionsFrom?: "project" | "own";
+  restrictionLines?: { label: string; value: string }[];
+  speciesNominationNeeded?: boolean;
+  nominationSpecies?: string[];
 }
 
-export const emptyUploadDraft: UploadDraft = { files: [], licence: "", firstNations: "", iiaReference: "", permitNumber: "", uriDoi: "", privacyConfirmed: false };
+// Every dataset is delivered under the department's CC-BY licence (the designer, 1 Dec 2026): it is the default and the only one offered, so the draft starts on it.
+export const emptyUploadDraft: UploadDraft = { files: [], licence: "ccby", firstNations: "", iiaReference: "", permitNumber: "", uriDoi: "", privacyConfirmed: false };
 
 // ── The form's sections ──
 export type UploadSection = "files" | "custom" | "acknowledgement";
@@ -199,21 +218,24 @@ export const UPLOAD_SECTION_ORDER: UploadSection[] = ["files", "acknowledgement"
 export const uploadSectionOrder = (hasCustomConcepts: boolean): UploadSection[] => (hasCustomConcepts ? ["files", "custom", "acknowledgement"] : UPLOAD_SECTION_ORDER);
 
 export const uploadSections: Record<UploadSection, { title: string; description: string }> = {
-  files: { title: "Upload files", description: "Add the dataset files for this project. Use the recommended templates when preparing your data." },
+  files: { title: "Upload files", description: "Download your template, fill it in out in the field, then come back and upload it here." },
   custom: { title: "Custom concepts", description: "Columns in your files that aren't in BioData's controlled vocabularies." },
   acknowledgement: { title: "Data upload acknowledgement", description: "Before uploading, you must confirm the classification and clearance details of this dataset." },
 };
 
 /** What is still missing in each section, in the words shown in the "Details missing" alert. */
-export function missingForUpload(draft: UploadDraft, uploading: boolean): Record<UploadSection, string[]> {
+export function missingForUpload(draft: UploadDraft, uploading: boolean, needsMethodology = false, ownRestrictionsMissing: string[] = []): Record<UploadSection, string[]> {
   const files: string[] = [];
-  if (draft.files.length === 0) files.push("Add at least one file");
-  else if (uploading) files.push("Wait for the files to finish uploading");
+  if (draft.files.length === 0) files.push("Add your filled-in template");
+  else if (uploading) files.push("Wait a moment for your files to finish uploading");
+  // Each file is tagged to a methodology of the project, where the project has some.
+  if (needsMethodology) for (const f of draft.files) if (!f.methodology) files.push(`Which methodology ${f.name} is for`);
 
   const acknowledgement: string[] = [];
   if (!draft.licence) acknowledgement.push("Data licence");
   if (!draft.firstNations) acknowledgement.push("First Nations considerations");
-  else if (needsIiaReference(draft.firstNations) && !draft.iiaReference.trim()) acknowledgement.push("IIA reference or authority name");
+  else if (needsIiaReference(draft.firstNations) && !draft.iiaReference.trim()) acknowledgement.push("Indigenous Information Authority (IIA) name or reference");
+  acknowledgement.push(...ownRestrictionsMissing);
   if (!draft.privacyConfirmed) acknowledgement.push("Privacy and restriction confirmation");
 
   // Nothing in the custom concepts section is required: the concepts are flagged, the upload goes ahead.
@@ -237,11 +259,23 @@ const TEMPLATE_OF_METHODOLOGY: Record<string, string> = {
   BCM: "bushland-condition-monitoring",
 };
 
-/** The templates for the methodologies a project accepts, once each, in the Template Finder's order. */
-export function recommendTemplates(accepted: { accepted: string[] }[]): DatasetTemplate[] {
-  const ids = new Set(accepted.flatMap((a) => a.accepted).flatMap((name) => TEMPLATE_OF_METHODOLOGY[name] ?? []));
-  return datasetTemplates.filter((t) => ids.has(t.id));
+/** The standard template of a methodology, where it has one. */
+export function templateOfMethodology(name: string): DatasetTemplate | undefined {
+  const id = TEMPLATE_OF_METHODOLOGY[name];
+  return datasetTemplates.find((t) => t.id === id);
 }
+
+/** The three templates offered for a methodology that has none of its own (the designer, 30 Nov 2026: "Recommended: Simple, Three-tiered template, Custom"). The names are the designer's;
+ *  each is one of the three templates the form showed before methodologies had their own (the Template Finder's first three, "legacy"), read as: Simple is the Species Data Return Template,
+ *  Three-tiered the Site Visit Species Load Template (Site, Visit, Species), Custom its Custom version. A reading of the names, to be confirmed. */
+export const GENERAL_TEMPLATES: { label: string; templateId: string; help: string }[] = [
+  // The help says what each is and when it fits, so a person can choose (the designer, 1 Dec 2026: "How do I make my choice here? What template do I choose that fits best?"). DRAFT COPY, for the designer and
+  // BDBSA to confirm: that Three-tiered has the three sheets Site, Visit and Species is from the template's name and BDBSA's returns (their SITE, VISIT and SPECIES tabs); the rest, what Simple holds and when each
+  // fits, is the agent's reading and has no source in this build (0.3).
+  { label: "Simple template", templateId: "species-data-return", help: "A single list of the species you recorded. Best for a quick survey in one place." },
+  { label: "Three-tiered template", templateId: "site-visit-species-load", help: "Site, Visit and Species sheets. Best for several sites, or for sites you visit more than once." },
+  { label: "Custom template", templateId: "site-visit-species-load-custom", help: "The same three sheets, plus room for your own columns. Best for data the standard columns don't cover." },
+];
 
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

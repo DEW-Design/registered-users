@@ -901,9 +901,12 @@ export function FieldRow({
   const body = (
     <>
       {/* The note markers sit with the field name, so they read as belonging to the field, not the value. */}
-      <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-        <span className="text-sm text-tertiary">{label}</span>
-        {help && <FieldHelp label={label} className="group-hover/field:opacity-100" />}
+      {/* One line of its own, not a wrapping one: a label that nearly fills the column ("Occurrence status") sent the chevron to a second line under it (the designer, 1 Dec 2026: "why is the accordion below the concept name?"). The markers stay at
+          the label's end and the label's text wraps inside its own box when there is no room for both. */}
+      <span className="flex min-w-0 items-center gap-x-1.5">
+        <span className="min-w-0 text-sm text-tertiary">{label}</span>
+        {/* The icon hangs into the gap between the columns (-mr-3) so a label that nearly fills the column ("Evidence of presence") keeps it on its own line instead of wrapping it onto a second, empty one. A row with notes keeps its markers after the icon, so it does not hang. */}
+        {help && <FieldHelp label={label} className={cx("group-hover/field:opacity-100", !noted && "-mr-3")} />}
         {noted && (
           <span className="flex shrink-0 items-center gap-1">
             <NoteIndicators notes={current} />

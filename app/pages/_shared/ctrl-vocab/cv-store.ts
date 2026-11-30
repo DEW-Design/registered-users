@@ -41,7 +41,8 @@ const useCvStore = create<CvStoreState>()(
     // 6: Survey methodology's entries became the designer's second list (9 Oct 2026). The seed replaces the one saved under
     //    version 5, which was only ever the seed; one created in this browser under another name is left alone.
     // 7: the Named location seed (BIODATA-118, 25 Oct 2026) reaches browsers that already had data, as Survey methodology did in 5.
-    version: 7,
+    // 8: Occurrence status (BIODATA-107) is two terms, Present and Not detected (the business, 1 Dec 2026). The seed's "Absent" entry becomes "Not detected" in a browser that already had it, as saved; a vocabulary a person has changed in other ways keeps those changes.
+    version: 8,
     migrate: (persisted, version) => {
       const state = persisted as { cvs: Cv[] };
       let cvs: Cv[] = state.cvs.map((cv) => ({ ...cv, idKind: cv.idKind ?? "code", templates: cv.templates ?? [] }));
@@ -89,6 +90,13 @@ const useCvStore = create<CvStoreState>()(
           if (taken) cvs = cvs.map((cv) => (cv === taken ? { ...cv, id: nextCvId(all) } : cv));
           cvs = [seed, ...cvs];
         }
+      }
+      if (version < 8) {
+        const seed = seedCvs.find((cv) => cv.id === "BIODATA-107")?.entries.find((e) => e.code === "notDetected");
+        if (seed)
+          cvs = cvs.map((cv) =>
+            cv.id === "BIODATA-107" && cv.name === "Occurrence status" ? { ...cv, entries: cv.entries.map((e) => (e.code === "absent" && e.name === "Absent" ? { ...e, id: seed.id, code: seed.code, name: seed.name } : e)) } : cv,
+          );
       }
       return { cvs, deletedIds };
     },

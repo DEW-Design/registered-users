@@ -701,7 +701,7 @@ export function NtForm({
               </TextEditor.Root>
               <div className="relative">
                 <VariableMenu field="Sign-off" className="absolute top-0 right-0" groups={variables} onInsert={(key) => insertVariable("signOff", key)} />
-                <TextArea label="Sign-off" rows={2} textAreaRef={signOffRef} {...textField("signOff")} />
+                <TextArea label="Sign-off" placeholder={"Kind regards,\nThe BioData SA team"} rows={2} textAreaRef={signOffRef} {...textField("signOff")} />
               </div>
 
               <div className="flex flex-col gap-3 border-t border-secondary pt-5">

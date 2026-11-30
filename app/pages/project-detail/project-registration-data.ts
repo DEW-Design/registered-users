@@ -95,9 +95,8 @@ export const registrationRestrictions: RestrictionsState = {
   hasRestrictions: true,
   enabledTypes: new Set(["embargo", "species"]),
   embargo: {
-    types: ["completion"],
-    typeOther: "",
-    reason: "Data withheld from general release until quarterly QA and cross-checking against the fire-recovery baseline is complete.",
+    types: ["publication"],
+    reason: "Data withheld from general release until the fire-recovery baseline report is published.",
     endDate: parseDate("2026-11-02"),
   },
   species: [

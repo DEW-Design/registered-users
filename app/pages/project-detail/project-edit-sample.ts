@@ -1,7 +1,7 @@
 import { methodologySummary } from "@/app/pages/project-registration/option-2/sections";
 import { sampleProjectForm } from "@/app/pages/project-registration/sample-content";
 import { OFFERED_RESTRICTION_TYPES } from "@/app/pages/project-registration/step-3-privacy-restrictions";
-import { emptyConceptRow, emptyProjectManager, type ConceptValueRow, type ContactPerson } from "@/app/pages/project-registration/types";
+import { emptyConceptRow, type ConceptValueRow, type ContactPerson } from "@/app/pages/project-registration/types";
 import type { ProjectState } from "./edit-store";
 import type { ProjectCardId } from "./project-edit";
 
@@ -47,18 +47,6 @@ export function sampleProjectCard(id: ProjectCardId, draft: ProjectState): Proje
         details: { ...d, dataOwnerType: "organisation", dataOwnerOrgName: "Birds SA", dataOwnerContacts: contacts, roleOfWork: "research", roleOfWorkOther: "" },
       };
     }
-
-    case "managers":
-      return {
-        ...draft,
-        details: {
-          ...d,
-          projectManagers: [
-            { ...emptyProjectManager(1), firstName: "Olivia", lastName: "Wyatt", email: "olivia.wyatt@example.com", organisation: "Birds SA", role: "project-manager", isPrimary: true },
-            { ...emptyProjectManager(2), firstName: "Lana", lastName: "Steiner", email: "lana.steiner@example.com", organisation: "Birds SA", role: "other", roleOther: "Data steward" },
-          ],
-        },
-      };
 
     case "extent":
       return { ...draft, collection: { ...c, geographicExtent: sample.collection.geographicExtent } };

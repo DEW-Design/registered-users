@@ -65,7 +65,7 @@ function restrictionsOf(projectId: string): RestrictionsState | null {
 function embargoLabels(restrictions: RestrictionsState): string {
   if (!restrictions.enabledTypes.has("embargo")) return "";
   return restrictions.embargo.types
-    .map((t) => (t === "other" && restrictions.embargo.typeOther ? restrictions.embargo.typeOther : (EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? "")))
+    .map((t) => EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? "")
     .filter(Boolean)
     .join(", ");
 }

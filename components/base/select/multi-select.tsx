@@ -488,7 +488,11 @@ const MultiSelectRoot = ({
                                     onSelectionChange={(keys) => {
                                         changeSelection(keys);
                                         // A single choice is made in one pick: close, and focus returns to the trigger.
-                                        if (single) setOpen(false);
+                                        // What was typed to find it is done with, so the list opens whole next time.
+                                        if (single) {
+                                            setSearchValue("");
+                                            setOpen(false);
+                                        }
                                     }}
                                     // While a lookup runs, or what was typed can be added, the rows above and below say so.
                                     renderEmptyState={() =>

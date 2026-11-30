@@ -35,6 +35,7 @@ interface UmState {
 const useUmStore = create<UmState>()(
   persist(() => ({ users: seedUsers, roles: allSeedRoles, permissions: seedPermissions }), {
     name: "biodata-user-management",
+    version: 0,
     storage: createJSONStorage(browserStorage),
     skipHydration: true,
   }),

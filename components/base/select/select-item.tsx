@@ -5,6 +5,7 @@ import { Check } from "@untitledui/icons";
 import type { ListBoxItemProps as AriaListBoxItemProps } from "react-aria-components";
 import { Header as AriaHeader, ListBoxItem as AriaListBoxItem, ListBoxSection as AriaListBoxSection, Text as AriaText } from "react-aria-components";
 import { Avatar } from "@/components/base/avatar/avatar";
+import { Badge } from "@/components/base/badges/badges";
 import { CheckboxBase } from "@/components/base/checkbox/checkbox";
 import { cx } from "@/utils/cx";
 import { isReactComponent } from "@/utils/is-react-component";
@@ -75,6 +76,8 @@ export const SelectItem = ({
     value,
     avatarUrl,
     supportingText,
+    pill,
+    pillColor = "gray",
     isDisabled,
     icon: Icon,
     className,
@@ -107,6 +110,8 @@ export const SelectItem = ({
                     labelEnd,
                     avatarUrl,
                     supportingText,
+                    pill,
+                    pillColor,
                     isDisabled,
                     icon: Icon,
                 }
@@ -175,6 +180,12 @@ export const SelectItem = ({
                             </AriaText>
                         )}
                     </div>
+                    )}
+
+                    {pill && (
+                        <Badge size="sm" color={pillColor} className="shrink-0">
+                            {pill}
+                        </Badge>
                     )}
 
                     {state.isSelected && selectionIndicator === "checkmark" && (

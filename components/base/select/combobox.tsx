@@ -137,7 +137,11 @@ const ComboBoxValue = ({ size, shortcut, placeholder, shortcutClassName, icon: I
                 <AriaInput
                     placeholder={placeholder}
                     className={cx(
-                        "z-10 w-full appearance-none bg-transparent text-transparent caret-[var(--ui-text-primary)] placeholder:text-placeholder focus:outline-hidden disabled:cursor-not-allowed",
+                        // With a value the input is the same weight as the overlay text drawn under it (`font-medium`, above). The input's own text is transparent until it is selected, and a selection
+                        // paints it over the overlay: at another weight the two do not line up and the selected name reads doubled. The placeholder keeps the normal weight. A selection is a
+                        // translucent tint with the input's own text kept transparent, so the overlay text shows through it and is the only text drawn (an item with supporting text has a
+                        // second part at another weight, which no one weight can match).
+                        "z-10 w-full appearance-none bg-transparent text-transparent caret-[var(--ui-text-primary)] placeholder:text-placeholder not-placeholder-shown:font-medium selection:bg-[color-mix(in_srgb,var(--ui-bg-brand-solid)_20%,transparent)] selection:text-transparent focus:outline-hidden disabled:cursor-not-allowed",
                         sizes[size].text,
                     )}
                 />

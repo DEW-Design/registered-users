@@ -806,3 +806,41 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-11-25] Mohan merge: approval calls answered, inherited adding is the only way - `2026-11-25-03-mohan-merge-approval-calls-answered-inherited-adding-is.md`
 - [2026-11-25] Verification pass on the Mohan merge: tasks 1 and 2 end to end, help coverage, touch and narrow windows - `2026-11-25-04-verification-pass-on-the-mohan-merge-tasks-1.md`
 - [2026-11-25] Four changes of 20 and 21 Nov brought onto sai-wips - `2026-11-25-05-four-changes-of-20-and-21-nov-brought.md`
+- [2026-11-30] Add Project: data owners and project officers are separate sections, with an organisation combo box, a branch... - `2026-11-30-01-add-project-data-owners-and-project-officers-are.md`
+- [2026-11-30] "Duplicate previous project" is hidden from the Add Project flow for now - `2026-11-30-02-duplicate-previous-project-is-hidden-from-the-add.md`
+- [2026-11-30] Project contacts step, unlisted organisation notice, targeted taxon alert and methodology tweaks - `2026-11-30-03-project-contacts-step-unlisted-organisation-notice-targeted-.md`
+- [2026-11-30] Combo box: a selected name no longer reads doubled - `2026-11-30-04-combo-box-a-selected-name-no-longer-reads.md`
+- [2026-11-30] Fields that belong to a choice sit under it on a guide line, now contract 2.19 - `2026-11-30-05-fields-that-belong-to-a-choice-sit-under.md`
+- [2026-11-30] Methodology groups open as a quiet Add a methodology link, not a search field - `2026-11-30-06-methodology-groups-open-as-a-quiet-add-a.md`
+- [2026-11-30] Project page cards: the edit icon is a small Edit details button - `2026-11-30-07-project-page-cards-the-edit-icon-is-a.md`
+- [2026-11-30] Project page Overview: edit a whole section at once from its title row - `2026-11-30-08-project-page-overview-edit-a-whole-section-at.md`
+- [2026-11-30] Project overview rework: a lab of three ways to show the Overview, against the Folded design - `2026-11-30-09-project-overview-rework-a-lab-of-three-ways.md`
+- [2026-11-30] Dataset upload: templates only at this stage, methodology radio stack with template links - `2026-11-30-10-dataset-upload-templates-only-at-this-stage-methodology.md`
+- [2026-12-01] AlertFullWidth: a brand alert reads in brand colour - `2026-12-01-01-alertfullwidth-a-brand-alert-reads-in-brand-colour.md`
+- [2026-12-01] Add Project: Data distribution step, Species kind with the statewide list, First Nations considerations - `2026-12-01-02-add-project-data-distribution-step-species-kind-with.md`
+- [2026-12-01] Project contacts show on the Overview to the team and admins only, with a note; the form says why they are... - `2026-12-01-03-project-contacts-show-on-the-overview-to-the.md`
+- [2026-12-01] Dataset upload: project restrictions called out, CC-BY licence fixed, follow or own restrictions - `2026-12-01-04-dataset-upload-project-restrictions-called-out-cc-by.md`
+- [2026-12-01] Add Project notices are the primary colour; the unlisted organisation notice is a yellow warning - `2026-12-01-05-add-project-notices-are-the-primary-colour-the.md`
+- [2026-12-01] Embargo fields move onto Data distribution; five embargo types with a Max pill; the after-embargo field is... - `2026-12-01-06-embargo-fields-move-onto-data-distribution-five-embargo.md`
+- [2026-12-01] AlertFullWidth: a warning alert reads yellow and an error alert reads red - `2026-12-01-07-alertfullwidth-a-warning-alert-reads-yellow-and-an.md`
+- [2026-12-01] Placeholder audit: forms that asked for text with an empty box now show an example - `2026-12-01-08-placeholder-audit-forms-that-asked-for-text-with.md`
+- [2026-12-01] Datasets tab has a Restrictions column and a dataset's page shows its restrictions, inherited from the project - `2026-12-01-09-datasets-tab-has-a-restrictions-column-and-a.md`
+- [2026-12-01] Occurrence status is two terms, Present and Not detected, with the business's help text - `2026-12-01-10-occurrence-status-is-two-terms-present-and-not.md`
+- [2026-12-01] Datasets tab: each dataset id and file name used as a key once - `2026-12-01-11-datasets-tab-each-dataset-id-and-file-name.md`
+- [2026-12-01] The jump-to-field highlight is a light tint with no ring - `2026-12-01-12-the-jump-to-field-highlight-is-a-light.md`
+- [2026-12-01] Embargo type is four terms: Pending publication, Cultural, Landholder, Sensitivity review - `2026-12-01-13-embargo-type-is-four-terms-pending-publication-cultural.md`
+- [2026-12-01] Occurrence gets Detection method and Evidence of presence; observations lose Collection method - `2026-12-01-14-occurrence-gets-detection-method-and-evidence-of-presence.md`
+- [2026-12-01] A survey record's Coordinates tab has no Radius field - `2026-12-01-15-a-survey-record-s-coordinates-tab-has-no.md`
+- [2026-12-01] A field's note markers stay beside its label instead of wrapping under it - `2026-12-01-16-a-field-s-note-markers-stay-beside-its.md`
+- [2026-12-01] The Add menu on a project groups its items: this project, its records, anywhere - `2026-12-01-17-the-add-menu-on-a-project-groups-its.md`
+- [2026-12-01] Saved data reads in today's shape: embargo types, occurrence status, new occurrence fields - `2026-12-01-18-saved-data-reads-in-today-s-shape-embargo.md`
+- [2026-12-01] The records tree: hovering the chevron lights only the chevron - `2026-12-01-19-the-records-tree-hovering-the-chevron-lights-only.md`
+- [2026-12-01] Audit logs: changes always shown as a connected list; no Hide all changes; a project audit log tab - `2026-12-01-20-audit-logs-changes-always-shown-as-a-connected.md`
+- [2026-12-01] Saved data keeps up with the code is a contract, and the Completed project reads as completed - `2026-12-01-21-saved-data-keeps-up-with-the-code-is.md`
+- [2026-12-01] Design system: the tree chevron hover is specified for the doc site and Figma - `2026-12-01-22-design-system-the-tree-chevron-hover-is-specified.md`
+- [2026-12-01] Audit logs: day headings, folded detail, Current marker and kind icons - `2026-12-01-23-audit-logs-day-headings-folded-detail-current-marker.md`
+- [2026-12-01] The project page's tab is in the address, so a refresh stays on it - `2026-12-01-24-the-project-page-s-tab-is-in-the.md`
+- [2026-12-01] Audit logs: the signed-in person's changes read (You) - `2026-12-01-25-audit-logs-the-signed-in-person-s-changes.md`
+- [2026-12-01] The nomination notice opens the form on the species it names - `2026-12-01-26-the-nomination-notice-opens-the-form-on-the.md`
+- [2026-12-01] Audit log row alignment and timestamp; exports carry a timestamp in the file name - `2026-12-01-27-audit-log-row-alignment-and-timestamp-exports-carry.md`
+- [2026-12-01] The project audit log is the whole life of the project, and flows through from the other screens - `2026-12-01-28-the-project-audit-log-is-the-whole-life.md`

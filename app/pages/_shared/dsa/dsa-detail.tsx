@@ -367,7 +367,7 @@ export function DsaDetail({
         </TabPanel>
 
         <TabPanel id="audit" className="p-6">
-          <AuditLog id={dsa.id} idLabel="DSA ID" items={milestones(dsa.history, { label: "Activated", is: (e) => e.status === "active" }, { created: dsa.createdAt, updated: dsa.updatedAt })} changeCount={dsa.history.length}>
+          <AuditLog id={dsa.id} idLabel="DSA ID" items={milestones(dsa.history, { label: "Activated", is: (e) => e.status === "active" }, { created: dsa.createdAt, updated: dsa.updatedAt })}>
             <AuditFeed events={dsa.history} statusMeta={dsaStatusMeta} noun="agreement" />
           </AuditLog>
         </TabPanel>

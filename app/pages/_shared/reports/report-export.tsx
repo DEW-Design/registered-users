@@ -1,6 +1,7 @@
 import { isValidElement, type ReactNode } from "react";
 import { Download01 } from "@untitledui/icons";
 import { downloadCsv, downloadXlsx } from "@/app/pages/_shared/agreement-actions";
+import { stampedName } from "@/app/pages/_shared/map-search/export-utils";
 import type { RecordAction } from "@/app/pages/_shared/record-action-bar";
 import type { ReportColumn } from "@/app/pages/_shared/reports/report-table";
 
@@ -29,13 +30,13 @@ export function columnText<R>(column: ReportColumn<R>, row: R): string {
 }
 
 /**
- * Export CSV and Export XLSX for the rows given, every column in the table's order. `baseName` is the file name without its extension.
+ * Export CSV and Export XLSX for the rows given, every column in the table's order. `baseName` is the file name without its extension; the moment of the export goes after it (`baseName_20261201_081207.csv`, the designer, 1 Dec 2026), so every report and Explore's table export say when they were made.
  * `preamble` (opt-in) is the rows a report's sheet carries above its column headings: its title and the parameters it was run with.
  */
 export function reportExportActions<R>(rows: R[], columns: ReportColumn<R>[], baseName: string, preamble?: string[][]): RecordAction[] {
   const table = () => ({ header: columns.map((c) => c.label), body: rows.map((r) => columns.map((c) => columnText(c, r))) });
   return [
-    { id: "export-csv", label: "Export CSV", icon: Download01, onPress: () => downloadCsv(`${baseName}.csv`, table().header, table().body, preamble) },
-    { id: "export-xlsx", label: "Export XLSX", icon: Download01, onPress: () => void downloadXlsx(`${baseName}.xlsx`, table().header, table().body, preamble) },
+    { id: "export-csv", label: "Export CSV", icon: Download01, onPress: () => downloadCsv(stampedName(`${baseName}.csv`), table().header, table().body, preamble) },
+    { id: "export-xlsx", label: "Export XLSX", icon: Download01, onPress: () => void downloadXlsx(stampedName(`${baseName}.xlsx`), table().header, table().body, preamble) },
   ];
 }

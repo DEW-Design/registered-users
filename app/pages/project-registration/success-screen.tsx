@@ -10,28 +10,34 @@ import { FeaturedIcon } from "@/components/foundations/featured-icon/featured-ic
 // at the flow's own type sizes (it was 20px and 16px, with a full-width button, until 11 Nov 2026), then what can be done next as a plain list.
 // Sentence case throughout.
 const NEXT_STEPS = [
-    { icon: Download01, title: "Download recommended standard templates", description: "Access pre-configured templates and standards to help you quickly set up biodiversity monitoring activities and maintain consistency." },
-    { icon: Upload01, title: "Upload dataset", description: "Import field observations, survey data, and existing records into your project from supported file formats." },
-    { icon: Database01, title: "Data access and management", description: "View, organise, edit, and manage your project datasets, observations, and monitoring activities in one place." },
-    { icon: BarChart01, title: "Data extraction - reports", description: "Generate reports and export project data for analysis, sharing, compliance, or stakeholder reporting." },
+    { icon: Download01, title: "Get a data template", description: "A spreadsheet set up for your kind of survey. Fill it in on your fieldwork, then bring it back here to upload." },
+    { icon: Upload01, title: "Upload your data", description: "Add your filled-in template to the project, and choose how it is shared as you go." },
+    { icon: Database01, title: "Manage your data", description: "See your datasets, observations and monitoring activities in one place, and keep them up to date." },
+    { icon: BarChart01, title: "Run reports", description: "Turn the project's data into a report to analyse, share or send to stakeholders." },
 ];
 
-export function SuccessScreen({ projectName, onGoToProject }: { projectName: string; onGoToProject: () => void }) {
+// Two ways on, side by side (the designer, 1 Dec 2026: "project created, open project and view templates? ... i might want to start uploading data. for that i might need access to templates"): the project, and the templates a first upload starts from.
+export function SuccessScreen({ projectName, onGoToProject, onViewTemplates }: { projectName: string; onGoToProject: () => void; onViewTemplates: () => void }) {
     return (
         <div className="flex w-full flex-col items-center gap-8 py-6">
             <div className="flex flex-col items-center gap-6 text-center">
                 <div className="flex max-w-md flex-col items-center gap-4">
                     <FeaturedIcon icon={CheckCircle} color="success" theme="light" size="lg" />
                     <div className="flex flex-col gap-2">
-                        <h1 className="m-0 text-lg font-semibold text-primary">Project created!</h1>
+                        <h1 className="m-0 text-lg font-semibold text-primary">Your project is ready</h1>
                         <p className="m-0 text-sm text-balance text-tertiary">
-                            Your project &lsquo;<span className="font-semibold text-secondary">{projectName}</span>&rsquo; has been successfully created.
+                            &lsquo;<span className="font-semibold text-secondary">{projectName}</span>&rsquo; is set up and waiting for its first data.
                         </p>
                     </div>
                 </div>
-                <Button iconTrailing={ArrowNarrowRight} color="primary" size="md" onClick={onGoToProject}>
-                    Go to project
-                </Button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Button iconTrailing={ArrowNarrowRight} color="primary" size="md" onClick={onGoToProject}>
+                        Go to project
+                    </Button>
+                    <Button iconTrailing={ArrowNarrowRight} color="secondary" size="md" onClick={onViewTemplates}>
+                        Browse templates
+                    </Button>
+                </div>
             </div>
 
             <div className="flex w-full max-w-lg flex-col gap-4 border-t border-secondary pt-6">

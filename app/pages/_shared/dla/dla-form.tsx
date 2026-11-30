@@ -37,7 +37,7 @@ import {
 // The DLA record form (wireframe "New request", Figma
 // YMproGZfrFB5jUqPHPxMhk node 33:43259), re-shaped to fit the shell the same way DSA's own form
 // was - see context/decisions/2026-09-23-03-data-licencing-agreement-dla-workflow-built-at-pages.md, "Data Licencing Agreement (DLA)". The wireframe's own numbered-circle
-// stepper (1 Location & License -> 2 Details & Purpose -> 3 Review & Submit) is rebuilt as the
+// stepper (1 Location & Licence -> 2 Details & Purpose -> 3 Review & Submit) is rebuilt as the
 // shared form pattern (FormPage + a FormSectionList in column 2, CONTRACTS.md 4.1) that every form
 // here uses, not a bespoke stepper or tabs.
 //
@@ -65,7 +65,7 @@ function LocationEditor({ location, error, onChange, onRemove }: { location: Dla
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-primary">Choose the appropriate data access level</p>
-        <RadioGroup size="sm" value={location.level} onChange={(v) => onChange({ level: v as DlaLocation["level"] })} aria-label={`License category for ${location.name}`}>
+        <RadioGroup size="sm" value={location.level} onChange={(v) => onChange({ level: v as DlaLocation["level"] })} aria-label={`Licence category for ${location.name}`}>
           {(Object.keys(dlaLevelMeta) as (keyof typeof dlaLevelMeta)[]).map((key) => (
             <RadioButton key={key} value={key} label={dlaLevelMeta[key].label} hint={dlaLevelMeta[key].description} />
           ))}
@@ -99,7 +99,7 @@ type Attempt = null | "draft" | "submit";
 const DLA_TABS = ["locations", "details", "review"] as const;
 
 const DLA_SECTIONS: Record<DlaFormTab, { title: string; description: string }> = {
-  locations: { title: "Location & License", description: "Add the locations you need data for and choose an access level for each." },
+  locations: { title: "Location & Licence", description: "Add the locations you need data for and choose an access level for each." },
   details: { title: "Details & Purpose", description: "Why the data is needed, for how long, and who is asking." },
   review: { title: "Review & Submit", description: "Check the request and agree to the terms before submitting." },
 };
@@ -263,7 +263,7 @@ export function DlaForm({
         >
           {tab === "locations" && (
 <>
-            <FormRow title="Data Locations & License Categories" required description="Add locations and specify an access level for each." error={errors.locations}>
+            <FormRow title="Data Locations & Licence Categories" required description="Add locations and specify an access level for each." error={errors.locations}>
               <div className="flex flex-col gap-4">
                 {draft.locations.map((location) => (
                   <LocationEditor
@@ -335,7 +335,7 @@ export function DlaForm({
             <FormRow title="Your Information" required description="Tell us about yourself and your organisation.">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="First Name"
+                  label="First Name" placeholder="Olivia"
                   isRequired
                   value={draft.requestor.firstName}
                   onChange={(v) => update({ requestor: { ...draft.requestor, firstName: v } })}
@@ -343,7 +343,7 @@ export function DlaForm({
                   hint={errors["requestor.firstName"]}
                 />
                 <Input
-                  label="Last Name"
+                  label="Last Name" placeholder="Wyatt"
                   isRequired
                   value={draft.requestor.lastName}
                   onChange={(v) => update({ requestor: { ...draft.requestor, lastName: v } })}
@@ -351,7 +351,7 @@ export function DlaForm({
                   hint={errors["requestor.lastName"]}
                 />
                 <Input
-                  label="Organisation"
+                  label="Organisation" placeholder="Birds SA"
                   isRequired
                   className="sm:col-span-2"
                   value={draft.requestor.organisation}
@@ -360,7 +360,7 @@ export function DlaForm({
                   hint={errors["requestor.organisation"]}
                 />
                 <Input
-                  label="Email"
+                  label="Email" placeholder="olivia.wyatt@example.com"
                   isRequired
                   type="email"
                   value={draft.requestor.email}
@@ -368,7 +368,7 @@ export function DlaForm({
                   isInvalid={!!errors["requestor.email"]}
                   hint={errors["requestor.email"]}
                 />
-                <Input label="Contact No." value={draft.requestor.phone} onChange={(v) => update({ requestor: { ...draft.requestor, phone: v } })} />
+                <Input label="Contact No." placeholder="08 5550 0123" value={draft.requestor.phone} onChange={(v) => update({ requestor: { ...draft.requestor, phone: v } })} />
               </div>
             </FormRow>
           </>
@@ -378,7 +378,7 @@ export function DlaForm({
 <>
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-2">
-                <p className="text-sm font-semibold text-primary">Data Locations &amp; License Categories</p>
+                <p className="text-sm font-semibold text-primary">Data Locations &amp; Licence Categories</p>
                 <div className="flex flex-col gap-4 rounded-lg border border-secondary bg-secondary p-4">
                   {draft.locations.length === 0 ? (
                     <p className="text-sm text-quaternary">No locations added yet.</p>
@@ -391,7 +391,7 @@ export function DlaForm({
                         </div>
                         <p className="pl-5 text-sm font-medium text-primary">{location.name}</p>
                         <div className="pl-5">
-                          <span className="text-xs font-medium text-quaternary">License Category</span>
+                          <span className="text-xs font-medium text-quaternary">Licence Category</span>
                           <p className="text-sm text-secondary">{dlaLevelMeta[location.level].label}</p>
                         </div>
                         {location.level === "level3" && location.projectIds.length > 0 && (

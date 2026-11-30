@@ -16,6 +16,7 @@ import { geoExtentSummary } from "@/app/pages/project-registration/geo-extent-pi
 import { OTHER_METHODOLOGY } from "@/app/pages/project-registration/methodology-fields";
 import { sectionMeta } from "@/app/pages/project-registration/option-2/sections";
 import { expectationLabel } from "@/app/pages/project-registration/restriction-fields";
+import { speciesStatusRow, type SpeciesStatusRow } from "@/app/pages/project-registration/species-restriction";
 import { restrictionSummaryFor, RESTRICTION_TYPE_META } from "@/app/pages/project-registration/step-3-privacy-restrictions";
 import { allRecordsOf, culturalOf, isGeoExtentComplete, type MethodologyChoice, type RestrictionTypeKey } from "@/app/pages/project-registration/types";
 
@@ -35,6 +36,8 @@ export interface RestrictionItem {
   summary: string;
   /** What was entered, the product page's own labels, empty ones left out. */
   facts: Fact[];
+  /** The species a Species restriction names, one row each, for the same table Add Project shows (`SpeciesStatusTable`). Only on the Species restriction. */
+  speciesRows?: SpeciesStatusRow[];
 }
 
 export interface Content {
@@ -66,10 +69,9 @@ function factsFor(key: RestrictionTypeKey, p: ProjectState): Fact[] {
   if (key === "embargo") {
     const e = r.embargo;
     return [
-      ...fact("Embargo type", e.types.map((t) => (t === "other" ? e.typeOther || "Other" : EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label)).join(", ")),
+      ...fact("Embargo type", e.types.map((t) => EMBARGO_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t).join(", ")),
       ...fact("Justification", e.reason),
       ...fact("Ends", day(e.endDate)),
-      ...fact("After the embargo ends", e.afterEmbargo),
     ];
   }
   if (key === "species")
@@ -104,6 +106,21 @@ function factsFor(key: RestrictionTypeKey, p: ProjectState): Fact[] {
   return fact("Restriction", r.otherRestrictions);
 }
 
+/** The species of a Species restriction as table rows: the ones named in Add Project (with where each stands) and, for a project saved with the older detailed rules, each species with the concepts it restricts. */
+function speciesRowsOf(r: ProjectState["restrictions"]): SpeciesStatusRow[] {
+  const named = (r.speciesOfConcern ?? []).flatMap((id) => {
+    const s = REGISTRATION_SPECIES.find((x) => x.id === id);
+    return s ? [speciesStatusRow(s)] : [];
+  });
+  const ruled = r.species.flatMap((e): SpeciesStatusRow[] => {
+    const s = REGISTRATION_SPECIES.find((x) => x.id === e.speciesId);
+    if (!s) return [];
+    const picked = e.concepts.filter((c) => c.concept);
+    return [{ id: s.id, commonName: s.commonName, scientific: s.species, group: s.group, status: e.scope === "all" ? "All concepts restricted" : picked.map((c) => conceptLabel(c, SPECIES_CONCEPTS)).join(", ") || "Restricted", tone: "warning" }];
+  });
+  return [...named, ...ruled.filter((x) => !named.some((n) => n.id === x.id))];
+}
+
 export function contentOf(p: ProjectState, permitNumbers: string[] = []): Content {
   const { details: d, collection: c, restrictions: r } = p;
   const boundary = c.geographicExtent.boundary ?? null;
@@ -130,6 +147,6 @@ export function contentOf(p: ProjectState, permitNumbers: string[] = []): Conten
     legacy,
     permitNumbers,
     hasRestrictions: enabled.length > 0,
-    restrictions: enabled.map((m) => ({ key: m.key, title: sectionMeta(m.key, 2).title, icon: m.icon, summary: restrictionSummaryFor(m.key, r), facts: factsFor(m.key, p) })),
+    restrictions: enabled.map((m) => ({ key: m.key, title: sectionMeta(m.key, 2).title, icon: m.icon, summary: restrictionSummaryFor(m.key, r), facts: factsFor(m.key, p), ...(m.key === "species" ? { speciesRows: speciesRowsOf(r) } : {}) })),
   };
 }

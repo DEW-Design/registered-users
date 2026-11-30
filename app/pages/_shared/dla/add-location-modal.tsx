@@ -134,7 +134,7 @@ export function AddLocationModal({ isOpen, onOpenChange, onAdd }: { isOpen: bool
                             </TabList>
 
                             <TabPanel id="shapefile" className="flex flex-col gap-4">
-                                <Input label="Specify a Location Name" isRequired value={name} onChange={setName} />
+                                <Input label="Specify a Location Name" placeholder="E.g., Coorong National Park" isRequired value={name} onChange={setName} />
                                 <InputFile
                                     label="Upload a shapefile"
                                     placeholder={shapefileName || "Choose a file"}
@@ -152,7 +152,7 @@ export function AddLocationModal({ isOpen, onOpenChange, onAdd }: { isOpen: bool
                             </TabPanel>
 
                             <TabPanel id="map" className="flex flex-col gap-4">
-                                <Input label="Specify a Location Name" isRequired value={name} onChange={setName} />
+                                <Input label="Specify a Location Name" placeholder="E.g., Coorong National Park" isRequired value={name} onChange={setName} />
                                 <DrawToolButtons activeDrawTool={activeDrawTool} onDrawToolChange={setActiveDrawTool} />
                                 <DrawStatusLine boundary={drawnBoundary} activeDrawTool={activeDrawTool} onRemove={() => setDrawnBoundary(null)} />
                                 <ExpandableMap
@@ -186,7 +186,7 @@ export function AddLocationModal({ isOpen, onOpenChange, onAdd }: { isOpen: bool
                             </TabPanel>
 
                             <TabPanel id="coordinates" className="flex flex-col gap-4">
-                                <Input label="Specify a Location Name" isRequired value={name} onChange={setName} />
+                                <Input label="Specify a Location Name" placeholder="E.g., Coorong National Park" isRequired value={name} onChange={setName} />
                                 <CoordinateFields
                                     lat={lat}
                                     lon={lon}
