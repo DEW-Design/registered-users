@@ -265,7 +265,9 @@ export function nameRow(r: Pick<SurveyRecord, "kind" | "type">): { section: stri
  * species (the scientific name), and any other record by its type and its ID ("Transect SU00501", "Individual observation OB00012").
  */
 export function autoName(record: Pick<SurveyRecord, "kind" | "type" | "code" | "scientificName">): string {
-  if (record.kind === "occurrence" && record.scientificName?.trim()) return record.scientificName.trim();
+  // An occurrence is named by its species, and an observation starts on its occurrence's species (the business, 1 Dec 2026: "change occurrence name to scientific name, observation also defaults to scientific name but the user has
+  // the ability to change that at an observation level"): the scientific name, for flora and fauna alike.
+  if ((record.kind === "occurrence" || record.kind === "observation") && record.scientificName?.trim()) return record.scientificName.trim();
   const stem = record.kind === "event" ? record.type : `${record.type} ${record.kind}`;
   return `${stem} ${record.code}`;
 }
@@ -350,7 +352,7 @@ export function createRecord(opts: {
   const lon = parent?.lon ?? 138.71;
   // An Opportune or a Point intercept inside an event starts on that event's start date (`inheritsStartDate`).
   const date = kind === "event" && hasOwnFrame(type) && parent?.date ? parent.date : opts.date;
-  const base = { id: `new-${code.toLowerCase()}`, code, kind, type: type as SurveyRecord["type"], name, parentId: parent?.id ?? null, date, lat, lon, scientificName: opts.scientificName };
+  const base = { id: `new-${code.toLowerCase()}`, code, kind, type: type as SurveyRecord["type"], name, parentId: parent?.id ?? null, date, lat, lon, scientificName: opts.scientificName ?? (kind === "observation" ? parent?.scientificName : undefined) };
 
   if (kind === "event" && type === "Site") {
     return {

@@ -77,8 +77,9 @@ export function LocationDetailsTable({ lat, lon }: { lat?: number; lon?: number 
         { coordinate: "Longitude", entered: has ? degrees(lon) : NONE, gda2020: has ? degrees(lon) : NONE },
     ];
 
+    // `relative`: the cells hold an absolute `sr-only` span, which with no positioned parent lands outside the shell's `overflow-hidden` and makes the page itself scroll.
     return (
-        <div className="w-full overflow-x-auto rounded-lg border border-secondary">
+        <div className="relative w-full overflow-x-auto rounded-lg border border-secondary">
             <table className="w-full text-sm">
                 <thead>
                     <tr className="bg-secondary">

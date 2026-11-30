@@ -592,7 +592,7 @@ export interface OccurrenceFields extends CommonFields {
   detectionMethod?: string;
   /** What the physical proof of the record is: one or more (the business's list, 1 Dec 2026). */
   evidenceOfPresence?: string[];
-  /** The institution rego # when the record has no voucher of its own (a Population, or an Individual without one); a voucher's own `rego` wins. */
+  /** The institution rego # when the record has no voucher of its own (an Individual or a Population without one); a voucher's own `rego` wins. */
   rego?: string;
   voucher?: {
     type: string;
@@ -641,29 +641,23 @@ export function occurrenceSections(o: OccurrenceFields): MetaSection[] {
     },
     temporalSection(o),
     observersSection(o.observers),
-    ...(o.type === "Individual"
-      ? [
-          {
-            id: "voucher",
-            title: "Voucher",
-            rows: [
-              { label: "Voucher type", value: v?.type ?? NP, type: "select" as const },
-              { label: "Voucher number", term: "catalogNumber", value: v ? formatVoucher(v.prefix, v.number) : NP, type: "voucher" as const },
-              { label: "Voucher images", value: json(v?.images ?? []), type: "images" as const },
-              { label: "Institution name", term: "institutionCode", value: v?.institution ?? NP, type: "select" as const },
-              { label: "Institution rego #", value: v?.rego ?? o.rego ?? NP, type: "text" as const },
-              { label: "Determination date", term: "dateIdentified", value: v?.determinationDate ?? NP, type: "date" as const },
-              { label: "Determination date accuracy", value: v?.determinationAccuracy ?? NP, type: "vocab" as const },
-              { label: "Determiners", term: "identifiedBy", value: list(v?.determiners ?? []), type: "people" as const },
-              { label: "Transfer date", value: v?.transferDate ?? NP, type: "date" as const },
-            ],
-          },
-        ]
-      : []),
-    // A Population has no voucher of its own, only the institution rego #, a free-text field (designer, 20 Nov 2026).
-    ...(o.type === "Population"
-      ? [{ id: "voucher", title: "Voucher", rows: [{ label: "Institution rego #", value: o.rego ?? NP, type: "text" as const }] }]
-      : []),
+    // The Voucher section is the same for an Individual and a Population (the business, 1 Dec 2026: "add a voucher to an occurrence population ... you might take multiple tiny plants and you don't voucher them separately", most of
+    // all in site floristic methods): all nine concepts. A Population had only the Institution rego #, a free-text field (20 Nov 2026).
+    {
+      id: "voucher",
+      title: "Voucher",
+      rows: [
+        { label: "Voucher type", value: v?.type ?? NP, type: "select" as const },
+        { label: "Voucher number", term: "catalogNumber", value: v ? formatVoucher(v.prefix, v.number) : NP, type: "voucher" as const },
+        { label: "Voucher images", value: json(v?.images ?? []), type: "images" as const },
+        { label: "Institution name", term: "institutionCode", value: v?.institution ?? NP, type: "select" as const },
+        { label: "Institution rego #", value: v?.rego ?? o.rego ?? NP, type: "text" as const },
+        { label: "Determination date", term: "dateIdentified", value: v?.determinationDate ?? NP, type: "date" as const },
+        { label: "Determination date accuracy", value: v?.determinationAccuracy ?? NP, type: "vocab" as const },
+        { label: "Determiners", term: "identifiedBy", value: list(v?.determiners ?? []), type: "people" as const },
+        { label: "Transfer date", value: v?.transferDate ?? NP, type: "date" as const },
+      ],
+    },
     recordLocation(o),
     { ...CUSTOM },
   ];
@@ -885,7 +879,8 @@ function occurrence(o: Omit<OccurrenceFields, "code" | "name" | "description" | 
     code: o.code,
     kind: "occurrence",
     type: o.type,
-    name: o.common,
+    // Named by its species, the scientific name (the business, 1 Dec 2026); the common name is only how the sample is written down.
+    name: sp?.scientific ?? o.common,
     scientificName: sp?.scientific,
     parentId: o.parentId,
     date: o.date,
@@ -897,7 +892,7 @@ function occurrence(o: Omit<OccurrenceFields, "code" | "name" | "description" | 
     sections: occurrenceSections({
       ...o,
       rego: o.rego ?? sampleRego(o.taxonomicType !== "Flora", o.code),
-      name: o.common,
+      name: sp?.scientific ?? o.common,
       description: o.description ?? NP,
       startDate: o.date,
       startTime: SAMPLE_START_TIMES[o.id],
@@ -1061,7 +1056,9 @@ const events: SurveyRecord[] = [
 
 const occurrences: SurveyRecord[] = [
   occurrence({ id: "oc1", code: "OC00501", type: "Population", parentId: "tr1", common: "Superb Fairywren", nsx: "M03050", taxonomicType: "Fauna", status: "Present", detectionMethod: "Active search", evidenceOfPresence: ["Organism"], legacy: "Sighting - 88213", seq: "1", date: "2025-10-14", lat: -35.029, lon: 138.719, observers: ["Maya Dewitt"], comment: "Family group foraging in the regrowth along the fire break.", summary: "6 birds" }),
-  occurrence({ id: "oc2", code: "OC00502", type: "Population", parentId: "qr1", common: "South Australian Blue Gum", nsx: "P01937", taxonomicType: "Flora", status: "Present", legacy: "Sighting - 88214", seq: "1", date: "2025-10-14", lat: -35.031, lon: 138.721, observers: ["Olivia Wyatt"], comment: "All stems resprouting from the base after the burn.", summary: "14 stems" }),
+  occurrence({ id: "oc2", code: "OC00502", type: "Population", parentId: "qr1", common: "South Australian Blue Gum", nsx: "P01937", taxonomicType: "Flora", status: "Present", legacy: "Sighting - 88214", seq: "1", date: "2025-10-14", lat: -35.031, lon: 138.721, observers: ["Olivia Wyatt"], comment: "All stems resprouting from the base after the burn.", summary: "14 stems",
+    // A sample voucher for the population: several stems pressed together as one specimen, not one voucher each.
+    voucher: { type: "Specimen", prefix: "AD", number: "117342", images: ["Pressed stems.jpg"], institution: "State Herbarium of South Australia", rego: sampleRego(false, "oc2"), determinationDate: "2025-10-16", determinationAccuracy: "D", determiners: ["Olivia Wyatt"], transferDate: "2025-10-20" } }),
   occurrence({ id: "oc3", code: "OC00503", type: "Population", parentId: "qr1", common: "Yacca", nsx: "P04411", taxonomicType: "Flora", status: "Present", legacy: "Sighting - 88215", seq: "2", date: "2025-10-14", lat: -35.031, lon: 138.721, observers: ["Maya Dewitt", "Olivia Wyatt"], comment: "Heavy post-fire flowering.", summary: "Cover 10 to 20%" }),
   occurrence({
     id: "oc4",
