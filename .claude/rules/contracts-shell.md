@@ -86,6 +86,14 @@ everything under one heading.
 
 The header is a top-level sibling before the rail + sidebar + main row, full width, never inside `main`.
 
+**A full-height screen's root is `relative` (designer, 1 Dec 2026).** The root of a screen that is the window's height and clips its overflow (`font-barlow relative flex h-screen flex-col overflow-hidden`) MUST carry `relative`. An `sr-only`
+label is `position: absolute`; with no positioned ancestor it is not clipped by the root's `overflow-hidden`, and its distance down a scrolling panel is added to the document's own height, so the whole page scrolls into a blank area.
+
+- MUST NOT write a root with `h-screen` and `overflow-hidden` and no `relative`; a new shell copies the root as it is. A screen that puts an `sr-only` label in a table cell or a truncated button still positions that parent where it can, as the nearest guard.
+- **Origin:** the project page's Survey records tab scrolled as a page, 300px to 1,300px past its shell, because of two `sr-only` labels (the Location details table's "Not entered", the project crumb's " (project)"); the designer, with a
+  screen recording: "edge case detected. look at the overflow on this screen - looks weird", then asked for the root of every full-height screen to be `relative` and for a check to guard it (1 Dec 2026).
+- **Enforcement:** `AUTO §3.6b` (a class string with `h-screen` and `overflow-hidden` and no `relative`, under `app/pages`).
+
 ### §3.7 Three columns
 
 Primary rail, contextual sidebar, main - under the full-width header - on every screen and every persona.

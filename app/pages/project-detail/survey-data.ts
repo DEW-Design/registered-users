@@ -580,6 +580,21 @@ function recordLocation(o: Pick<CommonFields, "lat" | "lon" | "locationMethod" |
   };
 }
 
+/** A voucher: what was kept as evidence of a record, and where it is held. Its nine concepts are the Voucher section of an Occurrence (Individual or Population) and of an Observation Population. */
+export interface SurveyVoucher {
+  type: string;
+  /** Free text, from the institution's numbering ("SAM"). */
+  prefix: string;
+  number: string;
+  images: string[];
+  institution: string;
+  rego: string;
+  determinationDate: string;
+  determinationAccuracy: string;
+  determiners: string[];
+  transferDate: string;
+}
+
 export interface OccurrenceFields extends CommonFields {
   type: SurveyOccurrenceType;
   legacy: string;
@@ -594,19 +609,7 @@ export interface OccurrenceFields extends CommonFields {
   evidenceOfPresence?: string[];
   /** The institution rego # when the record has no voucher of its own (an Individual or a Population without one); a voucher's own `rego` wins. */
   rego?: string;
-  voucher?: {
-    type: string;
-    /** Free text, from the institution's numbering ("SAM"). */
-    prefix: string;
-    number: string;
-    images: string[];
-    institution: string;
-    rego: string;
-    determinationDate: string;
-    determinationAccuracy: string;
-    determiners: string[];
-    transferDate: string;
-  };
+  voucher?: SurveyVoucher;
 }
 
 /** A SAMPLE institution rego # (the designer, 20 Nov 2026: "SAM123, etc."): the South Australian Museum's SAM for fauna, the State Herbarium's AD for flora, and a number made from the record's own id so it
@@ -619,8 +622,27 @@ export function sampleRego(fauna: boolean, seed: string): string {
 const list = (items: string[]) => (items.length ? items.join(" | ") : NP);
 const json = (items: unknown[]) => (items.length ? JSON.stringify(items) : NP);
 
+/** The Voucher section: the same nine concepts wherever a record has one (an Occurrence, Individual or Population, and an Observation Population; the business, 1 Dec 2026: "add a voucher to an occurrence population ... you might take
+ *  multiple tiny plants and you don't voucher them separately", most of all in site floristic methods). The Institution rego # falls back to the record's own rego when it has no voucher. */
+function voucherSection(v?: SurveyVoucher, rego?: string): MetaSection {
+  return {
+    id: "voucher",
+    title: "Voucher",
+    rows: [
+      { label: "Voucher type", value: v?.type ?? NP, type: "select" as const },
+      { label: "Voucher number", term: "catalogNumber", value: v ? formatVoucher(v.prefix, v.number) : NP, type: "voucher" as const },
+      { label: "Voucher images", value: json(v?.images ?? []), type: "images" as const },
+      { label: "Institution name", term: "institutionCode", value: v?.institution ?? NP, type: "select" as const },
+      { label: "Institution rego #", value: v?.rego ?? rego ?? NP, type: "text" as const },
+      { label: "Determination date", term: "dateIdentified", value: v?.determinationDate ?? NP, type: "date" as const },
+      { label: "Determination date accuracy", value: v?.determinationAccuracy ?? NP, type: "vocab" as const },
+      { label: "Determiners", term: "identifiedBy", value: list(v?.determiners ?? []), type: "people" as const },
+      { label: "Transfer date", value: v?.transferDate ?? NP, type: "date" as const },
+    ],
+  };
+}
+
 export function occurrenceSections(o: OccurrenceFields): MetaSection[] {
-  const v = o.voucher;
   return [
     {
       id: "details",
@@ -641,23 +663,7 @@ export function occurrenceSections(o: OccurrenceFields): MetaSection[] {
     },
     temporalSection(o),
     observersSection(o.observers),
-    // The Voucher section is the same for an Individual and a Population (the business, 1 Dec 2026: "add a voucher to an occurrence population ... you might take multiple tiny plants and you don't voucher them separately", most of
-    // all in site floristic methods): all nine concepts. A Population had only the Institution rego #, a free-text field (20 Nov 2026).
-    {
-      id: "voucher",
-      title: "Voucher",
-      rows: [
-        { label: "Voucher type", value: v?.type ?? NP, type: "select" as const },
-        { label: "Voucher number", term: "catalogNumber", value: v ? formatVoucher(v.prefix, v.number) : NP, type: "voucher" as const },
-        { label: "Voucher images", value: json(v?.images ?? []), type: "images" as const },
-        { label: "Institution name", term: "institutionCode", value: v?.institution ?? NP, type: "select" as const },
-        { label: "Institution rego #", value: v?.rego ?? o.rego ?? NP, type: "text" as const },
-        { label: "Determination date", term: "dateIdentified", value: v?.determinationDate ?? NP, type: "date" as const },
-        { label: "Determination date accuracy", value: v?.determinationAccuracy ?? NP, type: "vocab" as const },
-        { label: "Determiners", term: "identifiedBy", value: list(v?.determiners ?? []), type: "people" as const },
-        { label: "Transfer date", value: v?.transferDate ?? NP, type: "date" as const },
-      ],
-    },
+    voucherSection(o.voucher, o.rego),
     recordLocation(o),
     { ...CUSTOM },
   ];
@@ -674,6 +680,8 @@ export interface ObservationFields extends CommonFields {
   environment?: { max?: string; min?: string };
   overstorey?: OverstoreyData;
   treeHealth?: Record<string, string>;
+  /** An Observation Population's voucher (the business, 1 Dec 2026); an Individual's observation has none. */
+  voucher?: SurveyVoucher;
 }
 
 const rowsOf = (labels: (string | [string, FieldType])[], values: Record<string, string> = {}): MetaRow[] =>
@@ -682,7 +690,7 @@ const rowsOf = (labels: (string | [string, FieldType])[], values: Record<string,
     return { label, value: values[label] ?? NP, ...(type ? { type } : {}) };
   });
 
-/** A record saved in this browser before 1 Dec 2026 (the records a person adds are kept whole, sections and all), read in today's shape: an occurrence's status is one of the two terms (Absent is Not detected; Present but not counted
+/** A record saved in this browser before 1 Dec 2026 (the records a person adds are kept whole, sections and all), read in today's shape: a Population's Voucher section has the nine concepts, an occurrence's status is one of the two terms (Absent is Not detected; Present but not counted
  *  is Present, the species was there), and it has the Detection method and Evidence of presence rows after its status; an observation no longer has Collection method. Safe to run again; a record that is already current comes back as it is. */
 export function migrateRecord(record: SurveyRecord): SurveyRecord {
   if (record.kind === "occurrence") {
@@ -694,6 +702,9 @@ export function migrateRecord(record: SurveyRecord): SurveyRecord {
     return {
       ...record,
       sections: record.sections.map((section) => {
+        // A Population saved before 1 Dec 2026 has a Voucher section of one row, the Institution rego #: it now has all nine, keeping what it held.
+        if (section.id === "voucher" && section.rows && !section.rows.some((r) => r.label === "Voucher type"))
+          return voucherSection(undefined, section.rows.find((r) => r.label === "Institution rego #")?.value);
         const at = section.rows?.findIndex((r) => r.label === "Occurrence status") ?? -1;
         if (!section.rows || at < 0) return section;
         const rows = section.rows.map((r) => (r.label === "Occurrence status" && OLD_STATUS[r.value] ? { ...r, value: OLD_STATUS[r.value] } : r));
@@ -702,8 +713,15 @@ export function migrateRecord(record: SurveyRecord): SurveyRecord {
       }),
     };
   }
-  if (record.kind === "observation")
-    return { ...record, sections: record.sections.map((section) => (section.rows?.some((r) => r.label === "Collection method & desc") ? { ...section, rows: section.rows.filter((r) => r.label !== "Collection method & desc") } : section)) };
+  if (record.kind === "observation") {
+    const sections = record.sections.map((section) => (section.rows?.some((r) => r.label === "Collection method & desc") ? { ...section, rows: section.rows.filter((r) => r.label !== "Collection method & desc") } : section));
+    // An Observation Population has a Voucher section (1 Dec 2026): one saved before has none, so it gets the empty one before its location.
+    if (record.type === "Population" && !sections.some((s) => s.id === "voucher")) {
+      const at = sections.findIndex((s) => s.id === "location");
+      sections.splice(at < 0 ? sections.length : at, 0, voucherSection());
+    }
+    return { ...record, sections };
+  }
   return record;
 }
 
@@ -796,6 +814,8 @@ export function observationSections(o: ObservationFields): MetaSection[] {
       },
       tail[0],
       tail[1],
+      // After the dates and before the location, as an Occurrence's Voucher is.
+      voucherSection(o.voucher),
       tail[2],
       tail[3],
     ];
@@ -1100,7 +1120,8 @@ const occurrences: SurveyRecord[] = [
 const observations: SurveyRecord[] = [
   observation({ id: "ob1", code: "OB00501", type: "Population", parentId: "oc1", name: "Fairywren group composition", scientific: "Malurus cyaneus", date: "2025-10-14", lat: -35.029, lon: 138.719, observers: ["Maya Dewitt"], comment: "One male in breeding plumage.", summary: "6 birds, 1 breeding male", species: { "Number observed": "6", Line: "1", "Is annual herb?": "No", "Strata & desc": "M", "Macro habitat & desc": "WD", "Micro habitat & desc": "LL", Activity: "Foraging", "Animal life stage": "Juvenile | Adult", "Planted/Released": "No" } }),
   observation({ id: "ob2", code: "OB00502", type: "Population", parentId: "oc2", name: "Blue gum stand structure", scientific: "Eucalyptus leucoxylon", date: "2025-10-14", lat: -35.031, lon: 138.721, observers: ["Olivia Wyatt"], comment: "Epicormic resprouting on most stems.", summary: "14 stems, cover class 3", species: { "Number observed": "14", Line: "1", "Is annual herb?": "No", "Life form & desc": "T", "Strata & desc": "U", "Macro habitat & desc": "WD", "Cover/abundance & desc": "3", "Association dominance": "Co-dominant", "Plant life stage": "Mature | Flowering", "Planted/Released": "No" } }),
-  observation({ id: "ob3", code: "OB00503", type: "Population", parentId: "oc3", name: "Yacca cover and flowering", scientific: "Xanthorrhoea semiplana", date: "2025-10-14", lat: -35.031, lon: 138.721, observers: ["Maya Dewitt"], comment: "Nine flowering spikes in the quadrat.", summary: "Cover class 3, flowering", species: { "Number observed": "32", Line: "1", "Is annual herb?": "No", "Life form & desc": "S", "Strata & desc": "G", "Macro habitat & desc": "WD", "Cover/abundance & desc": "3", "Association dominance": "Associated", "Plant life stage": "Flowering", "Planted/Released": "No" } }),
+  // A sample voucher for the observation population: flowering stems pressed together as one specimen (the business, 1 Dec 2026). Sample data for the mock project, not a catalogue number (0.3).
+  observation({ id: "ob3", code: "OB00503", type: "Population", parentId: "oc3", name: "Yacca cover and flowering", scientific: "Xanthorrhoea semiplana", date: "2025-10-14", lat: -35.031, lon: 138.721, observers: ["Maya Dewitt"], comment: "Nine flowering spikes in the quadrat.", summary: "Cover class 3, flowering", species: { "Number observed": "32", Line: "1", "Is annual herb?": "No", "Life form & desc": "S", "Strata & desc": "G", "Macro habitat & desc": "WD", "Cover/abundance & desc": "3", "Association dominance": "Associated", "Plant life stage": "Flowering", "Planted/Released": "No" }, voucher: { type: "Specimen", prefix: "AD", number: "117344", images: ["Flowering stems.jpg"], institution: "State Herbarium of South Australia", rego: sampleRego(false, "ob3"), determinationDate: "2025-10-16", determinationAccuracy: "D", determiners: ["Maya Dewitt"], transferDate: "2025-10-20" } }),
   observation({
     id: "ob4",
     code: "OB00504",

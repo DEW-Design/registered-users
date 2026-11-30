@@ -848,3 +848,7 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-01] An occurrence population has the same voucher as an individual: all nine concepts - `2026-12-01-32-an-occurrence-population-has-the-same-voucher-as.md`
 - [2026-12-01] Occurrences are named by their scientific name, and an observation starts on it - `2026-12-01-33-occurrences-are-named-by-their-scientific-name-and.md`
 - [2026-12-01] A hidden screen-reader span no longer makes the whole page scroll - `2026-12-01-34-a-hidden-screen-reader-span-no-longer-makes.md`
+- [2026-12-01] Every full-height page root is relative, so a hidden label cannot make the page scroll - `2026-12-01-35-every-full-height-page-root-is-relative-so.md`
+- [2026-12-01] A species shows its common name under its scientific name - `2026-12-01-36-a-species-shows-its-common-name-under-its.md`
+- [2026-12-01] An observation population has a voucher, with the same nine concepts - `2026-12-01-37-an-observation-population-has-a-voucher-with-the.md`
+- [2026-12-01] A check guards every full-height screen root - `2026-12-01-38-a-check-guards-every-full-height-screen-root.md`

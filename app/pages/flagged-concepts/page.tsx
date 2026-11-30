@@ -78,7 +78,7 @@ function FlaggedConcepts() {
   };
 
   return (
-    <div className="font-barlow flex h-screen flex-col overflow-hidden">
+    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={

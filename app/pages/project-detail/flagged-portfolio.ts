@@ -98,7 +98,7 @@ const SEED: Seed[] = [
     id: "ki-1",
     ...KI,
     recordCode: "OC04901",
-    recordName: "Southern Hairy-nosed Wombat",
+    recordName: "Lasiorhinus latifrons",
     recordKind: "occurrence",
     recordType: "Individual",
     sectionTitle: "Occurrence details",
@@ -114,7 +114,7 @@ const SEED: Seed[] = [
     id: "ki-2",
     ...KI,
     recordCode: "OC04902",
-    recordName: "Emu",
+    recordName: "Dromaius novaehollandiae",
     recordKind: "occurrence",
     recordType: "Individual",
     sectionTitle: "Location information",
@@ -151,7 +151,7 @@ const SEED: Seed[] = [
     id: "co-1",
     ...CO,
     recordCode: "OC05201",
-    recordName: "Fairy Tern",
+    recordName: "Sternula nereis",
     recordKind: "occurrence",
     recordType: "Population",
     sectionTitle: "Species",
@@ -167,7 +167,7 @@ const SEED: Seed[] = [
     id: "co-2",
     ...CO,
     recordCode: "OC05202",
-    recordName: "Orange-bellied Parrot",
+    recordName: "Neophema chrysogaster",
     recordKind: "occurrence",
     recordType: "Individual",
     sectionTitle: "Occurrence details",
@@ -183,7 +183,7 @@ const SEED: Seed[] = [
     id: "co-3",
     ...CO,
     recordCode: "OC05203",
-    recordName: "Osprey",
+    recordName: "Pandion haliaetus",
     recordKind: "occurrence",
     recordType: "Individual",
     sectionTitle: "Occurrence details",
@@ -216,7 +216,7 @@ const SEED: Seed[] = [
     id: "mr-2",
     ...MR,
     recordCode: "OC03801",
-    recordName: "Heath Mouse",
+    recordName: "Pseudomys shortridgei",
     recordKind: "occurrence",
     recordType: "Population",
     sectionTitle: "Species",
@@ -249,7 +249,7 @@ const SEED: Seed[] = [
     id: "na-1",
     ...NA,
     recordCode: "OC03501",
-    recordName: "Southern Bell Frog",
+    recordName: "Litoria raniformis",
     recordKind: "occurrence",
     recordType: "Individual",
     sectionTitle: "Voucher",
@@ -265,7 +265,7 @@ const SEED: Seed[] = [
     id: "le-1",
     ...LE,
     recordCode: "OC03601",
-    recordName: "Regent Parrot",
+    recordName: "Polytelis anthopeplus",
     recordKind: "occurrence",
     recordType: "Individual",
     sectionTitle: "Location information",
@@ -279,6 +279,18 @@ const SEED: Seed[] = [
   },
 ];
 
+/** The common names an occurrence here was first saved under, and the scientific names that replace them (1 Dec 2026), for an entry already saved in a browser (`migrate`, below). */
+const SCIENTIFIC_NAME: Record<string, string> = {
+  "Southern Hairy-nosed Wombat": "Lasiorhinus latifrons",
+  Emu: "Dromaius novaehollandiae",
+  "Fairy Tern": "Sternula nereis",
+  "Orange-bellied Parrot": "Neophema chrysogaster",
+  Osprey: "Pandion haliaetus",
+  "Heath Mouse": "Pseudomys shortridgei",
+  "Southern Bell Frog": "Litoria raniformis",
+  "Regent Parrot": "Polytelis anthopeplus",
+};
+
 interface State {
   entries: Seed[];
 }
@@ -287,17 +299,19 @@ const useStore = create<State>()(
   persist(() => ({ entries: SEED }), {
     name: "biodata-flagged-portfolio",
     // 2: the whole seed is kept, so an entry saved before Occurrence status became two terms (1 Dec 2026) says "Not detected" where it said "Absent", in its value and in the reason that named it.
-    version: 2,
+    // 3: an occurrence is named by its scientific name (1 Dec 2026), so an entry saved with the common name is read with the scientific one. Safe to run again: a name already scientific is left as it is.
+    version: 3,
     migrate: (persisted) => {
       const state = persisted as State;
       const reworded = (text: string) => text.replace(/^Absent\b/, "Not detected");
       return {
         ...state,
-        entries: state.entries.map((e) =>
-          e.field === "Occurrence status" && e.value === "Absent"
-            ? { ...e, value: "Not detected", ...(e.flag ? { flag: { ...e.flag, reason: reworded(e.flag.reason) } } : {}), ...(e.resolved ? { resolved: { ...e.resolved, flagReason: reworded(e.resolved.flagReason) } } : {}) }
-            : e,
-        ),
+        entries: state.entries.map((e) => {
+          const named = e.recordKind === "occurrence" && SCIENTIFIC_NAME[e.recordName] ? { ...e, recordName: SCIENTIFIC_NAME[e.recordName] } : e;
+          return named.field === "Occurrence status" && named.value === "Absent"
+            ? { ...named, value: "Not detected", ...(named.flag ? { flag: { ...named.flag, reason: reworded(named.flag.reason) } } : {}), ...(named.resolved ? { resolved: { ...named.resolved, flagReason: reworded(named.resolved.flagReason) } } : {}) }
+            : named;
+        }),
       };
     },
     storage: createJSONStorage(browserStorage),
