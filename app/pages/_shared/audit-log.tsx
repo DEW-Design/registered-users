@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Badge } from "@/components/base/badges/badges";
 import { formatShortDate } from "@/app/pages/_shared/dsa/dsa-data";
 
 // The audit log every record's Audit Log tab opens with, from the Figma "Notification
@@ -18,6 +19,22 @@ export interface AuditEvent {
   /** ISO date or date and time. */
   at: string;
   by: string;
+  /** The signed-in person made this change and it was recorded here (not read from sample data), so it is shown with a "You" tag: there can be more than one person of the same name (the designer, 1 Dec 2026). */
+  mine?: boolean;
+}
+
+/** A person's name as an audit log shows it: the name and, where the signed-in person made the change, a "You" tag after it (the designer, 1 Dec 2026: "the you would be a dynamic tag"). Dynamic: it is there for the signed-in person's own changes and for no one else's, whoever that is. */
+export function ByLine({ by, mine }: { by: string; mine?: boolean }) {
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+      {by}
+      {mine && (
+        <Badge size="sm" color="gray">
+          You
+        </Badge>
+      )}
+    </span>
+  );
 }
 
 export interface AuditMilestone {
@@ -63,7 +80,7 @@ export function AuditLog({ id, idLabel = "ID", items, children }: { id?: string;
         {items.map((m) => (
           <div key={m.label} className="grid grid-cols-2 gap-6 border-b border-secondary px-4 py-3 last:border-b-0">
             <Pair label={`${m.label} on`} value={m.event ? dateOf(m.event.at) : "Not yet"} />
-            <Pair label={`${m.label} by`} value={m.event ? m.event.by : "Not yet"} />
+            <Pair label={`${m.label} by`} value={m.event ? <ByLine by={m.event.by} mine={m.event.mine} /> : "Not yet"} />
           </div>
         ))}
       </div>

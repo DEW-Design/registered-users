@@ -54,6 +54,7 @@ import { uploadPath } from "@/app/pages/_shared/project-routes";
 import { useRoleHref } from "@/lib/use-role-href";
 import { datasetRestrictions, datasetRestrictionKinds } from "@/app/pages/_shared/dataset-upload/project-restrictions";
 import type { RestrictionsState } from "@/app/pages/project-registration/types";
+import { CURRENT_USER_NAME } from "@/app/pages/_shared/agreement-scope";
 import { useEditStore } from "./edit-store";
 
 const SAMPLE_IDS = new Set<string>(SAMPLE_DATASET_IDS);
@@ -348,6 +349,8 @@ function DatasetDetail({ row, datasetId, backHref, recordsHref, projectRestricti
     );
   }
   const { dataset: d, view, status } = row;
+  // Moves the signed-in person made on a dataset uploaded in this browser are marked "(You)"; a sample dataset's history is read from the sample data, where an "Olivia Wyatt" may be another person.
+  const history = d.history.map((e) => ({ ...e, mine: !SAMPLE_IDS.has(d.id) && e.by === CURRENT_USER_NAME }));
 
   // The next step sits in the card, as on every record page (4.6 item 2), and not inside the Validation tab: a reviewer approves a dataset
   // that is under review, and the uploader fixes one that did not go in (the same step the run's own problems used to offer).
@@ -447,8 +450,8 @@ function DatasetDetail({ row, datasetId, backHref, recordsHref, projectRestricti
         </TabPanel>
 
         <TabPanel id="history" className="p-6">
-          <AuditLog id={d.id} idLabel="Dataset ID" items={milestones(d.history, { label: "Approved", is: (e) => e.status === "approved" || e.status === "auto_approved" })}>
-            <AuditFeed events={d.history} statusMeta={datasetStatusMeta} noun="dataset" />
+          <AuditLog id={d.id} idLabel="Dataset ID" items={milestones(history, { label: "Approved", is: (e) => e.status === "approved" || e.status === "auto_approved" })}>
+            <AuditFeed events={history} statusMeta={datasetStatusMeta} noun="dataset" />
           </AuditLog>
         </TabPanel>
       </Tabs>

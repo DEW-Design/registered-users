@@ -127,13 +127,18 @@ export function speciesNominationNeeded(r: RestrictionsState): boolean {
     return r.hasRestrictions && r.enabledTypes.has("species") && r.speciesCovered === "no" && r.species.length === 0;
 }
 
+/** The species the person named that the statewide list does not cover, by id (the scientific name the nomination form opens on). Empty where no nomination is needed. */
+export function speciesIdsNeedingNomination(r: RestrictionsState): string[] {
+    if (!speciesNominationNeeded(r)) return [];
+    return (r.speciesOfConcern ?? []).filter((id) => {
+        const s = REGISTRATION_SPECIES.find((x) => x.id === id);
+        return !!s && !s.alreadySensitive;
+    });
+}
+
 /** The common names of the species the person named that the statewide list does not cover, for the project page's notice ("Bush Stone-curlew needs a nomination"). Empty where no nomination is needed. */
 export function speciesNeedingNomination(r: RestrictionsState): string[] {
-    if (!speciesNominationNeeded(r)) return [];
-    return (r.speciesOfConcern ?? []).flatMap((id) => {
-        const s = REGISTRATION_SPECIES.find((x) => x.id === id);
-        return s && !s.alreadySensitive ? [s.commonName] : [];
-    });
+    return speciesIdsNeedingNomination(r).flatMap((id) => REGISTRATION_SPECIES.find((x) => x.id === id)?.commonName ?? []);
 }
 
 export function isStep3Valid(restrictions: RestrictionsState): boolean {

@@ -839,3 +839,8 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-01] Saved data keeps up with the code is a contract, and the Completed project reads as completed - `2026-12-01-21-saved-data-keeps-up-with-the-code-is.md`
 - [2026-12-01] Design system: the tree chevron hover is specified for the doc site and Figma - `2026-12-01-22-design-system-the-tree-chevron-hover-is-specified.md`
 - [2026-12-01] Audit logs: day headings, folded detail, Current marker and kind icons - `2026-12-01-23-audit-logs-day-headings-folded-detail-current-marker.md`
+- [2026-12-01] The project page's tab is in the address, so a refresh stays on it - `2026-12-01-24-the-project-page-s-tab-is-in-the.md`
+- [2026-12-01] Audit logs: the signed-in person's changes read (You) - `2026-12-01-25-audit-logs-the-signed-in-person-s-changes.md`
+- [2026-12-01] The nomination notice opens the form on the species it names - `2026-12-01-26-the-nomination-notice-opens-the-form-on-the.md`
+- [2026-12-01] Audit log row alignment and timestamp; exports carry a timestamp in the file name - `2026-12-01-27-audit-log-row-alignment-and-timestamp-exports-carry.md`
+- [2026-12-01] The project audit log is the whole life of the project, and flows through from the other screens - `2026-12-01-28-the-project-audit-log-is-the-whole-life.md`

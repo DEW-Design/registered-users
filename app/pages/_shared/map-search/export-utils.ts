@@ -20,6 +20,19 @@
 // than an in-page `@media print` stylesheet scoping the live app's own layout) avoids fighting the
 // live page's own scroll containers/chrome during print - simpler and more reliable.
 
+// The moment of an export is in the name of what is downloaded (the designer, 1 Dec 2026: "if i download a csv today it should say filename_timestamp"): biodata-sa-species-search_20261201_081207.csv, in the
+// local time of the person who downloads it, year first so a folder of exports sorts by when they were made. Two exports a second apart still differ; the browser numbers one made in the same second.
+const pad = (n: number) => String(n).padStart(2, "0");
+export function exportStamp(date: Date = new Date()): string {
+    return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+}
+
+/** `name.csv` as `name_20261201_081207.csv`: the stamp goes before the extension. */
+export function stampedName(filename: string, date: Date = new Date()): string {
+    const dot = filename.lastIndexOf(".");
+    return dot > 0 ? `${filename.slice(0, dot)}_${exportStamp(date)}${filename.slice(dot)}` : `${filename}_${exportStamp(date)}`;
+}
+
 function csvCell(value: string): string {
     if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
     return value;
@@ -30,7 +43,7 @@ function triggerDownload(filename: string, content: string, mimeType: string) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = filename;
+    a.download = stampedName(filename);
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -83,7 +96,8 @@ function printTheme() {
     };
 }
 
-export function printAsPdf(title: string, headers: string[], rows: string[][]) {
+/** `fileName` is what "Save as PDF" offers as the file's name (the browser takes it from the window's title), with the stamp; without it the title is the name. */
+export function printAsPdf(title: string, headers: string[], rows: string[][], fileName?: string) {
     const win = window.open("", "_blank", "width=1000,height=800");
     if (!win) return;
     const theme = printTheme();
@@ -92,7 +106,7 @@ export function printAsPdf(title: string, headers: string[], rows: string[][]) {
     win.document.write(`<!DOCTYPE html>
 <html>
 <head>
-<title>${escapeHtml(title)}</title>
+<title>${escapeHtml(fileName ? `${fileName}_${exportStamp()}` : title)}</title>
 <meta charset="UTF-8">
 <style>
   ${theme.fontFaces}
@@ -106,7 +120,7 @@ export function printAsPdf(title: string, headers: string[], rows: string[][]) {
 </head>
 <body>
 <h1>${escapeHtml(title)}</h1>
-<p>Exported from BioData SA on ${new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} - ${rows.length} record${rows.length === 1 ? "" : "s"}.</p>
+<p>Exported from BioData SA on ${new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })} at ${new Date().toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })} - ${rows.length} record${rows.length === 1 ? "" : "s"}.</p>
 <table>${headerRow}${bodyRows}</table>
 </body>
 </html>`);

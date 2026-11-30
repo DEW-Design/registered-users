@@ -6,6 +6,7 @@ import type { BadgeColors } from "@/components/base/badges/badge-types";
 import { Avatar } from "@/components/base/avatar/avatar";
 import { Badge } from "@/components/base/badges/badges";
 import { localIsoDate } from "@/app/pages/_shared/agreement-status";
+import { ByLine } from "@/app/pages/_shared/audit-log";
 import { cx } from "@/utils/cx";
 
 // The full list of changes under the milestones of a record page's Audit Log (`AuditLog`, audit-log.tsx, which
@@ -21,6 +22,8 @@ export interface FeedEvent {
   /** `YYYY-MM-DD`. */
   at: string;
   by: string;
+  /** The signed-in person made this move and it was recorded here: shown with a "You" tag (see `ByLine`, audit-log.tsx). */
+  mine?: boolean;
   note?: string;
 }
 
@@ -62,9 +65,13 @@ function Move({ event, meta, current, withName }: { event: FeedEvent; meta: Stat
   const status = meta[event.status];
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-secondary">
-          {withName && <span className="font-medium text-primary">{event.by}</span>}
+      <div className="flex items-center justify-between gap-4">
+        <p className="m-0 flex min-h-6 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-secondary">
+          {withName && (
+            <span className="font-medium text-primary">
+              <ByLine by={event.by} mine={event.mine} />
+            </span>
+          )}
           {event.status === "draft" ? "created this as" : "moved this to"}
           <Badge size="sm" color={status.badgeColor}>
             {status.label}
@@ -104,7 +111,7 @@ export function TimelineDay({ iso, children }: { iso: string; children: ReactNod
 export function TimelineRow({ actor, last, children }: { actor: string; last: boolean; children: ReactNode }) {
   return (
     <li className={cx("relative flex gap-3", !last && "pb-5")}>
-      <div className="shrink-0 pt-px">
+      <div className="flex shrink-0">
         <Actor name={actor} />
       </div>
       {!last && <span aria-hidden="true" className="absolute top-7 bottom-1 left-3 w-0.5 -translate-x-1/2 rounded-full bg-[var(--ui-border-primary)]" />}
@@ -125,7 +132,7 @@ export function AuditFeed({ events, statusMeta, noun }: { events: FeedEvent[]; s
 
   const newestFirst = [...events].reverse();
   // By day, newest first; inside a day, consecutive moves by the same person share a header.
-  const days: { iso: string; groups: { by: string; items: { event: FeedEvent; index: number }[] }[] }[] = [];
+  const days: { iso: string; groups: { by: string; mine: boolean; items: { event: FeedEvent; index: number }[] }[] }[] = [];
   newestFirst.forEach((event, index) => {
     let day = days[days.length - 1];
     if (!day || day.iso !== event.at) {
@@ -133,8 +140,9 @@ export function AuditFeed({ events, statusMeta, noun }: { events: FeedEvent[]; s
       days.push(day);
     }
     const last = day.groups[day.groups.length - 1];
-    if (last && last.by === event.by) last.items.push({ event, index });
-    else day.groups.push({ by: event.by, items: [{ event, index }] });
+    // The same name is one person only where both are the signed-in person or neither is: two people can share a name.
+    if (last && last.by === event.by && last.mine === !!event.mine) last.items.push({ event, index });
+    else day.groups.push({ by: event.by, mine: !!event.mine, items: [{ event, index }] });
   });
 
   return (
@@ -150,7 +158,7 @@ export function AuditFeed({ events, statusMeta, noun }: { events: FeedEvent[]; s
                   <Move event={first.event} meta={statusMeta} current={first.index === 0} withName />
                 ) : (
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <p className="m-0 pt-0.5 text-sm font-medium text-primary">{group.by}</p>
+                    <p className="m-0 flex min-h-6 items-center text-sm font-medium text-primary"><ByLine by={group.by} mine={group.mine} /></p>
                     <ul className="m-0 flex list-none flex-col gap-2 p-0">
                       {group.items.map(({ event, index }) => (
                         <li key={`${event.status}-${event.at}-${index}`} className="flex">
