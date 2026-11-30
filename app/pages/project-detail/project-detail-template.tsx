@@ -68,8 +68,8 @@ import { ProjectTab, formatDay, hasRestrictionToAdd, type ProjectTabHandle } fro
 import { ProjectSwitcher } from "@/app/pages/_shared/project-switcher";
 import { HeroMeta, RecordBackLink, RecordHero } from "@/app/pages/_shared/record-hero";
 import { EditStoreProvider, useEditStore } from "./edit-store";
-import { speciesIdsNeedingNomination, speciesNeedingNomination, speciesNominationNeeded } from "@/app/pages/project-registration/step-3-privacy-restrictions";
-import { isOpenNomination } from "@/app/pages/_shared/nominations/nomination-data";
+import { speciesIdsNeedingNomination, speciesNominationNeeded } from "@/app/pages/project-registration/step-3-privacy-restrictions";
+import { NOMINATION_ROOT, projectNomination, projectNominationState } from "@/app/pages/_shared/nominations/nomination-data";
 import { useNominations } from "@/app/pages/_shared/nominations/nomination-store";
 import { useCanOpen } from "@/lib/use-can-open";
 import { useDatasets } from "@/app/pages/_shared/dataset-upload/dataset-store";
@@ -332,8 +332,6 @@ function ProjectDetail({ basePath, notice }: ProjectDetailTemplateProps) {
   // The same notice when a dataset of this project names species the statewide list does not cover (1 Dec 2026: "exact same experience as the one for project creation").
   const datasets = useDatasets();
   const datasetNeedsNomination = datasets.some((d) => d.projectId === meta.id && d.speciesNominationNeeded);
-  // The species themselves, from the project's own restrictions and its datasets' (each once), so the notice says which ones (the designer, 1 Dec 2026: "list out the species too?").
-  const nominationSpecies = [...new Set([...speciesNeedingNomination(project.restrictions), ...datasets.filter((d) => d.projectId === meta.id && d.speciesNominationNeeded).flatMap((d) => d.nominationSpecies ?? [])])];
   // The nomination form opens on the species the banner names (the designer, 1 Dec 2026: "if brown toadlet chosen, when i click on open nomination form - then pre-select all my sensitive species"). The form takes one species
   // per nomination, so with several it opens on the first one that has no open nomination yet, and the next click goes on to the next. The project's own species are ids; a dataset names them by common name.
   const nominations = useNominations();
@@ -343,10 +341,24 @@ function ProjectDetail({ basePath, notice }: ProjectDetailTemplateProps) {
       ...datasets.filter((d) => d.projectId === meta.id && d.speciesNominationNeeded).flatMap((d) => (d.nominationSpecies ?? []).flatMap((name) => REGISTRATION_SPECIES.find((s) => s.commonName === name)?.id ?? [])),
     ]),
   ];
-  const speciesToNominate = nominationSpeciesIds.find((id) => !nominations.some((n) => n.speciesId === id && isOpenNomination(n))) ?? nominationSpeciesIds[0];
-  const nominateHref = roleHref(speciesToNominate ? `/pages/nominations/new?species=${encodeURIComponent(speciesToNominate)}` : "/pages/nominations/new");
+  // Where each species stands, from the latest nomination made from this project for it (the designer, 1 Dec 2026: once a species has been nominated, the page says where it stands): to nominate, with the panel (under review),
+  // returned, rejected; an accepted one is restricted and is not listed. The form opens on the project it is for, so the nomination can be found from here.
+  const nameOf = (id: string) => REGISTRATION_SPECIES.find((s) => s.id === id)?.commonName ?? id;
+  const stateOf = (id: string) => projectNominationState(projectNomination(nominations, meta.id, id));
+  const nominateHrefFor = (id?: string) =>
+    roleHref(`/pages/nominations/new?${id ? `species=${encodeURIComponent(id)}&` : ""}project=${encodeURIComponent(meta.id)}&code=${encodeURIComponent(meta.code)}&title=${encodeURIComponent(project.details.shortTitle)}`);
+  const toNominate = nominationSpeciesIds.filter((id) => ["none", "draft"].includes(stateOf(id)));
+  const withPanel = nominationSpeciesIds.filter((id) => stateOf(id) === "pending");
+  const returned = nominationSpeciesIds.filter((id) => stateOf(id) === "returned");
+  const rejected = nominationSpeciesIds.filter((id) => stateOf(id) === "rejected");
+  const nominationRecord = (id: string) => roleHref(`${NOMINATION_ROOT}/${projectNomination(nominations, meta.id, id)?.id}`);
+  // The first that has no nomination yet, else the first draft, so the next click goes on to the next one.
+  const speciesToNominate = toNominate.find((id) => stateOf(id) === "none") ?? toNominate[0];
+  const nominateHref = speciesToNominate && stateOf(speciesToNominate) === "draft" ? nominationRecord(speciesToNominate) : nominateHrefFor(speciesToNominate);
+  const listOf = (ids: string[]) => new Intl.ListFormat("en-AU", { style: "long", type: "conjunction" }).format(ids.map(nameOf));
   // Closed for the rest of the visit (the page banner's rule): it comes back on the next visit while the nomination is still to be made.
-  const [nominationNoticeClosed, setNominationNoticeClosed] = useState(false);
+  const [closedNotices, setClosedNotices] = useState<Set<string>>(new Set());
+  const closeNotice = (key: string) => setClosedNotices((c) => new Set([...c, key]));
   // Picking one. The tab is on screen before its view is asked to start something (`flushSync`), so the view is there to ask.
   const onAdd = useCallback(
     (id: string, type?: string) => {
@@ -509,28 +521,93 @@ function ProjectDetail({ basePath, notice }: ProjectDetailTemplateProps) {
                     </div>
                   )}
 
-                  {/* A species restriction still to be nominated (the designer, 1 Dec 2026): the person said, on Add Project, that the species already restricted statewide do not cover their concerns. Said under the card,
-                      like the Completed notice, to a role that can add to the project and open the form (3.15). It stays until the nomination is linked back to the project, which is for the next tranche (the designer). */}
-                  {canEdit && canOpenNominate && !nominationNoticeClosed && (speciesNominationNeeded(project.restrictions) || datasetNeedsNomination) && (
-                    <div className="px-6 pt-4">
-                      {/* A real button, not a link in the alert's colour (the designer, 1 Dec 2026: "very easy to miss", "wrong hover state"), and a close control. The title names the species. */}
-                      <AlertFullWidth
-                        contained
-                        inline
-                        color="warning"
-                        actionType="button"
-                        actionColor="secondary"
-                        actionSize="xs"
-                        confirmIcon={ArrowNarrowRight}
-                        confirmIconPosition="trailing"
-                        hideDismissButton
-                        onClose={() => setNominationNoticeClosed(true)}
-                        title={nominationSpecies.length > 0 ? `${new Intl.ListFormat("en-AU", { style: "long", type: "conjunction" }).format(nominationSpecies)} ${nominationSpecies.length === 1 ? "needs" : "need"} a nomination.` : "Some species need a nomination."}
-                        description={`Fill out the sensitive species nomination form so the panel can review ${nominationSpecies.length === 1 ? "it" : "them"}.`}
-                        confirmLabel="Open the nomination form"
-                        onConfirm={() => router.push(nominateHref)}
-                      />
-                    </div>
+                  {/* A species restriction and where its nomination stands (the designer, 1 Dec 2026): the person said, on Add Project, that the species already restricted statewide do not cover their concerns. Said under the card,
+                      like the Completed notice, to a role that can add to the project and open the form (3.15): to nominate (yellow), with the panel (the primary colour, the restriction stays under review), returned for more
+                      information (yellow), not accepted (gray, with the reason, and the way to nominate again). An accepted species is restricted: no notice, and the Overview says so. */}
+                  {canEdit && canOpenNominate && (
+                    <>
+                      {!closedNotices.has("needs") && (toNominate.length > 0 || (nominationSpeciesIds.length === 0 && (speciesNominationNeeded(project.restrictions) || datasetNeedsNomination))) && (
+                        <div className="px-6 pt-4">
+                          {/* A real button, not a link in the alert's colour (the designer, 1 Dec 2026: "very easy to miss", "wrong hover state"), and a close control. The title names the species. */}
+                          <AlertFullWidth
+                            contained
+                            inline
+                            color="warning"
+                            actionType="button"
+                            actionColor="secondary"
+                            actionSize="xs"
+                            confirmIcon={ArrowNarrowRight}
+                            confirmIconPosition="trailing"
+                            hideDismissButton
+                            onClose={() => closeNotice("needs")}
+                            title={toNominate.length > 0 ? `${listOf(toNominate)} ${toNominate.length === 1 ? "needs" : "need"} a nomination.` : "Some species need a nomination."}
+                            description={`Fill out the sensitive species nomination form so the panel can review ${toNominate.length === 1 ? "it" : "them"}.`}
+                            confirmLabel={speciesToNominate && stateOf(speciesToNominate) === "draft" ? "Continue the nomination" : "Open the nomination form"}
+                            onConfirm={() => router.push(nominateHref)}
+                          />
+                        </div>
+                      )}
+                      {withPanel.length > 0 && !closedNotices.has("panel") && (
+                        <div className="px-6 pt-4">
+                          <AlertFullWidth
+                            contained
+                            inline
+                            color="brand"
+                            actionType="button"
+                            actionColor="secondary"
+                            actionSize="xs"
+                            confirmIcon={ArrowNarrowRight}
+                            confirmIconPosition="trailing"
+                            hideDismissButton
+                            onClose={() => closeNotice("panel")}
+                            title={`${listOf(withPanel)} ${withPanel.length === 1 ? "is" : "are"} with the sensitive species panel.`}
+                            description="The restriction stays under review until the panel decides."
+                            confirmLabel="View nomination"
+                            onConfirm={() => router.push(nominationRecord(withPanel[0]))}
+                          />
+                        </div>
+                      )}
+                      {returned.length > 0 && !closedNotices.has("returned") && (
+                        <div className="px-6 pt-4">
+                          <AlertFullWidth
+                            contained
+                            inline
+                            color="warning"
+                            actionType="button"
+                            actionColor="secondary"
+                            actionSize="xs"
+                            confirmIcon={ArrowNarrowRight}
+                            confirmIconPosition="trailing"
+                            hideDismissButton
+                            onClose={() => closeNotice("returned")}
+                            title={`The panel needs more information on ${listOf(returned)}.`}
+                            description={projectNomination(nominations, meta.id, returned[0])?.decisionNote || "Open the nomination, add what it asks for and send it again."}
+                            confirmLabel="Open the nomination"
+                            onConfirm={() => router.push(nominationRecord(returned[0]))}
+                          />
+                        </div>
+                      )}
+                      {rejected.length > 0 && !closedNotices.has("rejected") && (
+                        <div className="px-6 pt-4">
+                          <AlertFullWidth
+                            contained
+                            inline
+                            color="gray"
+                            actionType="button"
+                            actionColor="secondary"
+                            actionSize="xs"
+                            confirmIcon={ArrowNarrowRight}
+                            confirmIconPosition="trailing"
+                            hideDismissButton
+                            onClose={() => closeNotice("rejected")}
+                            title={`The panel did not accept the nomination for ${listOf(rejected)}.`}
+                            description={`${projectNomination(nominations, meta.id, rejected[0])?.decisionNote ? `${projectNomination(nominations, meta.id, rejected[0])?.decisionNote} ` : ""}You can nominate again.`}
+                            confirmLabel="Nominate again"
+                            onConfirm={() => router.push(nominateHrefFor(rejected[0]))}
+                          />
+                        </div>
+                      )}
+                    </>
                   )}
 
                   <ContentTabs

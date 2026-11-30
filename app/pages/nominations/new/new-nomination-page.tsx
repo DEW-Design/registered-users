@@ -26,6 +26,9 @@ function NewNomination() {
   const params = useSearchParams();
   const kind = params.get("kind") === "location" ? "location" : "species";
   const species = kind === "species" ? (params.get("species") ?? undefined) : undefined;
+  // Opened from a project's notice, the nomination carries the project it is for (?project=<id>&code=<BD-...>&title=<name>).
+  const projectId = params.get("project");
+  const project = projectId ? { id: projectId, code: params.get("code") ?? "", title: params.get("title") ?? "" } : undefined;
 
   return (
     <NominationShell breadcrumbCurrent={kind === "location" ? "New location nomination" : "New nomination"} formSidebar>
@@ -35,12 +38,12 @@ function NewNomination() {
         initialSpeciesId={species}
         onBack={() => router.push(roleHref(NOMINATION_ROOT))}
         onSaveDraft={(draft) => {
-          const record = saveNomination(draft, "draft");
+          const record = saveNomination(project ? { ...draft, project } : draft, "draft");
           toast.success("Draft saved", { description: record.id });
           router.push(roleHref(`${NOMINATION_ROOT}/${record.id}`));
         }}
         onSubmit={(draft) => {
-          const record = saveNomination(draft, "submit");
+          const record = saveNomination(project ? { ...draft, project } : draft, "submit");
           toast.success("Nomination submitted", { description: `${record.id} is with the sensitive species panel.` });
           router.push(roleHref(`${NOMINATION_ROOT}/${record.id}`));
         }}

@@ -22,6 +22,8 @@ import { useProjectAuditLog, type ProjectAuditEntry } from "@/app/pages/_shared/
 import { CURRENT_USER_NAME } from "@/app/pages/_shared/agreement-scope";
 import { datasetStatusMeta, type Dataset, type DatasetStatus } from "@/app/pages/_shared/dataset-upload/dataset-data";
 import { SAMPLE_DATASETS } from "@/app/pages/_shared/dataset-upload/sample-datasets";
+import { nominationStatusMeta, speciesFor, type Nomination } from "@/app/pages/_shared/nominations/nomination-data";
+import { useNominations } from "@/app/pages/_shared/nominations/nomination-store";
 import { useEditStore } from "./edit-store";
 import { useProjectDatasets } from "./datasets-view";
 import { cx } from "@/utils/cx";
@@ -58,6 +60,26 @@ function datasetEntries(dataset: Dataset, project: { code: string; title: string
       mine: !sample && h.by === CURRENT_USER_NAME,
     } satisfies LogEntry;
   });
+}
+
+/** A nomination made from this project, move by move (submitted, under review, returned, accepted, rejected), as its own history has it: the nomination's page and this log tell one story. */
+function nominationEntries(n: Nomination, project: { code: string; title: string }): LogEntry[] {
+  return n.history.map((h, i) => ({
+    id: `nomination-${n.id}-${i}`,
+    at: midnight(h.at) + i,
+    projectCode: project.code,
+    projectTitle: project.title,
+    entityType: "Nomination",
+    modifiedEntity: n.id,
+    previous: speciesFor(n.speciesId)?.commonName ?? n.speciesId,
+    current: h.status,
+    action: i === 0 ? "CREATE" : "UPDATE",
+    sourceType: "Web Portal",
+    source: "",
+    user: h.by,
+    timed: false,
+    mine: h.by === CURRENT_USER_NAME,
+  } satisfies LogEntry));
 }
 
 const statusLabel = (status: string) => datasetStatusMeta[status as DatasetStatus]?.label ?? status;
@@ -126,6 +148,10 @@ function describe(entries: LogEntry[], files: Map<string, string>): { text: Reac
     case "Dataset":
       if (e.action === "CREATE") return { text: <>uploaded dataset {em(e.modifiedEntity)}</>, detail: files.get(e.modifiedEntity) };
       return { text: e.current === "approved" || e.current === "auto_approved" ? <>approved dataset {em(e.modifiedEntity)}</> : <>moved dataset {em(e.modifiedEntity)} to {statusLabel(e.current)}</> };
+    case "Nomination":
+      if (e.current === "draft") return { text: <>saved a draft nomination {em(e.modifiedEntity)} for {e.previous}</> };
+      if (e.current === "submitted") return { text: <>nominated {em(e.previous)} as a sensitive species ({e.modifiedEntity})</> };
+      return { text: <>moved the nomination for {em(e.previous)} to {nominationStatusMeta[e.current as keyof typeof nominationStatusMeta]?.label ?? e.current}</> };
     case "Survey record":
       if (e.action === "CREATE") return { text: <>added {e.current.toLowerCase()} {em(e.modifiedEntity)}</> };
       if (e.action === "DELETE") return { text: <>deleted {em(e.modifiedEntity)}</> };
@@ -181,17 +207,19 @@ export function ProjectAuditTab() {
   const title = project.details.shortTitle;
   const recorded = useProjectAuditLog();
   const datasets = useProjectDatasets(meta.id);
+  const nominations = useNominations();
   const startDate = project.details.startDate;
   const entries = useMemo(() => {
     const own = recorded.filter((e) => e.projectCode === code).map(asLogEntry);
     const fromDatasets = datasets.flatMap((r) => datasetEntries(r.dataset, { code, title }));
+    const fromNominations = nominations.filter((n) => n.project?.id === meta.id).flatMap((n) => nominationEntries(n, { code, title }));
     // A project registered in this browser has its registration recorded; a mock project does not, so its creation is its contributor's, on its start date.
     const created: LogEntry[] =
       own.some((e) => e.action === "CREATE" && e.entityType === "Record") || !meta.contributor || !startDate
         ? []
         : [{ id: "created", at: midnight(startDate.toString()), projectCode: code, projectTitle: title, entityType: "Record", modifiedEntity: "Record", previous: "", current: "", action: "CREATE", sourceType: "Web Portal", source: "", user: meta.contributor, timed: false, mine: false }];
-    return [...own, ...fromDatasets, ...created].sort((a, b) => b.at - a.at);
-  }, [recorded, datasets, code, title, meta.contributor, startDate]);
+    return [...own, ...fromDatasets, ...fromNominations, ...created].sort((a, b) => b.at - a.at);
+  }, [recorded, datasets, nominations, meta.id, code, title, meta.contributor, startDate]);
   // The files of each upload, for the line under it.
   const files = useMemo(() => new Map(datasets.map((r) => [r.dataset.id, r.dataset.files.map((f) => f.name).join(", ")])), [datasets]);
 

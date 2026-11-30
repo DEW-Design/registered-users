@@ -166,6 +166,8 @@ export interface Nomination {
   publicDomainWhere?: string;
   /** Files that support the nomination. */
   attachments?: NominationAttachment[];
+  /** The project it was made from (the designer, 1 Dec 2026: once a species has been nominated, the project says where it stands): set when the nomination is opened from a project's notice. Absent on one started elsewhere. */
+  project?: { id: string; code: string; title: string };
   nominator: { name: string; organisation: string; email: string };
   status: NominationStatus;
   createdAt: string;
@@ -181,7 +183,7 @@ export interface Nomination {
 
 export type NominationDraft = Pick<
   Nomination,
-  "speciesId" | "scope" | "attributes" | "justification" | "kind" | "location" | "removals" | "risksOfNotReleasing" | "publicDomain" | "publicDomainWhere" | "attachments"
+  "speciesId" | "scope" | "attributes" | "justification" | "kind" | "location" | "removals" | "risksOfNotReleasing" | "publicDomain" | "publicDomainWhere" | "attachments" | "project"
 >;
 
 export function emptyNominationDraft(): NominationDraft {
@@ -367,6 +369,21 @@ export function missingForNomination(
 export function nextNominationId(existing: Nomination[]): string {
   const highest = existing.reduce((max, n) => Math.max(max, Number(n.id.split("-")[2]) || 0), 0);
   return `NSS-${new Date().getFullYear()}-${String(highest + 1).padStart(5, "0")}`;
+}
+
+/** Where a species stands on a project, from the latest nomination made from it for that species (the designer, 1 Dec 2026): none, a draft not yet sent, with the panel (submitted or under review), returned for more information, accepted, or rejected. */
+export type ProjectNominationState = "none" | "draft" | "pending" | "returned" | "accepted" | "rejected";
+
+export function projectNomination(nominations: Nomination[], projectId: string, speciesId: string): Nomination | undefined {
+  return nominations
+    .filter((n) => n.project?.id === projectId && n.speciesId === speciesId && kindOf(n) === "species")
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id))[0];
+}
+
+export function projectNominationState(n: Nomination | undefined): ProjectNominationState {
+  if (!n) return "none";
+  if (n.status === "submitted" || n.status === "under_review") return "pending";
+  return n.status;
 }
 
 /** An open nomination is one still with the nominator or the panel: another for the same species would be a duplicate. */
