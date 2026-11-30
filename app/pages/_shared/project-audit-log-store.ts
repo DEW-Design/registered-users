@@ -25,8 +25,8 @@ export interface ProjectAuditEntry {
   /** The project's own ID, e.g. BD-5039. */
   projectCode: string;
   projectTitle: string;
-  /** "Record" for a whole project (a CREATE), "Concept" for one of its concepts (an UPDATE), "Survey record" for an event, occurrence or observation in it, "Attachment" for a file attached to a record, "Dataset" for an upload (shown, not stored). */
-  entityType: "Record" | "Concept" | "Survey record" | "Attachment" | "Dataset";
+  /** "Record" for a whole project (a CREATE), "Concept" for one of its concepts (an UPDATE), "Survey record" for an event, occurrence or observation in it, "Attachment" for a file attached to a record, "Dataset" for an upload and "Nomination" for a sensitive species nomination made from the project (both shown, not stored: read from their own histories). */
+  entityType: "Record" | "Concept" | "Survey record" | "Attachment" | "Dataset" | "Nomination";
   /** What was changed: "Record", or the concept's name. */
   modifiedEntity: string;
   previous: string;

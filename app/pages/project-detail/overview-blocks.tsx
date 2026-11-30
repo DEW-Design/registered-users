@@ -10,10 +10,13 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { EmbeddedTable } from "@/app/pages/_shared/embedded-table";
-import { SpeciesStatusTable } from "@/app/pages/project-registration/species-restriction";
+import { SpeciesStatusTable, type SpeciesStatusRow } from "@/app/pages/project-registration/species-restriction";
+import { projectNomination, projectNominationState, type Nomination } from "@/app/pages/_shared/nominations/nomination-data";
+import { useNominations } from "@/app/pages/_shared/nominations/nomination-store";
 import { LocationDetailsTable } from "@/app/pages/_shared/location-details-table";
 import { ExpandableMap } from "@/app/pages/_shared/map-search/expandable-map";
 import { cx } from "@/utils/cx";
+import { useEditStore } from "./edit-store";
 import type { Content, RestrictionItem } from "./overview-content";
 import { Label, SECTION_LABEL } from "./people-summary";
 
@@ -215,12 +218,33 @@ export function MethodologyBlock({ c }: { c: Content }) {
 
 // ── A restriction: its name, and what was entered, all shown ──
 
+/** A species row with the standing of its nomination, where one was made from this project. */
+function withNomination(row: SpeciesStatusRow, n: Nomination | undefined): SpeciesStatusRow {
+  switch (projectNominationState(n)) {
+    case "draft":
+      return { ...row, status: "Nomination not sent", tone: "gray" };
+    case "pending":
+      return { ...row, status: "Under review", tone: "brand" };
+    case "returned":
+      return { ...row, status: "Returned for more information", tone: "warning" };
+    case "accepted":
+      return { ...row, status: "Restricted", tone: "warning" };
+    case "rejected":
+      return { ...row, status: "Not accepted", tone: "gray" };
+    default:
+      return row;
+  }
+}
+
 /** A restriction of the Privacy and restrictions chapter. It was an accordion row that opened to its facts (the designer, 1 Dec 2026: "this component accordion is misbehaving - can we have the table we're showing in the
  *  project creation form instead? this looks inconsistent with that"): its name and icon, then what it holds, shown. A Species restriction is the table Add Project shows (`SpeciesStatusTable`, read only); the others are
  *  their facts as a list. `reserve` leaves room at the end of the title row for the card's "Details needed" badge and its edit and remove icons. */
 export function RestrictionRow({ item, reserve }: { item: RestrictionItem; reserve: boolean }) {
   const Icon = item.icon;
-  const rows = item.speciesRows ?? [];
+  // A species the person nominated from this project says where its nomination stands (the designer, 1 Dec 2026): with the panel it stays under review, accepted it is restricted.
+  const { meta } = useEditStore();
+  const nominations = useNominations();
+  const rows = (item.speciesRows ?? []).map((row) => withNomination(row, projectNomination(nominations, meta.id, row.id)));
   // The table already says each species and its concept; what remains is the justification and what is expected.
   const facts = rows.length > 0 ? item.facts.filter((f) => f.label !== "Species" && f.label !== "Restricted concept") : item.facts;
   return (
