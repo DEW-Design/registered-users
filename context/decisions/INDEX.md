@@ -852,3 +852,5 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-01] A species shows its common name under its scientific name - `2026-12-01-36-a-species-shows-its-common-name-under-its.md`
 - [2026-12-01] An observation population has a voucher, with the same nine concepts - `2026-12-01-37-an-observation-population-has-a-voucher-with-the.md`
 - [2026-12-01] A check guards every full-height screen root - `2026-12-01-38-a-check-guards-every-full-height-screen-root.md`
+- [2026-12-03] Business feedback on the project flow: the tranche 1 text changes, and the items still open - `2026-12-03-01-business-feedback-on-the-project-flow-tranche-1.md`
+- [2026-12-03] The project flow drawn in low fidelity for the BRD - `2026-12-03-02-the-project-flow-drawn-in-low-fidelity-for.md`

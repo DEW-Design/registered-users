@@ -28,13 +28,25 @@ const useDatasetStore = create<DatasetStoreState>()(
   persist(() => ({ datasets: [] as Dataset[], approvals: {} as DatasetStoreState["approvals"] }), {
     name: "biodata-datasets",
     // 1: a dataset's own embargo line is saved as text, in the embargo types of the day; one saved before the four types (1 Dec 2026) is read in today's words (data.ts `currentEmbargoSummary`).
-    version: 1,
+    // 2: its First Nations line is saved as text too, and the option that read "Restricted - subject to Indigenous Information Authority (IIA) conditions" is "IIA approved restriction" (3 Dec 2026); a saved line is read in the new words.
+    version: 2,
     migrate: (persisted) => {
       const state = persisted as DatasetStoreState;
       return {
         ...state,
         datasets: (state.datasets ?? []).map((d) =>
-          d.restrictionLines ? { ...d, restrictionLines: d.restrictionLines.map((line) => (line.label === "Embargo" ? { ...line, value: currentEmbargoSummary(line.value) } : line)) } : d,
+          d.restrictionLines
+            ? {
+                ...d,
+                restrictionLines: d.restrictionLines.map((line) =>
+                  line.label === "Embargo"
+                    ? { ...line, value: currentEmbargoSummary(line.value) }
+                    : line.label === "First Nations considerations"
+                      ? { ...line, value: line.value.replace("Restricted - subject to Indigenous Information Authority (IIA) conditions", "IIA approved restriction") }
+                      : line,
+                ),
+              }
+            : d,
         ),
       };
     },

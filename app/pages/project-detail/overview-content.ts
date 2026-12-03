@@ -95,7 +95,7 @@ function factsFor(key: RestrictionTypeKey, p: ProjectState): Fact[] {
     ]);
   if (key === "cultural") {
     const c = culturalOf(r);
-    return [...fact("Indigenous Information Authority", c.authority), ...fact("IIA contact details", c.contact), ...fact("Expectations data restrictions", expectationLabel(c.expectation)), ...fact("Justification", c.justification)];
+    return [...fact("Indigenous Information Authority", c.authority), ...fact("IIA contact details", c.contact), ...fact("Justification", c.justification)];
   }
   if (key === "all") {
     const a = allRecordsOf(r);

@@ -207,7 +207,7 @@ export function Step1ProjectDetails({
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-3 sm:flex-row">
                         <ChoiceTile icon={Building07} label="Organisation / Institution" isSelected={value.dataOwnerType === "organisation"} onClick={() => patch({ dataOwnerType: "organisation" })} />
-                        <ChoiceTile icon={User01} label="Individual / Person" isSelected={value.dataOwnerType === "individual"} onClick={() => patch({ dataOwnerType: "individual" })} />
+                        <ChoiceTile icon={User01} label="Unaffiliated individual" isSelected={value.dataOwnerType === "individual"} onClick={() => patch({ dataOwnerType: "individual" })} />
                     </div>
                     {value.dataOwnerType === "organisation" && (
                         <>

@@ -3,6 +3,13 @@
 
 const RUNS = [
   {
+    slug: "lo-fi-screens",
+    title: "Project flow, low fidelity",
+    status: "Exploring",
+    note: "The registered user's flow from Add Project to the first dataset upload, drawn in the Figma wireframe's low fidelity style, for the business's BRD. Fourteen frames to screenshot.",
+    decision: null as string | null,
+  },
+  {
     slug: "occurrence-add",
     title: "Adding an occurrence under an event",
     status: "Exploring",

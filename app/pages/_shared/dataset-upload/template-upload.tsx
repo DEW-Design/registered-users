@@ -125,7 +125,7 @@ export function TemplateUploadCard({
         }
         hint={
           hasOwnTemplate(methodology)
-            ? "Take it into the field, fill it in as you survey, then come back here to upload it."
+            ? "Download it, fill in your survey data, then come back here to upload it."
             : `${methodology ? "We don't have a ready-made template for this methodology yet. " : ""}Pick the one that suits your data, take it into the field, and come back to upload it when it's filled in.`
         }
       >

@@ -25,18 +25,25 @@ import { HintText } from "@/components/base/input/hint-text";
 import { TextArea } from "@/components/base/textarea/textarea";
 import { RecordRow } from "@/app/pages/_shared/record-hero";
 import { TypeformCard, ChoiceTile } from "./typeform-card";
-import { EMBARGO_TYPE_OPTIONS, PROJECT_METADATA_CONCEPTS, REGISTRATION_SPECIES, SPECIES_CONCEPTS, maxEmbargoMonths, formatEmbargoDuration } from "./data";
+import { EMBARGO_TYPE_OPTIONS, PROJECT_METADATA_CONCEPTS, REGISTRATION_SPECIES, SPECIES_CONCEPTS, canAssignEmbargoTypes, maxEmbargoMonths, formatEmbargoDuration } from "./data";
 import { SpeciesRestrictionSection, isSpeciesEntryValid } from "./species-restriction";
+import { useUserRole } from "@/lib/use-user-role";
 import { LocationRestrictionSection, isLocationEntryValid } from "./location-restriction";
 import { ExpectationSelect, JustificationField, expectationLabel } from "./restriction-fields";
 import { ConceptRows, isConceptRowsValid, conceptLabel } from "./concept-rows";
-import { allRecordsOf, culturalOf, firstNationsOf, type EmbargoType, type RestrictionTypeKey, type RestrictionsState } from "./types";
+import { allRecordsOf, culturalOf, firstNationsOf, type EmbargoType, type ExpectedRestriction, type RestrictionTypeKey, type RestrictionsState } from "./types";
 
-// Each type says its longest period, as a pill at the far right of its row in the list (the designer, 1 Dec 2026).
-const EMBARGO_TYPE_ITEMS = EMBARGO_TYPE_OPTIONS.map((o) => ({ id: o.id, label: o.label, pill: `Max ${formatEmbargoDuration(o.maxMonths)}` }));
+// Each type says its longest period, as a pill at the far right of its row in the list (the designer, 1 Dec 2026); a type with no fixed maximum says what it is instead ("Ongoing", "Temporary").
+// An admin-assigned type (Cultural, Sensitivity review) is left out for a role that cannot assign it, unless the project already holds it, so it still reads and can be taken off (the business, 3 Dec 2026).
+const embargoTypeItems = (role: string, held: readonly string[]) =>
+    EMBARGO_TYPE_OPTIONS.filter((o) => !o.adminAssigned || canAssignEmbargoTypes(role) || held.includes(o.id)).map((o) => ({
+        id: o.id,
+        label: o.label,
+        pill: o.maxMonths === null ? (o.openLabel ?? "No maximum") : `Max ${formatEmbargoDuration(o.maxMonths)}`,
+    }));
 
 export const RESTRICTION_TYPE_META: { key: RestrictionTypeKey; title: string; description: string; icon: typeof Lock01 }[] = [
-    { key: "embargo", title: "Embargo", description: "Temporarily hide this project from all users until a specified date", icon: Hourglass03 },
+    { key: "embargo", title: "Embargo", description: "Temporarily hide this project from public distribution until a specified date", icon: Hourglass03 },
     { key: "species", title: "Restrict data based on Species", description: "Select any species that you want restricted for your project", icon: Feather },
     { key: "cultural", title: "Restrict data based on Cultural Sensitivities", description: "Name the Indigenous Information Authority for this project's culturally sensitive data", icon: Users03 },
     { key: "locations", title: "Restrict data based on Locations", description: "Manage protection rules for sensitive locations recorded in this project", icon: MarkerPin04 },
@@ -88,17 +95,39 @@ export function isFirstNationsValid(r: RestrictionsState): boolean {
 /** The restrictions as plain lines, each a label and what it says, for a callout or a summary (the dataset upload, 1 Dec 2026): the kinds that are on, in their short names, then First Nations considerations
  *  when there are any (the choice, and the authority it names). Nothing when nothing applies. Plain text, so it can be kept on a dataset. */
 export function restrictionLines(r: RestrictionsState): { label: string; value: string }[] {
+    return restrictionLinesWithTreatment(r).map(({ label, value }) => ({ label, value }));
+}
+
+/** What a restriction does to the data, said once for the dataset page's "Project restrictions" table (the business, 3 Dec 2026: "an extra column that says the treatment, ie govt eyes only or 10km accuracy"). It is what the person
+ *  EXPECTED (an admin decides the level after review), so it is shown as an expected treatment, never a decision. An embargo hides the project from public distribution, which is its treatment; a kind that holds an expectation (species and
+ *  locations entries, all records) says it; the rest have none, and say who decides. OPEN with the business: whether a blank would be preferred for those. */
+const TREATMENT_EMBARGO = "Hidden from public distribution";
+const TREATMENT_UNDECIDED = "Decided by a BioData Admin after review";
+function treatmentFor(key: RestrictionTypeKey | "firstNations", r: RestrictionsState): string {
+    if (key === "embargo") return TREATMENT_EMBARGO;
+    const expected = (items: { expectation?: ExpectedRestriction | null }[]) => [...new Set(items.map((x) => expectationLabel(x.expectation)).filter(Boolean))].join(", ");
+    const said = key === "species" ? expected(r.species) : key === "locations" ? expected(r.locations) : key === "all" ? expectationLabel(allRecordsOf(r).expectation) : "";
+    return said || TREATMENT_UNDECIDED;
+}
+
+/** `restrictionLines`, each with its expected treatment. The stored shape of a dataset's own restriction lines is `restrictionLines`' (label and value), so the treatment is not part of it. */
+export function restrictionLinesWithTreatment(r: RestrictionsState): { label: string; value: string; treatment: string }[] {
     const first = firstNationsOf(r);
     const cultural = culturalOf(r);
     const lines = r.hasRestrictions || r.enabledTypes.size > 0
         ? RESTRICTION_TYPE_META.filter((m) => r.enabledTypes.has(m.key) && !(m.key === "cultural" && first === "restricted")).map((m) => ({
               label: m.key === "species" ? "Species" : m.key === "cultural" ? "Cultural sensitivities" : m.title,
               value: restrictionSummaryFor(m.key, r),
+              treatment: treatmentFor(m.key, r),
           }))
         : [];
     if (first !== "none") {
         const authority = first === "authorised" ? (r.iiaReference ?? "").trim() : cultural.authority.trim();
-        lines.push({ label: "First Nations considerations", value: [first === "authorised" ? "Authorised Open Data under Indigenous Information Authority (IIA) clearance" : "Restricted - subject to Indigenous Information Authority (IIA) conditions", authority].filter(Boolean).join(", ") });
+        lines.push({
+            label: "First Nations considerations",
+            value: [first === "authorised" ? "Authorised Open Data under Indigenous Information Authority (IIA) clearance" : "IIA approved restriction", authority].filter(Boolean).join(", "),
+            treatment: treatmentFor("firstNations", r),
+        });
     }
     return lines;
 }
@@ -188,7 +217,8 @@ export function restrictionSummaryFor(key: RestrictionTypeKey, value: Restrictio
     if (key === "locations") return value.locations.map((l) => l.name).join(", ");
     if (key === "cultural") {
         const c = culturalOf(value);
-        return [c.authority, expectationLabel(c.expectation)].filter(Boolean).join(", ");
+        // The authority only: the form no longer asks what is expected for a cultural restriction (3 Dec 2026), and a value saved earlier is not shown.
+        return c.authority;
     }
     if (key === "all") return expectationLabel(allRecordsOf(value).expectation) || "All records";
     if (key === "metadata") return value.metadata.concepts.filter((c) => c.concept).map((c) => conceptLabel(c, PROJECT_METADATA_CONCEPTS)).join(", ");
@@ -237,13 +267,15 @@ export function RestrictionTypeFields({
     const stack = (children: ReactNode) => (inRows ? <>{children}</> : <div className="flex flex-col gap-4">{children}</div>);
 
     const [embargoEndDateTouched, setEmbargoEndDateTouched] = useState(false);
+    const role = useUserRole();
+    const embargoItems = embargoTypeItems(role, value.embargo.types);
     const embargoMaxMonths = maxEmbargoMonths(value.embargo.types);
-    const embargoMaxDate = value.embargo.types.length > 0 ? today(getLocalTimeZone()).add({ months: embargoMaxMonths }) : null;
+    const embargoMaxDate = value.embargo.types.length > 0 && embargoMaxMonths !== null ? today(getLocalTimeZone()).add({ months: embargoMaxMonths }) : null;
 
     const handleEmbargoTypesChange = (keys: Set<string>) => {
         const types = Array.from(keys) as EmbargoType[];
         const newMax = maxEmbargoMonths(types);
-        const newMaxDate = types.length > 0 ? today(getLocalTimeZone()).add({ months: newMax }) : null;
+        const newMaxDate = types.length > 0 && newMax !== null ? today(getLocalTimeZone()).add({ months: newMax }) : null;
         const endDate = !newMaxDate
             ? value.embargo.endDate
             : !embargoEndDateTouched
@@ -265,11 +297,11 @@ export function RestrictionTypeFields({
                             {...named("Type of embargo")}
                             placeholder="Select embargo type(s)"
                             isRequired
-                            items={EMBARGO_TYPE_ITEMS}
+                            items={embargoItems}
                             selectedKeys={new Set(value.embargo.types)}
                             onSelectionChange={(keys) => handleEmbargoTypesChange(keys as Set<string>)}
                             onReset={() => handleEmbargoTypesChange(new Set())}
-                            onSelectAll={() => handleEmbargoTypesChange(new Set(EMBARGO_TYPE_ITEMS.map((o) => o.id)))}
+                            onSelectAll={() => handleEmbargoTypesChange(new Set(embargoItems.map((o) => o.id)))}
                         >
                             {(item) => <MultiSelect.Item {...item} selectionIndicator="checkbox" selectionIndicatorAlign="left" />}
                         </MultiSelect>
@@ -307,11 +339,12 @@ export function RestrictionTypeFields({
                             minValue={today(getLocalTimeZone())}
                             maxValue={embargoMaxDate ?? undefined}
                         />
-                        {embargoMaxDate && (
+                        {embargoMaxDate && embargoMaxMonths !== null && (
                             <HintText>
                                 Maximum embargo period for the selected type{value.embargo.types.length > 1 ? "s" : ""}: {formatEmbargoDuration(embargoMaxMonths)}
                             </HintText>
                         )}
+                        {value.embargo.types.length > 0 && embargoMaxMonths === null && <HintText>No fixed maximum for the selected type{value.embargo.types.length > 1 ? "s" : ""}.</HintText>}
                     </div>,
                 )}
             </>,
@@ -345,13 +378,13 @@ export function RestrictionTypeFields({
                         isRequired
                         rows={2}
                         placeholder="Name, email and phone number"
-                        hint={missing(c.contact) ? "Enter the contact details" : "How a BioData Admin can reach the Indigenous Information Authority."}
+                        hint={missing(c.contact) ? "Enter the contact details" : undefined}
                         value={c.contact}
                         onChange={(contact) => set({ contact })}
                         isInvalid={missing(c.contact)}
                     />,
                 )}
-                {group("Expectations data restrictions", false, <ExpectationSelect value={c.expectation} onChange={(expectation) => set({ expectation })} hideLabel={inRows} />)}
+                {/* No "Expectations data restrictions" here (the business, 3 Dec 2026: "take away this whole box", checked with Amy): the Indigenous Information Authority's restriction is decided with the authority, not expected by the person. Species, locations and all records still ask it. */}
                 {group("Justification", true, <JustificationField value={c.justification} onChange={(justification) => set({ justification })} showErrors={showErrors} hideLabel={inRows} />)}
             </>,
         );

@@ -40,6 +40,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Trash01 } from "@untitledui/icons";
 import { DestructiveModal } from "@/components/application/modals/modal";
 import { toast } from "@/components/application/toast/toast";
+import { uploadPath } from "@/app/pages/_shared/project-routes";
 import { useRoleHref } from "@/lib/use-role-href";
 import { useUserRole } from "@/lib/use-user-role";
 import { Badge } from "@/components/base/badges/badges";
@@ -208,7 +209,7 @@ export function RegistrationFlow({ datasetStep, basePath = BASE_PATH }: { datase
   else if (created) {
     main = (
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-        <SuccessScreen projectName={state.details.shortTitle || "Untitled project"} onGoToProject={() => router.push(roleHref(`${createdProjectHref(created.id)}${datasetStep?.hasFiles ? "&tab=datasets" : ""}`))} onViewTemplates={() => router.push(roleHref("/pages/template-finder"))} />
+        <SuccessScreen projectName={state.details.shortTitle || "Untitled project"} onGoToProject={() => router.push(roleHref(`${createdProjectHref(created.id)}${datasetStep?.hasFiles ? "&tab=datasets" : ""}`))} onUploadDataset={() => router.push(roleHref(uploadPath(created.id)))} onViewTemplates={() => router.push(roleHref("/pages/template-finder"))} />
       </div>
     );
   } else {
