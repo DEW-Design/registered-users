@@ -6,7 +6,7 @@ const RUNS = [
     slug: "lo-fi-screens",
     title: "Project flow, low fidelity",
     status: "Exploring",
-    note: "The registered user's flow from Add Project to the first dataset upload, drawn in the Figma wireframe's low fidelity style, for the business's BRD. Fourteen frames to screenshot.",
+    note: "The registered user's flow from Add Project through the dataset upload to its validation, drawn in the Figma wireframe's low fidelity style, for the business's BRD. Seventy-one frames to screenshot: the dataset upload and its validation, and every record type viewed, edited and with Manage concepts open.",
     decision: null as string | null,
   },
   {
