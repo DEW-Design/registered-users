@@ -83,7 +83,7 @@ export function ReviewSection({ state, onEdit, version = 1, dataset }: { state: 
       </StepCard>
 
       <StepCard title={STEP_TITLES[3]}>
-        <SummaryRow label="Data distribution sensitivities" value={r.hasRestrictions ? "Yes, apply sensitivities" : "No sensitivities / restrictions - openly available to every BioData SA user"} onEdit={() => onEdit("restrictions")} />
+        <SummaryRow label="Data distribution sensitivities" value={r.hasRestrictions ? "Yes, there are project specific sensitivities" : "No sensitivities / restrictions - openly available to every BioData SA user"} onEdit={() => onEdit("restrictions")} />
         {/* Other restrictions, an Embargo's fields, and Species (answered, not nominated), are on the Data distribution section, which has no section of its own for them. */}
         {restrictionRows
           .filter((row) => row.key !== "cultural" || !isFirstNations)
@@ -164,7 +164,7 @@ function ReviewSectionV2({ state, onEdit, dataset }: { state: FormState; onEdit:
       )}
 
       <StepCard title={STEP_TITLES[3]}>
-        <SummaryRow label="Data distribution sensitivities" value={r.hasRestrictions ? "Yes, apply sensitivities" : "No sensitivities / restrictions - openly available to every BioData SA user"} onEdit={() => onEdit("restrictions")} />
+        <SummaryRow label="Data distribution sensitivities" value={r.hasRestrictions ? "Yes, there are project specific sensitivities" : "No sensitivities / restrictions - openly available to every BioData SA user"} onEdit={() => onEdit("restrictions")} />
         {/* Other restrictions, an Embargo's fields, and Species (answered, not nominated), are on the Data distribution section, which has no section of its own for them. */}
         {restrictionRows
           .filter((row) => row.key !== "cultural" || !isFirstNations)

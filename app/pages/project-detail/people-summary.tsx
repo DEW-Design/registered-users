@@ -71,12 +71,12 @@ export function ownersAndPeople(d: ProjectDetailsState): { owners: DataOwner[]; 
   const people = d.dataOwnerContacts.flatMap<Person>((c, i) => {
     if (!written(c)) return [];
     const r = contactRole(d, i);
-    return [{ id: `1-${c.id}`, name: `${c.firstName} ${c.lastName}`.trim(), role: roleLabel(r.role, r.roleOther), owner: ownerName(owner) || "Individual / Person", ownerId: 1, email: c.email, phone: c.phone, primary: i === 0, current: true }];
+    return [{ id: `1-${c.id}`, name: `${c.firstName} ${c.lastName}`.trim(), role: roleLabel(r.role, r.roleOther), owner: ownerName(owner) || "Unaffiliated individual", ownerId: 1, email: c.email, phone: c.phone, primary: i === 0, current: true }];
   });
   // A project saved before owners were a list keeps its project managers apart from the contacts; they are people to contact like the rest, so they are in the same table (the designer, 1 Dec 2026).
   const managers = d.projectManagers
     .filter(written)
-    .map<Person>((m) => ({ id: `m-${m.id}`, name: `${m.firstName} ${m.lastName}`.trim(), role: roleLabel(m.role, m.roleOther), owner: m.organisation.trim() || ownerName(owner) || "Individual / Person", ownerId: 1, email: m.email, phone: m.phone, primary: false, current: true }));
+    .map<Person>((m) => ({ id: `m-${m.id}`, name: `${m.firstName} ${m.lastName}`.trim(), role: roleLabel(m.role, m.roleOther), owner: m.organisation.trim() || ownerName(owner) || "Unaffiliated individual", ownerId: 1, email: m.email, phone: m.phone, primary: false, current: true }));
   return { owners: [owner], people: [...people, ...managers] };
 }
 
@@ -249,7 +249,7 @@ export function OwnersSummary({ owners, people, seesPeople, note, empty, reserve
         <ul className="flex flex-col gap-2">
           {owners.map((o) => (
             <li key={o.id} className="text-sm font-medium text-primary">
-              {ownerLabel(o) || "Individual / Person"}
+              {ownerLabel(o) || "Unaffiliated individual"}
             </li>
           ))}
         </ul>

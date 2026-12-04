@@ -87,7 +87,7 @@ export const COLLECTION_METHOD_OPTIONS: { id: "incidental" | "systematic" | "ana
     { id: "systematic", label: "Systematic", description: "Data collected using a structured and repeatable method, often across set time intervals or locations." },
     { id: "analysis", label: "Analysis/Reporting", description: "Data produced by analysing or reporting on data already collected." },
     { id: "unknown", label: "Unknown", description: "The method of data collection is not known or not recorded." },
-    { id: "other", label: "Other", description: "Data will be collected using a method not listed here." },
+    { id: "other", label: "Other", description: "I want to contribute data that does not fit under incidental, systematic or analysis/reporting" },
 ];
 
 /** The labels of the methods a project holds (it can hold more than one), in the order they are offered, as one line. */
@@ -120,12 +120,17 @@ export const EXPECTED_RESTRICTION_OPTIONS: { id: "1km" | "10km" | "government"; 
 // The embargo types, the business's vocabulary (1 Dec 2026): Pending publication, Cultural, Landholder and Sensitivity review, and no others (Project completion and Other were dropped). Each one's longest period: two years for each,
 // ten for Landholder (the designer's rule earlier that day was "each embargo is max 2 years except land holder"), and two years for Sensitivity review "for now" (the designer, 1 Dec 2026). The lines under Landholder and under
 // Sensitivity review are DRAFTS, for the designer to correct; the other two keep the lines they had.
-export const EMBARGO_TYPE_OPTIONS: { id: "publication" | "cultural" | "landholder" | "sensitivity"; label: string; description: string; maxMonths: number }[] = [
-    { id: "publication", label: "Pending publication", description: "Data is withheld until related research or reports are officially published.", maxMonths: 24 },
-    { id: "cultural", label: "Cultural", description: "Data involving Indigenous or cultural knowledge remains hidden until custodians approve release.", maxMonths: 24 },
+// The business's time frames (feedback doc, 3 Dec 2026): Pending publication 3 years, Landholder max 10 years, Cultural ongoing, Sensitivity review temporary. Cultural and Sensitivity review are assigned by an admin only, so a registered user is
+// not offered them (`adminAssigned`). A null `maxMonths` is a type with no fixed maximum: its pill says which ("Ongoing", "Temporary"). OPEN with the business: how long "temporary" is, so it has no maximum for now.
+export const EMBARGO_TYPE_OPTIONS: { id: "publication" | "cultural" | "landholder" | "sensitivity"; label: string; description: string; maxMonths: number | null; openLabel?: string; adminAssigned?: boolean }[] = [
+    { id: "publication", label: "Pending publication", description: "Data is withheld until related research or reports are officially published.", maxMonths: 36 },
+    { id: "cultural", label: "Cultural", description: "Data involving Indigenous or cultural knowledge remains hidden until custodians approve release.", maxMonths: null, openLabel: "Ongoing", adminAssigned: true },
     { id: "landholder", label: "Landholder", description: "Data from private land is withheld for the period agreed with the land holder.", maxMonths: 120 },
-    { id: "sensitivity", label: "Sensitivity review", description: "Data is withheld while its sensitivity is reviewed before release.", maxMonths: 24 },
+    { id: "sensitivity", label: "Sensitivity review", description: "Data is withheld while its sensitivity is reviewed before release.", maxMonths: null, openLabel: "Temporary", adminAssigned: true },
 ];
+
+/** Whether a role may give a project an admin-assigned embargo type (Cultural, Sensitivity review): the two BioData admin roles. */
+export const canAssignEmbargoTypes = (role: string) => role === "biodata-admin" || role === "biodata-super-admin";
 
 // What a project or dataset saved before 1 Dec 2026 holds, read as the four types now (the stored data is never rewritten by hand: `deserializeForm` and the dataset store read it through these).
 // "Project completion embargo" becomes Pending publication (data held until the work is finished and released, the nearest of the four); "Other" has no equivalent, so it goes, and an embargo left with
@@ -167,9 +172,16 @@ export function currentEmbargoSummary(value: string): string {
 
 /** The system-provided maximum embargo period for a (multi-select) set of embargo types - the
  *  longest of every selected type's own maximum, so combining a stricter reason with a laxer one
- *  never quietly shortens the stricter one's real ceiling. 0 when nothing is selected yet. */
-export function maxEmbargoMonths(types: string[]): number {
-    return types.reduce((max, id) => Math.max(max, EMBARGO_TYPE_OPTIONS.find((o) => o.id === id)?.maxMonths ?? 0), 0);
+ *  never quietly shortens the stricter one's real ceiling. 0 when nothing is selected yet; null
+ *  when a selected type has no fixed maximum (Cultural: ongoing, Sensitivity review: temporary). */
+export function maxEmbargoMonths(types: string[]): number | null {
+    let max = 0;
+    for (const id of types) {
+        const months = EMBARGO_TYPE_OPTIONS.find((o) => o.id === id)?.maxMonths;
+        if (months === null) return null; // a type with no fixed maximum leaves the combination with none
+        max = Math.max(max, months ?? 0);
+    }
+    return max;
 }
 
 /** A short, human "X years"/"X months" rendering of a month count, for the "maximum embargo

@@ -411,7 +411,7 @@ export function SpeciesOfConcern({ r, onChange, showErrors, where = "project" }:
             </MultiSelect>
             {/* The trailing external-link icon says it opens a list in a window before it is pressed (the designer, 1 Dec 2026). */}
             <Button color="link-color" size="sm" className="w-max" iconTrailing={LinkExternal01} onClick={() => setListOpen(true)}>
-                See the species already restricted across the state
+                See the species already being restricted under state policy
             </Button>
             <StatewideRestrictedSpeciesDialog isOpen={listOpen} onClose={() => setListOpen(false)} />
             {chosen.length > 0 && (

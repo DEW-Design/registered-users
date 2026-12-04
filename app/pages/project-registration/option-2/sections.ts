@@ -395,7 +395,7 @@ export function missingFields(id: SectionId, s: FormState, version: FormVersion 
         if (blank(r.embargo.reason)) out.push("Embargo justification");
         if (!r.embargo.endDate) out.push("Embargo end date");
       }
-      if (firstNationsOf(r) === "authorised" && blank(r.iiaReference ?? "")) out.push("Indigenous Information Authority (IIA) name or reference");
+      if (firstNationsOf(r) === "authorised" && blank(r.iiaReference ?? "")) out.push("Indigenous Information Authority (IIA) name");
       if (firstNationsOf(r) === "restricted") {
         const cu = culturalOf(r);
         if (blank(cu.authority)) out.push("Indigenous Information Authority");

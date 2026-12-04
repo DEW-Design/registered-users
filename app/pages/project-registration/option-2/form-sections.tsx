@@ -224,7 +224,7 @@ function DataOwnerRow({ state, onChange, showErrors }: SectionProps) {
         onChange={(v) => patchDetails({ dataOwnerType: v as ProjectDetailsState["dataOwnerType"] })}
       >
         <RadioButton value="organisation" label="Organisation / Institution" />
-        <RadioButton value="individual" label="Individual / Person" />
+        <RadioButton value="individual" label="Unaffiliated individual" />
       </RadioGroup>
       {d.dataOwnerType === "organisation" && (
         <Input
@@ -328,7 +328,7 @@ export function DataOwnersRow({ state, onChange, showErrors, showAccess = false 
         {owners.map((owner, oi) => {
           const title = many ? `Data owner ${oi + 1}` : "Data owner";
           // One owner is asked what it is; with several, each card is told apart by its number.
-          const heading = many ? title : "Are you an organisation or an individual?";
+          const heading = many ? title : "Is the data owner for this project an organisation or individual?";
           const isLast = oi === owners.length - 1;
           return (
             <BentoCard key={owner.id} className="gap-5">
@@ -344,12 +344,12 @@ export function DataOwnersRow({ state, onChange, showErrors, showAccess = false 
                 onChange={(v) => updateOwner(owner.id, { type: v as DataOwner["type"] })}
               >
                 <RadioButton value="organisation" label="Organisation / Institution" />
-                <RadioButton value="individual" label="Individual / Person" />
+                <RadioButton value="individual" label="Unaffiliated individual" />
               </RadioGroup>
               {owner.type === "organisation" ? (
                 <OrganisationFields owner={owner} showErrors={showErrors} onChange={(p) => updateOwner(owner.id, p)} />
               ) : (
-                <p className="text-sm text-tertiary">This person is added under Project officers.</p>
+                <p className="text-sm text-tertiary">You will need to provide the contact details for this individual as the primary contact under the Project Officers section below</p>
               )}
               {isLast && (
                 <Button color="link-color" size="sm" iconLeading={Plus} className="w-max" onClick={addOwner}>
@@ -363,7 +363,7 @@ export function DataOwnersRow({ state, onChange, showErrors, showAccess = false 
 
       <FormRow title="Project officers" required description="Who should we talk to about this project's data? We'll only get in touch if we need to know more.">
         {/* Who can see the contacts, said above them (the designer, 1 Dec 2026: an alert callout above Project officers, human, friendly and inviting, on one line like the other alerts). It matches the page's note, "Only visible to you and admins". */}
-        <AlertFullWidth color="brand" title="Your details stay between us." description="Only you, your team and admins can see them." confirmLabel="" contained inline />
+        <AlertFullWidth color="brand" title="Your details stay between us." description="Only you, your project officers and BioDataSA admin can see them" confirmLabel="" contained inline />
         <BentoCard className="gap-0">
           <div className="flex flex-col">
             {officers.map((person, i) => (
@@ -468,7 +468,7 @@ function OfficerFields({
   const orgItems = [
     ...owners.map((o, i) => ({
       id: String(o.id),
-      label: o.type === "organisation" ? o.orgName.trim() || `Organisation ${i + 1}, name not entered yet` : `Individual data owner${owners.length > 1 ? ` ${i + 1}` : ""}`,
+      label: o.type === "organisation" ? o.orgName.trim() || `Organisation ${i + 1}, name not entered yet` : `Unaffiliated individual${owners.length > 1 ? ` ${i + 1}` : ""}`,
     })),
     { id: "other", label: "Other" },
   ];
@@ -660,9 +660,9 @@ function MethodologyList({ state, onChange, showErrors, kind }: SectionProps & {
                   hint={otherMissing ? REQUIRED : undefined}
                 />
               )}
+              {/* A visible heading for the Other methodology's second box (the business, 3 Dec 2026: "can't see what these boxes are after entry - maybe they could have headings"): the name box has its label and this one had only a hidden one. */}
               <TextArea
-                label={isOther ? undefined : m.id}
-                aria-label={isOther ? `Variations, limitations and biases: ${name}` : undefined}
+                label={isOther ? "Variations, limitations and biases" : m.id}
                 rows={2}
                 placeholder="Optional: describe any variation, limitation or bias in how you used it"
                 value={m.note}
@@ -847,7 +847,7 @@ const SPECIES_KIND = { key: "species" as const, title: "Species", description: "
  *  `of` says what the restriction is on, so the line under a kind says "this dataset" where it is one. */
 export function shownRestrictionKinds(enabled: Set<RestrictionKind>, of: "project" | "dataset" = "project") {
   const species = of === "dataset" ? { ...SPECIES_KIND, description: "Some of the species recorded in this dataset are sensitive." } : SPECIES_KIND;
-  return [...OFFERED_RESTRICTION_TYPES.map((m) => (m.key === "species" ? species : m.key === "embargo" && of === "dataset" ? { ...m, description: "Temporarily hide this dataset from all users until a specified date" } : m)), OTHER_KIND].filter(
+  return [...OFFERED_RESTRICTION_TYPES.map((m) => (m.key === "species" ? species : m.key === "embargo" && of === "dataset" ? { ...m, description: "Temporarily hide this dataset from public distribution until a specified date" } : m)), OTHER_KIND].filter(
     (m) => SHOWN_KINDS.includes(m.key) || enabled.has(m.key),
   );
 }
@@ -875,7 +875,7 @@ export function RestrictionKindDetails({
       // Under its choice, on the guide line, as every group that belongs to a choice is (CONTRACTS 2.19); it was a plain indent.
       <div className={NESTED_FIELDS}>
         <TextArea
-          label="Please explain any other sensitivities that should be considered"
+          label="Tell us any other data sensitivities that relate to your project and what are the risks of releasing the data"
           isRequired
           rows={4}
           placeholder="Tell us the risk(s) of releasing your data or any privacy concerns you might have"
@@ -917,13 +917,13 @@ export function FirstNationsFields({ r, onChange, showErrors }: { r: Restriction
       {choice === "authorised" && (
         <div className={NESTED_FIELDS}>
           <Input
-            label="Indigenous Information Authority (IIA) name or reference"
+            label="Indigenous Information Authority (IIA) name"
             isRequired
-            placeholder="The authority that cleared this data, or the reference it gave"
+            placeholder="The authority that cleared this data"
             value={r.iiaReference ?? ""}
             onChange={(iiaReference) => onChange({ iiaReference })}
             isInvalid={iiaMissing}
-            hint={iiaMissing ? "Enter the authority's name or reference" : undefined}
+            hint={iiaMissing ? "Enter the authority's name" : undefined}
           />
         </div>
       )}
@@ -940,7 +940,7 @@ export function FirstNationsFields({ r, onChange, showErrors }: { r: Restriction
 function FirstNationsRow({ state, onChange, showErrors }: SectionProps) {
   const { patchRestrictions } = useSectionPatches(state, onChange);
   return (
-    <FormRow title="First Nations considerations" required description="Let us know if First Nations considerations apply to this project's data. Select one.">
+    <FormRow title="First Nations considerations" titleLink required description="Let us know if First Nations considerations apply to this project's data. Select one.">
       <FirstNationsFields r={state.restrictions} onChange={patchRestrictions} showErrors={showErrors} />
     </FormRow>
   );
@@ -977,15 +977,14 @@ function RestrictionsSection(props: SectionProps) {
             }
             hint={
               <>
-                {/* One line (the designer, 1 Dec 2026: "the hint text under no sensitivities / restrictions all in one line"): the first wording ("Everything in this project is available in accordance with the
-                    Department's restricted data policy which includes a list of species that are already restricted.") is 930px on one line and the field is 720px, so it is shortened to fit; the meaning and both links stay. */}
-                Everything is available under the Department&apos;s{" "}
-                {/* `relative z-10` lifts a link above the radio's invisible hit area, which would otherwise take the press. The policy link has nowhere to go yet (the designer, 19 Nov 2026: "doesn't need to link to anywhere for now"):
-                    its address is not known, so none is made up. The list of species opens the list (1 Dec 2026). */}
+                {/* The business's wording (feedback doc, 3 Dec 2026): "Everything is released in accordance with the Department's Data Sharing Framework, which includes restrictions for this list of Environmentally Sensitive Species".
+                    It was one line (the designer, 1 Dec 2026) and is longer now, so it wraps. `relative z-10` lifts a link above the radio's invisible hit area, which would otherwise take the press. The framework link has nowhere to go yet
+                    (the policy link before it had none either, 19 Nov 2026): its address is not known, so none is made up. The list of species opens the list (1 Dec 2026). */}
+                Everything is released in accordance with the Department&apos;s{" "}
                 <a href="#" onClick={(e) => e.preventDefault()} className={linkClass}>
-                  restricted data policy
+                  Data Sharing Framework
                 </a>
-                , including a{" "}
+                , which includes restrictions for this{" "}
                 <a
                   href="#"
                   onClick={(e) => {
@@ -994,15 +993,14 @@ function RestrictionsSection(props: SectionProps) {
                   }}
                   className={linkClass}
                 >
-                  list of species
-                </a>{" "}
-                already restricted.
+                  list of Environmentally Sensitive Species
+                </a>
               </>
             }
           />
           {/* The line under Yes names the three kinds (the designer, 1 Dec 2026: "the goal is to deter the users from a design perspective to add any sensitivities / restrictions to a project"): it says what Yes
               leads to, and nothing that makes it the easy answer. */}
-          <RadioButton value="yes" label="Yes, apply sensitivities" hint="Choose an embargo, name species, or describe any other restriction." />
+          <RadioButton value="yes" label="Yes, there are project specific sensitivities" hint="Do you need to add an embargo or describe any other restrictions" />
         </RadioGroup>
         <StatewideRestrictedSpeciesDialog isOpen={showSpecies} onClose={() => setShowSpecies(false)} />
       </FormRow>
@@ -1018,7 +1016,7 @@ function RestrictionsSection(props: SectionProps) {
             <AlertFullWidth
               color="warning"
               title="Your project stays restricted until its sensitivities are set"
-              description="We will get back to you within two weeks. You will be notified when the restrictions have been approved."
+              description="We will get back to you within two weeks. You will be notified when the restrictions have been assessed."
               confirmLabel=""
               contained
               wrap

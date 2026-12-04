@@ -67,7 +67,7 @@ export type DataLicence = "cc0" | "ccby";
 export type FirstNationsConsideration = "none" | "authorised" | "restricted";
 
 // Wording is the wireframe's (Figma YMproGZfrFB5jUqPHPxMhk node 67:33213), with the dash in
-// "Restricted - subject to IIA conditions" written as a hyphen (CONTRACTS 2.3).
+// "Restricted - subject to IIA conditions" written as a hyphen (CONTRACTS 2.3); the business renamed that option "IIA approved restriction" (3 Dec 2026).
 export const dataLicenceOptions: { id: DataLicence; label: string }[] = [
   { id: "cc0", label: "CC-0 (Public Domain)" },
   { id: "ccby", label: "CC-BY (Attribution Required)" },
@@ -76,7 +76,7 @@ export const dataLicenceOptions: { id: DataLicence; label: string }[] = [
 export const firstNationsOptions: { id: FirstNationsConsideration; label: string }[] = [
   { id: "none", label: "No First Nations considerations identified" },
   { id: "authorised", label: "Authorised Open Data under Indigenous Information Authority (IIA) clearance" },
-  { id: "restricted", label: "Restricted - subject to Indigenous Information Authority (IIA) conditions" },
+  { id: "restricted", label: "IIA approved restriction" },
 ];
 
 /** "Authorised" and "Restricted" both need the approving authority named. */
@@ -234,7 +234,7 @@ export function missingForUpload(draft: UploadDraft, uploading: boolean, needsMe
   const acknowledgement: string[] = [];
   if (!draft.licence) acknowledgement.push("Data licence");
   if (!draft.firstNations) acknowledgement.push("First Nations considerations");
-  else if (needsIiaReference(draft.firstNations) && !draft.iiaReference.trim()) acknowledgement.push("Indigenous Information Authority (IIA) name or reference");
+  else if (needsIiaReference(draft.firstNations) && !draft.iiaReference.trim()) acknowledgement.push("Indigenous Information Authority (IIA) name");
   acknowledgement.push(...ownRestrictionsMissing);
   if (!draft.privacyConfirmed) acknowledgement.push("Privacy and restriction confirmation");
 

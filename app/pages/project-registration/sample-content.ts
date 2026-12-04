@@ -67,9 +67,9 @@ export function sampleProjectForm(): FormState {
       // Add Project offers an embargo and Other restrictions (the designer, 19 Nov 2026); the details of the kinds it does not offer stay below, as the project page's cards read them.
       enabledTypes: new Set<RestrictionTypeKey>(["embargo", "species", "other"]),
       otherRestrictions: "Roost sites of birds that are not yet listed need protection while their status is assessed.",
-      // Every embargo type, so each one's meaning and the maximum period show. The end date is inside the longest maximum and the shortest.
+      // Every embargo type a registered user can pick (Cultural and Sensitivity review are assigned by an admin, 3 Dec 2026), so each one's meaning and the maximum period show. The end date is inside the longest maximum and the shortest.
       embargo: {
-        types: ["publication", "cultural", "landholder", "sensitivity"],
+        types: ["publication", "landholder"],
         reason: "The counts are being written up for a report, and the roost positions need a partner agency's review before they are released.",
         endDate: today(getLocalTimeZone()).add({ months: 12 }),
       },
@@ -86,7 +86,8 @@ export function sampleProjectForm(): FormState {
         authority: "Sample Indigenous Information Authority (placeholder)",
         contact: "Maya Dewitt, maya.dewitt@example.com",
         justification: "Some sites in this project are of cultural significance, and their positions are held back until the authority agrees to their release.",
-        expectation: "government",
+        // No expectation: the form no longer asks it for First Nations considerations (3 Dec 2026).
+        expectation: null,
       },
       locations: [
         { id: 1, name: "Coorong shorebird roost", expectation: "1km", justification: "A roost used by migratory shorebirds, easily disturbed.", extent: { method: "map", boundary: { id: `park-${park.id}-roost`, kind: "circle", center: [park.lat, park.lon], radiusKm: 5, label: "Coorong shorebird roost" } } },

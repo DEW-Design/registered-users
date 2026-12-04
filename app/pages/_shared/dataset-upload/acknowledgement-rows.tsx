@@ -51,7 +51,7 @@ export function AcknowledgementRows({
         <Checkbox size="sm" label={dataLicenceOptions.find((o) => o.id === "ccby")?.label} isSelected isDisabled />
       </FormRow>
       {!restrictions && (
-        <FormRow title="First Nations considerations" required description="Select one." error={showErrors && !answers.firstNations ? "Select a First Nations consideration" : undefined}>
+        <FormRow title="First Nations considerations" titleLink required description="Select one." error={showErrors && !answers.firstNations ? "Select a First Nations consideration" : undefined}>
           <RadioGroup
             aria-label="First Nations considerations"
             value={answers.firstNations}
@@ -67,12 +67,12 @@ export function AcknowledgementRows({
                 <span className="font-medium text-secondary">Authorised or Restricted is selected.</span> Please specify the approving authority.
               </p>
               <Input
-                label="Indigenous Information Authority (IIA) name or reference"
+                label="Indigenous Information Authority (IIA) name"
                 isRequired
-                placeholder="The authority that cleared this data, or the reference it gave"
+                placeholder="The authority that cleared this data"
                 value={answers.iiaReference}
                 isInvalid={showErrors && !answers.iiaReference.trim()}
-                hint={showErrors && !answers.iiaReference.trim() ? "Enter the authority's name or reference" : undefined}
+                hint={showErrors && !answers.iiaReference.trim() ? "Enter the authority's name" : undefined}
                 onChange={(v) => update({ iiaReference: v })}
               />
             </div>
@@ -83,7 +83,7 @@ export function AcknowledgementRows({
         title="Privacy and restriction"
         required
         description={restrictions ? "Check the restrictions this dataset will be under." : undefined}
-        error={showErrors && !answers.privacyConfirmed ? "Confirm you have reviewed the data sensitivities and restrictions" : undefined}
+        error={showErrors && !answers.privacyConfirmed ? "Confirm you have reviewed the data licence, sensitivities and restrictions" : undefined}
       >
         {restrictions && (
           <DatasetRestrictions project={restrictions.project} mode={restrictions.mode} onMode={restrictions.onMode} own={restrictions.own} onOwn={restrictions.onOwn} showErrors={restrictions.showErrors} />
@@ -93,7 +93,7 @@ export function AcknowledgementRows({
           <Checkbox
             isSelected={answers.privacyConfirmed}
             onChange={(v) => update({ privacyConfirmed: v })}
-            label="I confirm that I have reviewed the data sensitivities and restrictions for this dataset."
+            label="I confirm that I have reviewed the data licence, sensitivities and restrictions for this dataset and have read the BioData SA terms and conditions."
           />
         </div>
         {privacyNote}

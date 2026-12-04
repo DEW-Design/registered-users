@@ -885,7 +885,7 @@ export function ProjectTab({
               <div className="flex flex-col gap-5">
                 {owners.filter((o) => seesPeople || !o.affiliate).map((o, oi) => (
                   <div key={o.id} className={cx("flex flex-col gap-3", oi > 0 && "border-t border-secondary pt-5")}>
-                    <p className="text-sm font-medium text-primary">{ownerLabel(o) || "Individual / Person"}</p>
+                    <p className="text-sm font-medium text-primary">{ownerLabel(o) || "Unaffiliated individual"}</p>
                     {seesPeople &&
                       o.officers.filter(written).map((p) => (
                         <div key={p.id} className={cx(peopleStyle !== "card" && "border-t border-secondary pt-3")}>
@@ -902,7 +902,7 @@ export function ProjectTab({
                     // eslint-disable-next-line @next/next/no-img-element -- a local object URL picked in this session
                     <img src={d.dataOwnerOrgLogo.previewUrl} alt={`${d.dataOwnerOrgName} logo`} className="size-10 rounded-md border border-secondary object-contain" />
                   )}
-                  <p className="text-sm font-medium text-primary">{d.dataOwnerType === "organisation" ? d.dataOwnerOrgName : "Individual / Person"}</p>
+                  <p className="text-sm font-medium text-primary">{d.dataOwnerType === "organisation" ? d.dataOwnerOrgName : "Unaffiliated individual"}</p>
                 </div>
                 {!seesPeople ? null : hasContact ? (
                   d.dataOwnerContacts.map((contact, i) => {
@@ -1076,7 +1076,6 @@ export function ProjectTab({
                   rows={[
                     { label: "Indigenous Information Authority", value: culturalOf(r).authority },
                     { label: "IIA contact details", value: culturalOf(r).contact },
-                    { label: "Expectations data restrictions", value: expectationLabel(culturalOf(r).expectation) },
                     { label: "Justification", value: culturalOf(r).justification },
                   ]}
                 />

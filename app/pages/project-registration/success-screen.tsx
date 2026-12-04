@@ -10,14 +10,14 @@ import { FeaturedIcon } from "@/components/foundations/featured-icon/featured-ic
 // at the flow's own type sizes (it was 20px and 16px, with a full-width button, until 11 Nov 2026), then what can be done next as a plain list.
 // Sentence case throughout.
 const NEXT_STEPS = [
-    { icon: Download01, title: "Get a data template", description: "A spreadsheet set up for your kind of survey. Fill it in on your fieldwork, then bring it back here to upload." },
+    { icon: Download01, title: "Browse templates", description: "A spreadsheet set up for your kind of survey. Fill it in, then bring it back here to upload." },
     { icon: Upload01, title: "Upload your data", description: "Add your filled-in template to the project, and choose how it is shared as you go." },
     { icon: Database01, title: "Manage your data", description: "See your datasets, observations and monitoring activities in one place, and keep them up to date." },
     { icon: BarChart01, title: "Run reports", description: "Turn the project's data into a report to analyse, share or send to stakeholders." },
 ];
 
 // Two ways on, side by side (the designer, 1 Dec 2026: "project created, open project and view templates? ... i might want to start uploading data. for that i might need access to templates"): the project, and the templates a first upload starts from.
-export function SuccessScreen({ projectName, onGoToProject, onViewTemplates }: { projectName: string; onGoToProject: () => void; onViewTemplates: () => void }) {
+export function SuccessScreen({ projectName, onGoToProject, onUploadDataset, onViewTemplates }: { projectName: string; onGoToProject: () => void; onUploadDataset: () => void; onViewTemplates: () => void }) {
     return (
         <div className="flex w-full flex-col items-center gap-8 py-6">
             <div className="flex flex-col items-center gap-6 text-center">
@@ -34,8 +34,9 @@ export function SuccessScreen({ projectName, onGoToProject, onViewTemplates }: {
                     <Button iconTrailing={ArrowNarrowRight} color="primary" size="md" onClick={onGoToProject}>
                         Go to project
                     </Button>
-                    <Button iconTrailing={ArrowNarrowRight} color="secondary" size="md" onClick={onViewTemplates}>
-                        Browse templates
+                    {/* "Upload dataset" (the business, 3 Dec 2026: two ways into templates was confusing): it starts an upload. Browsing the templates is the first item below. */}
+                    <Button iconLeading={Upload01} color="secondary" size="md" onClick={onUploadDataset}>
+                        Upload dataset
                     </Button>
                 </div>
             </div>
@@ -47,7 +48,14 @@ export function SuccessScreen({ projectName, onGoToProject, onViewTemplates }: {
                         <li key={step.title} className="flex items-start gap-3">
                             <FeaturedIcon icon={step.icon} theme="modern" color="gray" size="md" className="shrink-0" />
                             <div className="flex flex-col gap-0.5">
-                                <p className="m-0 text-sm font-medium text-primary">{step.title}</p>
+                                {/* Browse templates is a way on, so its title is the link to the templates (it had been the secondary button above). */}
+                                {step.title === "Browse templates" ? (
+                                    <Button color="link-color" size="sm" className="w-max" onClick={onViewTemplates}>
+                                        {step.title}
+                                    </Button>
+                                ) : (
+                                    <p className="m-0 text-sm font-medium text-primary">{step.title}</p>
+                                )}
                                 <p className="m-0 text-sm text-balance text-tertiary">{step.description}</p>
                             </div>
                         </li>
