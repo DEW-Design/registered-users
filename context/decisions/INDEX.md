@@ -854,3 +854,5 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-01] A check guards every full-height screen root - `2026-12-01-38-a-check-guards-every-full-height-screen-root.md`
 - [2026-12-03] Business feedback on the project flow: the tranche 1 text changes, and the items still open - `2026-12-03-01-business-feedback-on-the-project-flow-tranche-1.md`
 - [2026-12-03] The project flow drawn in low fidelity for the BRD - `2026-12-03-02-the-project-flow-drawn-in-low-fidelity-for.md`
+- [2026-12-04] The dataset upload workflow and its validation in low fidelity - `2026-12-04-01-the-dataset-upload-workflow-and-its-validation-in.md`
+- [2026-12-04] Every record type viewed, edited and with Manage concepts open, in low fidelity - `2026-12-04-02-every-record-type-viewed-edited-and-with-manage.md`

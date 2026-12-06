@@ -229,11 +229,11 @@ export function Btn({ kind = "secondary", children }: { kind?: ButtonKind; child
   return <span className={"inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-medium " + cls}>{children}</span>;
 }
 
-/** The footer of a form: where the task ends. Back on the left, Save draft, then the primary action. */
+/** The footer of a form: where the task ends. Back on the left (not on the first section, where there is nothing to go back to), Save draft, then the primary action. */
 export function Footer({ back = true, primary = "Continue", draft = true }: { back?: boolean; primary?: string; draft?: boolean }) {
   return (
     <>
-      <span>{back ? <Btn kind="secondary">Back a step</Btn> : <Btn kind="text">Cancel</Btn>}</span>
+      <span>{back && <Btn kind="secondary">Back a step</Btn>}</span>
       <span className="flex gap-3">
         {draft && <Btn kind="secondary">Save draft</Btn>}
         <Btn kind="primary">{primary}</Btn>
@@ -273,7 +273,7 @@ export function Table({ heads, rows, widths }: { heads: string[]; rows: ReactNod
           {rows.map((r, ri) => (
             <tr key={ri} className="border-t border-gray-300">
               {r.map((c, ci) => (
-                <td key={ci} className={"px-4 py-3 align-top " + (ci === 0 ? "font-medium text-gray-950" : "text-gray-700")}>
+                <td key={ci} className={"px-4 py-3 align-top break-words " + (ci === 0 ? "font-medium text-gray-950" : "text-gray-700")}>
                   {c}
                 </td>
               ))}
@@ -310,6 +310,91 @@ export function Card({ title, children }: { title: string; children: ReactNode }
     <div className="flex flex-col rounded-lg border border-gray-300 px-5 py-4">
       <p className="m-0 pb-3 text-sm font-semibold text-gray-950">{title}</p>
       {children}
+    </div>
+  );
+}
+
+/** A small outlined word, for a status or a count (a status is a word and a border, not a colour). */
+export function Pill({ children, strong = false }: { children: ReactNode; strong?: boolean }) {
+  return <span className={"inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase " + (strong ? "border-gray-950 text-gray-950" : "border-gray-400 text-gray-700")}>{children}</span>;
+}
+
+/** Underline tabs: the current one has a black line under it. */
+export function Tabs({ items, active }: { items: string[]; active: string }) {
+  return (
+    <div className="flex gap-6 border-b border-gray-300">
+      {items.map((t) => (
+        <span key={t} className={"-mb-px border-b-2 px-1 py-3 text-sm " + (t === active ? "border-gray-950 font-semibold text-gray-950" : "border-transparent text-gray-600")}>
+          {t}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** The identity box of a record page: its eyebrow, its title and a row of labelled facts, with its actions at the right. */
+export function Hero({ eyebrow, title, facts, actions }: { eyebrow: string; title: string; facts: { label: string; value: ReactNode }[]; actions?: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-6 rounded-xl border border-gray-300 bg-gray-100 p-6">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="m-0 text-xs font-semibold tracking-wide text-gray-500 uppercase">{eyebrow}</p>
+          <p className="m-0 text-2xl font-semibold text-gray-950">{title}</p>
+        </div>
+        <div className="flex gap-8">
+          {facts.map((f) => (
+            <div key={f.label} className="flex flex-col gap-1">
+              <p className="m-0 text-xs font-semibold tracking-wide text-gray-500 uppercase">{f.label}</p>
+              <div className="text-sm text-gray-950">{f.value}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+/** A progress bar: a black fill on a grey track, and the percentage under it. */
+export function Bar({ pct, left }: { pct: number; left?: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="h-2 overflow-hidden rounded-full bg-gray-200">
+        <div className="h-full rounded-full bg-gray-950" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="flex justify-between text-xs text-gray-600">
+        <span>{left}</span>
+        <span>{pct}%</span>
+      </div>
+    </div>
+  );
+}
+
+export type StageState = "done" | "now" | "flag" | "todo";
+/** One stage of a run: a circle that says where it is (ticked, current, needs attention, not started), its name and what it did. */
+export function Stage({ n, state, label, detail }: { n: number; state: StageState; label: string; detail: string }) {
+  const ring = state === "done" ? "border-gray-950 bg-gray-950 text-white" : state === "now" ? "border-gray-950 text-gray-950" : state === "flag" ? "border-gray-950 text-gray-950" : "border-gray-300 text-gray-400";
+  return (
+    <div className="flex gap-3">
+      <span className={"flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium " + ring}>{state === "done" ? <Tick /> : state === "flag" ? "!" : n}</span>
+      <div className="flex flex-col gap-0.5">
+        <p className={"m-0 text-sm " + (state === "todo" ? "text-gray-500" : "font-semibold text-gray-950")}>{label}</p>
+        <p className={"m-0 text-sm " + (state === "todo" ? "text-gray-400" : "text-gray-600")}>{detail}</p>
+      </div>
+    </div>
+  );
+}
+
+/** A problem a run found: what it is, what to do, and where in the file. */
+export function Problem({ title, fix, where }: { title: string; fix: string; where?: string }) {
+  return (
+    <div className="flex gap-3">
+      <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-gray-950 text-xs font-semibold text-gray-950">!</span>
+      <div className="flex flex-col gap-1">
+        <p className="m-0 text-sm font-semibold text-gray-950">{title}</p>
+        <p className="m-0 text-sm text-gray-700">{fix}</p>
+        {where && <p className="m-0 text-xs text-gray-500">{where}</p>}
+      </div>
     </div>
   );
 }

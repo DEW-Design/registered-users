@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { COLLECTION_METHOD_OPTIONS_V2, EMBARGO_TYPE_OPTIONS, formatEmbargoDuration } from "@/app/pages/project-registration/data";
 import { sectionMeta, STEP_TITLES, type SectionId } from "@/app/pages/project-registration/option-2/sections";
 import { firstNationsOptions } from "@/app/pages/_shared/dataset-upload/dataset-data";
-import { Area, Btn, Card, Check, Field, Footer, Frame, Group, Link, Nested, Notice, PageCard, Pair, Placeholder, Radio, Row, SectionHead, Summary, Table } from "./lofi";
+import { UploadScreens } from "./dataset-screens";
+import { RecordScreens } from "./record-screens";
+import { Area, Btn, Card, Check, Field, Footer, Frame, Group, Link, Nested, Notice, PageCard, Pair, Placeholder, Radio, Row, SectionHead, Summary } from "./lofi";
 
 // LAB, not product (CONTRACTS 5.4). The registered user's project flow, drawn in the low fidelity style (see lofi.tsx): Add Project from its first section to the project being created, then the first dataset upload.
 // The words are the live flow's, as of 3 Dec 2026: the section titles, the method list, the embargo types and the First Nations options are read from the app's own data, so they cannot drift; the labels and lines
@@ -333,106 +335,10 @@ export function Screens() {
         </PageCard>
       </Frame>
 
-      {/* ---------- Upload a dataset ---------- */}
-      <Frame id="upload-files" number={12} title="Upload dataset: Upload files" note="Bush Assessment Method (BAM) chosen">
-        <PageCard
-          title="Upload dataset"
-          steps={[{ items: [{ label: "Upload files" }, { label: "Data upload acknowledgement" }] }]}
-          current={1}
-          footer={<Footer back={false} draft={false} primary="Continue" />}
-        >
-          <SectionHead eyebrow="Coorong Wetlands Bird Monitoring - Step 1 of 2" title="Upload files" description="Download your template, fill it in out in the field, then come back and upload it here." />
-          <Row label="Dataset files" required description="One filled-in template for each methodology you collected data with.">
-            <Notice title="Methodologies this project accepts">Your data needs to be in one of our templates so we can read it. Choose your methodology below and we&apos;ll give you the right one to take into the field.</Notice>
-            <Group>
-              <p className="m-0 text-sm font-semibold text-gray-950">1  What are you uploading today?</p>
-              <p className="m-0 text-sm text-gray-600">How you collected this data. It decides which template you need.</p>
-              <Field value="Bush Assessment Method (BAM)" icon="chevron" wide />
-              <p className="m-0 text-sm font-semibold text-gray-950">2  Here&apos;s your template</p>
-              <p className="m-0 text-sm text-gray-600">Download it, fill in your survey data, then come back here to upload it.</p>
-              <div className="flex items-center justify-between rounded-lg border border-gray-300 px-4 py-3">
-                <div className="flex flex-col gap-0.5">
-                  <p className="m-0 text-sm font-semibold text-gray-950">Bushland Assessment Method (BAM) Template</p>
-                  <p className="m-0 text-sm text-gray-600">A structured approach to assess bushland condition, including vegetation.</p>
-                </div>
-                <Btn>Download</Btn>
-              </div>
-              <p className="m-0 text-sm font-semibold text-gray-950">3  All filled in? Upload it here</p>
-              <div className="flex h-24 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-400 text-sm text-gray-600">
-                <span>
-                  <Link>Click to upload</Link> or drag and drop here
-                </span>
-                <span className="text-xs">Excel files only (.xls or .xlsx)</span>
-              </div>
-            </Group>
-            <Link>+ Upload another template</Link>
-          </Row>
-        </PageCard>
-      </Frame>
+      <UploadScreens />
 
-      <Frame id="upload-acknowledgement" number={13} title="Upload dataset: Data upload acknowledgement" note="The project has restrictions; the dataset adds none">
-        <AcknowledgementCard own={false} />
-      </Frame>
-
-      <Frame id="upload-acknowledgement-own" number={14} title="Upload dataset: Data upload acknowledgement" note="The dataset has additional sensitivities">
-        <AcknowledgementCard own />
-      </Frame>
+      {/* ---------- Records: every kind and type, viewed, edited, and with Manage concepts open ---------- */}
+      <RecordScreens start={24} />
     </>
-  );
-}
-
-function AcknowledgementCard({ own }: { own: boolean }) {
-  return (
-    <PageCard
-      title="Upload dataset"
-      steps={[{ items: [{ label: "Upload files" }, { label: "Data upload acknowledgement" }] }]}
-      current={2}
-      footer={<Footer back draft={false} primary="Confirm and upload" />}
-    >
-      <SectionHead eyebrow="Coorong Wetlands Bird Monitoring - Step 2 of 2" title="Data upload acknowledgement" description="Before uploading, you must confirm the classification and clearance details of this dataset." />
-      <div className="mb-6">
-        <Notice kind="warning" title="This project has restrictions">
-          This project already has the restrictions listed below that will apply to your dataset. Tell us if you have any other dataset-specific sensitivities.
-        </Notice>
-      </div>
-      <Row label="Data licence" required description="The default for BioData SA data.">
-        <Notice title="Data will be delivered under the department's CC-BY licence." />
-        <Check on label="CC-BY (Attribution Required)" />
-      </Row>
-      <Row label="Privacy and restriction" required description="Check the restrictions this dataset will be under.">
-        <Radio on={!own} label="This dataset has no additional restrictions">
-          <Nested>
-            <div className="flex flex-col gap-2">
-              <p className="m-0 text-sm font-semibold text-gray-950">Project restrictions</p>
-              <Table
-                heads={["Restriction", "Details", "Expected treatment"]}
-                widths={["26%", "38%", "36%"]}
-                rows={[
-                  ["Embargo", "Pending publication - until 03/12/2027", "Hidden from public distribution"],
-                  ["Species", "Southern Brown Bandicoot (Location (coordinates))", "Decided by a BioData Admin after review"],
-                ]}
-              />
-            </div>
-          </Nested>
-        </Radio>
-        <Radio on={own} label="This dataset has additional sensitivities" hint="Tell us which additional sensitivities apply to this dataset.">
-          {own && (
-            <Nested>
-              <p className="m-0 text-sm font-medium text-gray-700">Kinds of restriction</p>
-              <Check label="Embargo" hint="Temporarily hide this dataset from public distribution until a specified date" />
-              <Check label="Species" hint="Some of the species recorded in this dataset are sensitive." />
-              <Check label="Other restrictions" />
-              <p className="m-0 text-sm font-medium text-gray-700 underline underline-offset-2">First Nations considerations</p>
-              {firstNationsOptions.map((o) => (
-                <Radio key={o.id} on={o.id === "none"} label={o.label} />
-              ))}
-            </Nested>
-          )}
-        </Radio>
-        <div className="mt-2 border-t border-gray-300 pt-6">
-          <Check label="I confirm that I have reviewed the data licence, sensitivities and restrictions for this dataset and have read the BioData SA terms and conditions." />
-        </div>
-      </Row>
-    </PageCard>
   );
 }

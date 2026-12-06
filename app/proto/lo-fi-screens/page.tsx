@@ -2,6 +2,7 @@
 
 import { Inter } from "next/font/google";
 import { Screens } from "./screens";
+import { recordFrames } from "./record-screens";
 
 // The wireframe is set in Inter (the designer, 3 Dec 2026: "Change font to inter"). Loaded here, for this lab only: the app's own faces (Barlow for the product, Geist for the docs) are not touched.
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
@@ -10,22 +11,32 @@ const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], 
 // this low fidelity ... the intention is to pass on screenshots to the business team to add to the BRD"). Each screen is one frame, 1440 wide, with a number and a name above it: screenshot a frame (its own element, not the page) and the
 // caption is not in the picture. The style is the Figma wireframe's (see lofi.tsx); the words are the live flow's (see screens.tsx).
 
-const INDEX: { id: string; title: string }[] = [
-  { id: "project-overview", title: "Add Project: Project overview" },
-  { id: "project-contacts", title: "Add Project: Project contacts, organisation" },
-  { id: "project-contacts-individual", title: "Add Project: Project contacts, unaffiliated individual" },
-  { id: "geographic-extent", title: "Add Project: Geographic extent" },
-  { id: "methodology", title: "Add Project: Data collection methodology" },
-  { id: "distribution-none", title: "Add Project: Data distribution, no sensitivities" },
-  { id: "distribution-yes", title: "Add Project: Data distribution, sensitivities" },
-  { id: "first-nations-authorised", title: "Add Project: First Nations, Authorised Open Data" },
-  { id: "first-nations-restricted", title: "Add Project: First Nations, IIA approved restriction" },
-  { id: "review", title: "Add Project: Review and create" },
-  { id: "project-created", title: "Add Project: Project created" },
-  { id: "upload-files", title: "Upload dataset: Upload files" },
-  { id: "upload-acknowledgement", title: "Upload dataset: Acknowledgement, no additional restrictions" },
-  { id: "upload-acknowledgement-own", title: "Upload dataset: Acknowledgement, additional sensitivities" },
+const GROUPED: { group: string; id: string; title: string }[] = [
+  { group: "Add Project", id: "project-overview", title: "Add Project: Project overview" },
+  { group: "Add Project", id: "project-contacts", title: "Add Project: Project contacts, organisation" },
+  { group: "Add Project", id: "project-contacts-individual", title: "Add Project: Project contacts, unaffiliated individual" },
+  { group: "Add Project", id: "geographic-extent", title: "Add Project: Geographic extent" },
+  { group: "Add Project", id: "methodology", title: "Add Project: Data collection methodology" },
+  { group: "Add Project", id: "distribution-none", title: "Add Project: Data distribution, no sensitivities" },
+  { group: "Add Project", id: "distribution-yes", title: "Add Project: Data distribution, sensitivities" },
+  { group: "Add Project", id: "first-nations-authorised", title: "Add Project: First Nations, Authorised Open Data" },
+  { group: "Add Project", id: "first-nations-restricted", title: "Add Project: First Nations, IIA approved restriction" },
+  { group: "Add Project", id: "review", title: "Add Project: Review and create" },
+  { group: "Add Project", id: "project-created", title: "Add Project: Project created" },
+  { group: "Upload dataset", id: "choose-project", title: "Upload dataset: Choose the project" },
+  { group: "Upload dataset", id: "upload-choose", title: "Upload dataset: Upload files, choose what you are uploading" },
+  { group: "Upload dataset", id: "upload-files", title: "Upload dataset: Upload files, template ready" },
+  { group: "Upload dataset", id: "upload-file-added", title: "Upload dataset: Upload files, file added" },
+  { group: "Upload dataset", id: "upload-acknowledgement", title: "Upload dataset: Acknowledgement, no additional restrictions" },
+  { group: "Upload dataset", id: "upload-acknowledgement-own", title: "Upload dataset: Acknowledgement, additional sensitivities" },
+  { group: "Upload dataset", id: "upload-accepted", title: "Upload dataset: Upload accepted" },
+  { group: "Upload validation", id: "validation-running", title: "Upload validation: Running" },
+  { group: "Upload validation", id: "validation-success", title: "Upload validation: Successful" },
+  { group: "Upload validation", id: "validation-partial", title: "Upload validation: Partly successful" },
+  { group: "Upload validation", id: "validation-failure", title: "Upload validation: Failed" },
+  { group: "Upload validation", id: "datasets-tab", title: "Upload validation: Datasets tab" },
 ];
+const INDEX = [...GROUPED, ...recordFrames()];
 
 export default function LoFiScreens() {
   return (
@@ -35,17 +46,26 @@ export default function LoFiScreens() {
           <p className="m-0 text-xs font-semibold tracking-wide text-gray-600 uppercase">Lab, not product</p>
           <h1 className="m-0 text-2xl font-semibold text-gray-950">Project flow, low fidelity</h1>
           <p className="m-0 max-w-[760px] text-sm text-gray-700">
-            The registered user&apos;s flow from Add Project to the first dataset upload, drawn in the low fidelity style, for the BRD. Wording is the live flow&apos;s as of 3 Dec 2026. Fourteen screens; each frame can be screenshotted on its own.
+            The registered user&apos;s flow from Add Project, through the dataset upload, to the validation of the file (running, successful, partly successful, failed), drawn in the low fidelity style, for the BRD. Wording is the live flow&apos;s as of 3 Dec 2026. Seventy-one screens: Add Project, the dataset upload and its validation in four states, then every kind and type of record (ten events, two occurrences, four observations) viewed, edited and with Manage concepts open; each frame can be screenshotted on its own.
           </p>
-          <ol className="m-0 grid list-none grid-cols-2 gap-x-10 gap-y-1 p-0 text-sm">
-            {INDEX.map((s, i) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`} className="text-gray-950 underline underline-offset-2">
-                  {String(i + 1).padStart(2, "0")}  {s.title}
-                </a>
-              </li>
+          <div className="grid grid-cols-3 gap-x-10 gap-y-6">
+            {[...new Set(INDEX.map((s) => s.group))].map((g) => (
+              <div key={g} className="flex flex-col gap-1">
+                <p className="m-0 text-xs font-semibold tracking-wide text-gray-600 uppercase">{g}</p>
+                <ol className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+                  {INDEX.map((s, i) =>
+                    s.group === g ? (
+                      <li key={s.id}>
+                        <a href={`#${s.id}`} className="text-gray-950 underline underline-offset-2">
+                          {String(i + 1).padStart(2, "0")}  {s.title}
+                        </a>
+                      </li>
+                    ) : null,
+                  )}
+                </ol>
+              </div>
             ))}
-          </ol>
+          </div>
         </header>
         <Screens />
       </div>
