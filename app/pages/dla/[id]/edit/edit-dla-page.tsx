@@ -31,11 +31,11 @@ function EditDla() {
 
   // The Edit action only renders in the UI while `isDlaEditable` (dla-detail.tsx) - this is the
   // same check applied to the route itself, so a direct visit to an Approved/Active request's own
-  // edit URL can't do what the missing button already refuses to offer (an access level, once
-  // granted, can't change in place - see dla-data.ts's own `isDlaEditable`).
+  // edit URL can't do what the missing button already refuses to offer (a decided request can't
+  // change in place - see dla-data.ts's own `isDlaEditable`).
   useEffect(() => {
     if (dla && !isDlaEditable(dla.status)) {
-      toast.warning("This request can't be edited anymore", { description: "Its access level has already been decided. Submit a new request for a different level." });
+      toast.warning("This request can't be edited anymore", { description: "It has already been decided. Submit a new request instead." });
       router.replace(detailHref);
     }
   }, [dla, detailHref, router]);

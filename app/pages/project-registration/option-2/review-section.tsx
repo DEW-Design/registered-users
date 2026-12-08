@@ -23,11 +23,12 @@ const formatDate = (d: DateValue | null) => (d ? d.toDate(getLocalTimeZone()).to
 
 // One answer: the record pages' own label and value row (`RecordRow`, as the file facts card in the Datasets step uses), with the way back to
 // its section at the end of the value. It was a hand-built row with an uppercase label until 11 Nov 2026.
-function SummaryRow({ label, value, onEdit }: { label: string; value?: string; onEdit: () => void }) {
+/** One answer and its Edit button. `full` shows the whole answer (a review of a long free-text answer, the DLA's purpose); by default it is cut at two lines, as Add Project's review has it. */
+export function SummaryRow({ label, value, onEdit, full = false }: { label: string; value?: string; onEdit: () => void; full?: boolean }) {
   return (
     <RecordRow label={label}>
       <div className="flex items-start justify-between gap-4">
-        {value ? <p className="m-0 line-clamp-2 min-w-0 text-balance">{value}</p> : <p className="m-0 text-quaternary">Not provided</p>}
+        {value ? <p className={cx("m-0 min-w-0 text-balance", !full && "line-clamp-2")}>{value}</p> : <p className="m-0 text-quaternary">Not provided</p>}
         <ButtonUtility color="tertiary" size="xs" icon={Edit05} tooltip={`Edit ${label.toLowerCase()}`} aria-label={`Edit ${label}`} onClick={onEdit} className="-my-1 shrink-0" />
       </div>
     </RecordRow>
@@ -35,7 +36,7 @@ function SummaryRow({ label, value, onEdit }: { label: string; value?: string; o
 }
 
 // A step's answers: a bordered card of rows under the step's name, as a record page's tab panel is.
-function StepCard({ title, children }: { title: string; children: React.ReactNode }) {
+export function StepCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
       <p className="m-0 text-sm font-semibold text-primary">{title}</p>

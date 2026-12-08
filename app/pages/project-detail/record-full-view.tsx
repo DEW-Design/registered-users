@@ -82,6 +82,7 @@ import {
   useDeleteRecord,
 } from "./record-panel";
 import { SectionFieldsMenu } from "./visibility-panel";
+import { RecordExtrasSlot } from "./record-extras";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { kindShape } from "@/app/pages/_shared/record-shapes";
 import { RecordMap } from "./record-map";
@@ -649,6 +650,8 @@ export function RecordFullView({
               {record.locationNote}
             </p>
           )}
+
+          <RecordExtrasSlot record={record} />
 
           {(() => {
             const visible = record.sections.filter((sec) =>

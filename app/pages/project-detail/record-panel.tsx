@@ -12,8 +12,28 @@
 // - Fields carry notes (flags, comments, files), read here; on hover an edit icon opens that field in
 //   the full view's edit mode, where notes are added (field-notes.tsx).
 
-import { useEffect, useRef, useState, type FC, type Key as ReactKey } from "react";
-import { ChevronDown, ChevronDownDouble, ChevronRight, ChevronUpDouble, Edit05, Flag01, InfoCircle, Maximize02, MessageSquare01, Minimize02, Paperclip, Plus, Trash01 } from "@untitledui/icons";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FC,
+  type Key as ReactKey,
+} from "react";
+import {
+  ChevronDown,
+  ChevronDownDouble,
+  ChevronRight,
+  ChevronUpDouble,
+  Edit05,
+  Flag01,
+  InfoCircle,
+  Maximize02,
+  MessageSquare01,
+  Minimize02,
+  Paperclip,
+  Plus,
+  Trash01,
+} from "@untitledui/icons";
 import { Accordion } from "@/components/base/accordion/accordion";
 import { Button } from "@/components/base/buttons/button";
 import { cx } from "@/utils/cx";
@@ -25,7 +45,12 @@ import { SpeciesPhoto } from "@/app/pages/_shared/map-search/species-photo";
 import { LocationDetailsTable } from "@/app/pages/_shared/location-details-table";
 import { useEditStore } from "./edit-store";
 import { ProjectCrumb, RecordIcon, recordIcon } from "./record-inspector";
-import { EventShape, ObservationShape, OccurrenceShape, typeLabel } from "@/app/pages/_shared/record-shapes";
+import {
+  EventShape,
+  ObservationShape,
+  OccurrenceShape,
+  typeLabel,
+} from "@/app/pages/_shared/record-shapes";
 import { RecordQuickActions } from "./record-quick-actions";
 import {
   EMPTY_VALUES,
@@ -41,7 +66,11 @@ import { RecordHeaderMeta } from "./record-header-meta";
 import { SiteScoresSection } from "./site-scores-section";
 import { flashElement } from "./flash";
 import { useShowSavedChanges } from "./record-changes";
-import { inheritanceSource, nameSubline, type ChildOption } from "./record-rules";
+import {
+  inheritanceSource,
+  nameSubline,
+  type ChildOption,
+} from "./record-rules";
 import { InheritedMarker } from "./inherited-section";
 import {
   type MetaSection,
@@ -50,6 +79,18 @@ import {
 } from "./survey-data";
 import { FieldRow, NOTE_MARK, NOTE_TONE } from "./field-notes";
 import { TrapEntryView } from "./trap-effort";
+import { PropertyContacts } from "./property-contacts";
+import { ManagementEvents } from "./management-events";
+import { MonitoringPurposes } from "./monitoring-purposes";
+import { PulledSpecies, SpeciesList } from "./species-list";
+import { RedAlertWeedsTable } from "./red-alert-weeds";
+import { PlantDiversityTable } from "./plant-diversity";
+import { VisitFigure, VisitTable } from "./visit-tables";
+import { RecordExtrasSlot } from "./record-extras";
+import {
+  ReviewerChoiceSwitch,
+  useChosenSection,
+} from "@/app/_prototype-tools/reviewer-choice";
 import {
   LANDSCAPE_SCORE_LABEL,
   LandscapeScoreLink,
@@ -81,7 +122,7 @@ const iconButton =
  */
 export function SectionFields({
   record,
-  section,
+  section: sectionProp,
   showMap = true,
   labelWidth,
   onEditField,
@@ -96,6 +137,8 @@ export function SectionFields({
   hiddenOverride?: Set<string>;
 }) {
   const { canEdit, saveRecord } = useEditStore();
+  // A section a reviewer can choose a version of is shown with the rows of the chosen one (app/_prototype-tools/reviewer-choice.tsx).
+  const section = useChosenSection(sectionProp);
   const notes = useFieldNotes();
   const saved = useHiddenFields(record.id, record);
   const hidden = hiddenOverride ?? saved;
@@ -147,12 +190,18 @@ export function SectionFields({
   ));
   return (
     <div className="flex flex-col gap-3">
+      {section.reviewerChoice && <ReviewerChoiceSwitch section={section} />}
       {section.withMap && (
         // Coordinates on the left and the map on the right, as the expanded record has them (the map in its side column; the designer, 20 Nov 2026: "Location info needs
         // to have coordinates on the left and map on the right. Inconsistency logged."). Where the panel is narrow the map goes above, as it did. The table belongs to
         // Location details, so the row's divider sits under both columns.
         <div className="@container">
-          <div className={cx("grid gap-3 border-b border-secondary pb-3", showMap && "@3xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]")}>
+          <div
+            className={cx(
+              "grid gap-3 border-b border-secondary pb-3",
+              showMap && "@3xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]",
+            )}
+          >
             <div className="flex flex-col gap-2">
               <FieldRow
                 recordId={record.id}
@@ -179,11 +228,18 @@ export function SectionFields({
                 divider={false}
               />
               {/* A restricted record shows no coordinates, rounded or not: only its block on the map. */}
-              {!record.locationNote && <LocationDetailsTable lat={lat} lon={lon} />}
+              {!record.locationNote && (
+                <LocationDetailsTable lat={lat} lon={lon} />
+              )}
             </div>
             {showMap && (
               <div className="order-first @3xl:order-last">
-                <RecordMap record={record} lat={lat} lon={lon} className="h-40 @3xl:h-full @3xl:min-h-40" />
+                <RecordMap
+                  record={record}
+                  lat={lat}
+                  lon={lon}
+                  className="h-40 @3xl:h-full @3xl:min-h-40"
+                />
               </div>
             )}
           </div>
@@ -337,9 +393,61 @@ export function SectionFields({
                       recordId={record.id}
                       fieldKey={`${section.id}:${row.label}`}
                       label={row.label}
+                      stacked={
+                        fieldTypeOf(row) === "redAlertWeeds" ||
+                        fieldTypeOf(row) === "plantDiversity" ||
+                        fieldTypeOf(row) === "visitTable"
+                      }
                       value={
-                        fieldTypeOf(row) === "codes" &&
-                        !EMPTY_VALUES.has(row.value) ? (
+                        fieldTypeOf(row) === "visitTable" ? (
+                          <VisitTable table={row.value} visitId={record.id} />
+                        ) : fieldTypeOf(row) === "visitFigure" ? (
+                          <VisitFigure figure={row.value} visitId={record.id} />
+                        ) : fieldTypeOf(row) === "plantDiversity" ? (
+                          <PlantDiversityTable visitId={record.id} />
+                        ) : fieldTypeOf(row) === "redAlertWeeds" ? (
+                          <RedAlertWeedsTable visitId={record.id} />
+                        ) : fieldTypeOf(row) === "pulledSpecies" ? (
+                          <PulledSpecies
+                            dominance={row.value}
+                            visitId={record.id}
+                          />
+                        ) : fieldTypeOf(row) === "speciesList" ? (
+                          <SpeciesList
+                            value={row.value}
+                            visitId={record.id}
+                            label={row.label}
+                          />
+                        ) : fieldTypeOf(row) === "purposes" ? (
+                          <MonitoringPurposes value={row.value} />
+                        ) : fieldTypeOf(row) === "events" ? (
+                          <ManagementEvents value={row.value} />
+                        ) : fieldTypeOf(row) === "contacts" ? (
+                          <PropertyContacts
+                            value={row.value}
+                            onChange={
+                              canEdit
+                                ? (v) =>
+                                    saveRecord({
+                                      ...record,
+                                      sections: record.sections.map((x) =>
+                                        x.id === section.id
+                                          ? {
+                                              ...x,
+                                              rows: x.rows?.map((r) =>
+                                                r.label === row.label
+                                                  ? { ...r, value: v }
+                                                  : r,
+                                              ),
+                                            }
+                                          : x,
+                                      ),
+                                    })
+                                : undefined
+                            }
+                          />
+                        ) : fieldTypeOf(row) === "codes" &&
+                          !EMPTY_VALUES.has(row.value) ? (
                           <span className="whitespace-pre-line">
                             {displayValue(row, section.rows)}
                           </span>
@@ -506,12 +614,15 @@ export function Path({
   );
 }
 
-const KIND_MENU: { kind: RecordKind; label: string; icon: FC<{ className?: string }> }[] =
-  [
-    { kind: "event", label: "Events", icon: EventShape },
-    { kind: "occurrence", label: "Occurrences", icon: OccurrenceShape },
-    { kind: "observation", label: "Observations", icon: ObservationShape },
-  ];
+const KIND_MENU: {
+  kind: RecordKind;
+  label: string;
+  icon: FC<{ className?: string }>;
+}[] = [
+  { kind: "event", label: "Events", icon: EventShape },
+  { kind: "occurrence", label: "Occurrences", icon: OccurrenceShape },
+  { kind: "observation", label: "Observations", icon: ObservationShape },
+];
 
 /**
  * Add a record inside this one: one button, one menu. The types are listed under Events, Occurrences and
@@ -536,7 +647,13 @@ export function AddRecordMenu({
   if (kinds.length === 0) return null;
   return (
     <Dropdown.Root>
-      <Button color={color} size={size} iconLeading={Plus} iconTrailing={ChevronDown} className={className}>
+      <Button
+        color={color}
+        size={size}
+        iconLeading={Plus}
+        iconTrailing={ChevronDown}
+        className={className}
+      >
         {label}
       </Button>
       <Dropdown.Popover placement="bottom end" className="w-56">
@@ -658,7 +775,8 @@ export function useDeleteRecord(
   const subtree = record ? store.subtreeOf(record.id) : [];
   const inner = subtree.length - 1;
   const modal = record ? (
-    <DestructiveModal confirmIcon={Trash01}
+    <DestructiveModal
+      confirmIcon={Trash01}
       isOpen={open}
       onOpenChange={setOpen}
       title={`Delete ${record.name}?`}
@@ -706,7 +824,9 @@ export function RecordPanel({
   const notesAll = useFieldNotes();
   // Where an inherited section's values come from ("Transect TR00501"), for the marker in its title.
   const inheritedFrom = (sectionId: string) => {
-    const src = record ? inheritanceSource(sectionId, record, store.recordById) : undefined;
+    const src = record
+      ? inheritanceSource(sectionId, record, store.recordById)
+      : undefined;
     return src ? `${src.type} ${src.code}` : "";
   };
   // The first section starts open, so a record shows its details without a click (designer, 23 Oct 2026).
@@ -742,7 +862,9 @@ export function RecordPanel({
   }, [focusField, record]);
 
   // After a Save (the panel's editor hands back to this view): open the sections the change is in, scroll to it and hold the highlight.
-  useShowSavedChanges(record?.id, rootRef, (cards) => setOpenSections((o) => new Set([...o, ...cards])));
+  useShowSavedChanges(record?.id, rootRef, (cards) =>
+    setOpenSections((o) => new Set([...o, ...cards])),
+  );
 
   if (!record) {
     return (
@@ -768,9 +890,9 @@ export function RecordPanel({
           </div>
           <RecordQuickActions record={null} onAdd={(o) => onAdd(null, o)} />
           <p className="text-sm text-tertiary">
-            {store.records.length} records. Pick a record in the tree or the table to see its details.
+            {store.records.length} records. Pick a record in the tree or the
+            table to see its details.
           </p>
-
         </div>
       </div>
     );
@@ -818,8 +940,24 @@ export function RecordPanel({
                   </span>
                 </span>
               </p>
-              <h2 className={cx("text-xl font-semibold text-balance text-primary", record.scientificName === record.name && "italic")}>{record.name}</h2>
-              {nameSubline(record) && <p className={cx("text-sm text-tertiary", nameSubline(record)?.italic && "italic")}>{nameSubline(record)?.text}</p>}
+              <h2
+                className={cx(
+                  "text-xl font-semibold text-balance text-primary",
+                  record.scientificName === record.name && "italic",
+                )}
+              >
+                {record.name}
+              </h2>
+              {nameSubline(record) && (
+                <p
+                  className={cx(
+                    "text-sm text-tertiary",
+                    nameSubline(record)?.italic && "italic",
+                  )}
+                >
+                  {nameSubline(record)?.text}
+                </p>
+              )}
               <div className="pt-1">
                 <RecordHeaderMeta record={record} />
               </div>
@@ -842,6 +980,8 @@ export function RecordPanel({
             {record.locationNote}
           </p>
         )}
+
+        <RecordExtrasSlot record={record} />
 
         <div className="flex flex-col">
           <div className="flex items-center justify-between py-1.5 pl-0.5">
@@ -874,7 +1014,9 @@ export function RecordPanel({
               title: (
                 <span className="inline-flex flex-wrap items-center gap-x-3">
                   <SectionTitle record={record} section={section} />
-                  {record.inherits?.includes(section.id) && <InheritedMarker from={inheritedFrom(section.id)} />}
+                  {record.inherits?.includes(section.id) && (
+                    <InheritedMarker from={inheritedFrom(section.id)} />
+                  )}
                 </span>
               ),
               content: (
@@ -895,7 +1037,6 @@ export function RecordPanel({
             }))}
           />
         </div>
-
       </div>
       {del.modal}
     </div>

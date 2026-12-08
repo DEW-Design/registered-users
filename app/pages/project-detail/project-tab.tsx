@@ -33,7 +33,7 @@ import { conceptLabel, conceptValueLabel } from "@/app/pages/project-registratio
 import { usePermitNumbers } from "@/app/pages/_shared/dataset-upload/permit-numbers";
 import { drawnShapeLine } from "@/app/pages/_shared/map-search/draw-tool-buttons";
 import { geoExtentSummary } from "@/app/pages/project-registration/geo-extent-picker";
-import { OFFERED_RESTRICTION_TYPES, RESTRICTION_TYPE_META } from "@/app/pages/project-registration/step-3-privacy-restrictions";
+import { RESTRICTION_TYPE_META } from "@/app/pages/project-registration/step-3-privacy-restrictions";
 import { allRecordsOf, culturalOf, isGeoExtentComplete, ownerGroupsOf, ownerLabel, type RestrictionTypeKey } from "@/app/pages/project-registration/types";
 import { expectationLabel } from "@/app/pages/project-registration/restriction-fields";
 import { cx } from "@/utils/cx";
@@ -43,6 +43,7 @@ import { OwnersSummary, Label, contactsNote, ownersAndPeople, useSeesContacts } 
 import { Chip, ExtentBlock, FoldedChapter, MethodologyBlock, Peek, PermitNumbersBlock, RestrictionRow, TaxonBlock } from "./overview-blocks";
 import { contentOf } from "./overview-content";
 import { sectionMeta } from "@/app/pages/project-registration/option-2/sections";
+import { shownRestrictionKinds } from "@/app/pages/project-registration/option-2/form-sections";
 import { CARD_TITLES, InlineCardEditor, ProjectCardDrawer, cardMissing, contactRole, roleLabel, type ProjectCardId } from "./project-edit";
 
 export function formatDay(d: DateValue | null): string {
@@ -529,7 +530,9 @@ export function OnThisPage({ items, onBeforeGo }: { items: TocItem[]; /** Called
 
 /** Whether the project still has a kind of restriction it does not carry: the one test behind "Add restriction", on this tab and in the header's Add menu. */
 export function hasRestrictionToAdd(restrictions: { hasRestrictions: boolean; enabledTypes: Set<RestrictionTypeKey> }): boolean {
-  return OFFERED_RESTRICTION_TYPES.some((m) => !(restrictions.hasRestrictions && restrictions.enabledTypes.has(m.key)));
+  // What the add card can add: the kinds Add Project offers, and cultural sensitivities through its First Nations question.
+  const addable: RestrictionTypeKey[] = [...shownRestrictionKinds(new Set()).map((m) => m.key), "cultural"];
+  return addable.some((key) => !(restrictions.hasRestrictions && restrictions.enabledTypes.has(key)));
 }
 
 /** What the page can ask of the Overview from outside it (the header's Add menu, CONTRACTS 3.5). */
@@ -653,7 +656,8 @@ export function ProjectTab({
   const removeType = (key: RestrictionTypeKey) => {
     const enabledTypes = new Set(r.enabledTypes);
     enabledTypes.delete(key);
-    saveProject({ ...project, restrictions: { ...r, enabledTypes, hasRestrictions: enabledTypes.size > 0 } });
+    // Removing cultural sensitivities also takes back the First Nations answer that added it, and removing species takes its species with it, so adding either again starts empty, as unticking does on Add Project.
+    saveProject({ ...project, restrictions: { ...r, enabledTypes, hasRestrictions: enabledTypes.size > 0, ...(key === "cultural" ? { firstNations: "none" as const } : {}), ...(key === "species" ? { species: [], speciesOfConcern: [], speciesCovered: null } : {}) } });
     toast.success(`${CARD_TITLES[key]} removed`, { description: "Changes are kept for this session only. This preview has no backend." });
   };
 
@@ -1074,8 +1078,7 @@ export function ProjectTab({
               {m.key === "cultural" && (
                 <Rows
                   rows={[
-                    { label: "Indigenous Information Authority", value: culturalOf(r).authority },
-                    { label: "IIA contact details", value: culturalOf(r).contact },
+                    { label: "Indigenous Information Authority (IIA)", value: culturalOf(r).authority },
                     { label: "Justification", value: culturalOf(r).justification },
                   ]}
                 />

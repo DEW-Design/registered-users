@@ -398,8 +398,7 @@ export function missingFields(id: SectionId, s: FormState, version: FormVersion 
       if (firstNationsOf(r) === "authorised" && blank(r.iiaReference ?? "")) out.push("Indigenous Information Authority (IIA) name");
       if (firstNationsOf(r) === "restricted") {
         const cu = culturalOf(r);
-        if (blank(cu.authority)) out.push("Indigenous Information Authority");
-        if (blank(cu.contact)) out.push("IIA contact details");
+        if (blank(cu.authority)) out.push("Indigenous Information Authority (IIA)");
         if (blank(cu.justification)) out.push("Justification for the First Nations restriction");
       }
       break;
@@ -421,8 +420,7 @@ export function missingFields(id: SectionId, s: FormState, version: FormVersion 
       break;
     case "cultural": {
       const cu = culturalOf(r);
-      if (blank(cu.authority)) out.push("Indigenous Information Authority");
-      if (blank(cu.contact)) out.push("IIA contact details");
+      if (blank(cu.authority)) out.push("Indigenous Information Authority (IIA)");
       if (blank(cu.justification)) out.push("Justification");
       break;
     }

@@ -4,6 +4,7 @@ import { sectionMeta, STEP_TITLES, type SectionId } from "@/app/pages/project-re
 import { firstNationsOptions } from "@/app/pages/_shared/dataset-upload/dataset-data";
 import { UploadScreens } from "./dataset-screens";
 import { RecordScreens } from "./record-screens";
+import { AuditScreens } from "./audit-screens";
 import { Area, Btn, Card, Check, Field, Footer, Frame, Group, Link, Nested, Notice, PageCard, Pair, Placeholder, Radio, Row, SectionHead, Summary } from "./lofi";
 
 // LAB, not product (CONTRACTS 5.4). The registered user's project flow, drawn in the low fidelity style (see lofi.tsx): Add Project from its first section to the project being created, then the first dataset upload.
@@ -339,6 +340,9 @@ export function Screens() {
 
       {/* ---------- Records: every kind and type, viewed, edited, and with Manage concepts open ---------- */}
       <RecordScreens start={24} />
+
+      {/* ---------- The project's Audit Log tab ---------- */}
+      <AuditScreens start={72} />
     </>
   );
 }

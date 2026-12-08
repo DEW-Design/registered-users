@@ -2,7 +2,7 @@
 
 import { Fragment, useState, type ReactNode } from "react";
 import { Plus, Trash01 } from "@untitledui/icons";
-import { Badge } from "@/components/base/badges/badges";
+import { Badge, CountBadge } from "@/components/base/badges/badges";
 import { Button } from "@/components/base/buttons/button";
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { HintText } from "@/components/base/input/hint-text";
@@ -647,7 +647,11 @@ function MethodologyList({ state, onChange, showErrors, kind }: SectionProps & {
         const name = isOther ? m.other?.trim() || (analysis ? "other analysis or reporting" : "other methodology") : m.id;
         const otherMissing = showErrors && isOther && !m.other?.trim();
         return (
-          <div key={m.rid ?? i} className="group/methodology flex items-start gap-2">
+          <div key={m.rid ?? i} className="group/methodology relative flex items-start gap-2">
+            {/* The entry's number, in the space between the guide line and the fields, so no field moves (the designer, 8 Dec 2026). The design system's `CountBadge` in solid brand, as `NumberedSteps` numbers a list: 20px on the 20px label line, 8px before the fields. */}
+            <span aria-hidden="true" className="absolute top-0 -left-7">
+              <CountBadge count={i + 1} color="brand-solid" />
+            </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               {isOther && (
                 <Input
@@ -853,7 +857,7 @@ export function shownRestrictionKinds(enabled: Set<RestrictionKind>, of: "projec
 }
 
 /** What a ticked kind asks for, under its checkbox, on the guide line (CONTRACTS 2.19): Species, the statewide list and whether it covers the person's concerns; Other restrictions, its explanation; and, only where the
- *  caller has no section for it (a dataset's own restrictions), the embargo's fields. `where` says whose nomination follows a "No": the project's or the dataset's. */
+ *  caller has no section for it (a dataset's own restrictions), the embargo's fields. `where` says what the nomination follows: creating the project, uploading the dataset, or saving on the project page. */
 export function RestrictionKindDetails({
   kind,
   r,
@@ -866,7 +870,7 @@ export function RestrictionKindDetails({
   r: RestrictionsState;
   onChange: (patch: Partial<RestrictionsState>) => void;
   showErrors: boolean;
-  where?: "project" | "dataset";
+  where?: "project" | "dataset" | "project-page";
   inlineEmbargo?: boolean;
 }) {
   if (kind === "other") {
@@ -905,7 +909,7 @@ export function RestrictionKindDetails({
 const FIRST_NATIONS_OPTION = Object.fromEntries(firstNationsOptions.map((o) => [o.id, o.label])) as Record<"none" | "authorised" | "restricted", string>;
 
 /** First Nations considerations (the designer, 1 Dec 2026): three options, as the dataset upload's acknowledgement asks them. The first does nothing; "Authorised" brings the approving authority (mandatory);
- *  "Restricted" brings the four fields of a cultural restriction (the Indigenous Information Authority, how to reach it, what is expected, and why). They were steps of their own and are in one screen to save a click.
+ *  "Restricted" brings the fields of a cultural restriction (the Indigenous Information Authority, and why). They were steps of their own and are in one screen to save a click.
  *  Each is a group under its choice, on the guide line (CONTRACTS 2.19). No row of its own: Add Project wraps it in one (`FirstNationsRow`), a dataset's own restrictions put it under a choice. */
 export function FirstNationsFields({ r, onChange, showErrors }: { r: RestrictionsState; onChange: (patch: Partial<RestrictionsState>) => void; showErrors: boolean }) {
   const choice = firstNationsOf(r);
@@ -937,7 +941,7 @@ export function FirstNationsFields({ r, onChange, showErrors }: { r: Restriction
   );
 }
 
-function FirstNationsRow({ state, onChange, showErrors }: SectionProps) {
+export function FirstNationsRow({ state, onChange, showErrors }: SectionProps) {
   const { patchRestrictions } = useSectionPatches(state, onChange);
   return (
     <FormRow title="First Nations considerations" titleLink required description="Let us know if First Nations considerations apply to this project's data. Select one.">

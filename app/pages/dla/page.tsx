@@ -32,7 +32,7 @@ function DlaList() {
     <DlaShell>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {/* key: switching scope or following a status link starts a fresh search, filter and page. */}
-        <DlaAllList key={`${scope}:${statusParam}`} scope={scope} initialStatuses={initialStatuses} banner={<DlaBanner />} />
+        <DlaAllList key={`${scope}:${statusParam}`} scope={scope} initialStatuses={initialStatuses} banner={<DlaBanner scope={scope} />} />
       </div>
     </DlaShell>
   );

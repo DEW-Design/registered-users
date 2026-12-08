@@ -32,6 +32,20 @@ export function isProjectVisibleTo(project: { status: string }, role: UserRole):
 }
 
 export const projects: Project[] = [
+  // The BCM project (the designer, 8 Dec 2026: add it to the top of the list). Its page is /pages/bcm-site; the facts are its seed's (_shared/bcm/bcm-seed.ts).
+  {
+    id: "bcm-site-stringybark",
+    code: "BD-5201",
+    name: "Stringybark Woodland Condition Monitoring",
+    href: "/pages/bcm-site",
+    org: "Department for Environment and Water",
+    status: "Active",
+    statusColor: "success",
+    contributorInitials: "OW",
+    contributorName: "Olivia Wyatt",
+    updated: "Today",
+    description: "Repeat Bushland Condition Monitoring assessments of stringybark woodland remnants in the Southern Mount Lofty Ranges.",
+  },
   {
     id: "adelaide-hills",
     code: "BD-5039",

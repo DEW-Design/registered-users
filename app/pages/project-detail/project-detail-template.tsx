@@ -84,6 +84,7 @@ import { childOptions } from "./record-rules";
 import { kindShape, type RecordKind } from "@/app/pages/_shared/record-shapes";
 import { uploadPath } from "@/app/pages/_shared/project-routes";
 import { useCreateContext, type CreateContext } from "@/lib/create-context";
+import { RecordExtrasProvider, type RecordExtras } from "./record-extras";
 import type { FilterSelection } from "@/app/pages/_shared/list-filter";
 import { ownerName, ownersOf } from "@/app/pages/project-registration/types";
 import { REGISTRATION_SPECIES } from "@/app/pages/project-registration/data";
@@ -167,6 +168,8 @@ export interface ProjectDetailTemplateProps {
   seed?: ProjectSeed;
   /** An alert shown above the tabs, e.g. that a followed record is not available. */
   notice?: ReactNode;
+  /** What to show above a record's sections, in the panel and the full view (record-extras.tsx): the BCM lab's Visit scores. */
+  recordExtras?: RecordExtras;
 }
 
 export function ProjectDetailTemplate(props: ProjectDetailTemplateProps) {
@@ -189,7 +192,9 @@ function ProjectDetailWithEdits(props: ProjectDetailTemplateProps) {
   if (!seed) return null;
   return (
     <EditStoreProvider key={`${props.projectId}:${role}`} canEdit={canEdit} role={role} seed={seed}>
-      <ProjectDetail {...props} />
+      <RecordExtrasProvider value={props.recordExtras ?? null}>
+        <ProjectDetail {...props} />
+      </RecordExtrasProvider>
     </EditStoreProvider>
   );
 }

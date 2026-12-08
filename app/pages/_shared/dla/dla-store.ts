@@ -7,6 +7,7 @@ import { autoTransitions, rebuildHistory } from "@/app/pages/_shared/agreement-s
 import { CURRENT_USER_NAME, REVIEWING_ADMIN_NAME } from "@/app/pages/_shared/agreement-scope";
 import { browserStorage, useHydrated, useRehydrate } from "@/app/pages/_shared/zustand-persist";
 import {
+  dlaFromLegacy,
   nextDlaId,
   requestorName,
   seedDlas,
@@ -14,7 +15,7 @@ import {
   type Dla,
   type DlaApproveInput,
   type DlaDraft,
-  type DlaLocation,
+  type LegacyDla,
   type DlaRequestor,
   type DlaStatus,
 } from "@/app/pages/_shared/dla/dla-data";
@@ -57,24 +58,28 @@ const useDlaStore = create<DlaStoreState>()(
     // Version 1 added `history` (the Audit Log tab). A browser holding requests saved before that has
     // records with no `history`, which migrate backfilled with an empty log: a blank Audit Log tab.
     // Version 2 rebuilds those logs from what each record does know (`rebuildHistory`), never from a guess.
-    version: 2,
+    // Version 3 (7 Dec 2026) is the simplified request: the locations, the access level and the requested end date go, the requested start becomes the
+    // proposed start, the agreement runs one year from its start, and a key contact is the requestor (`dlaFromLegacy`, CONTRACTS 5.7). Safe to run again.
+    version: 3,
     migrate: (persisted) => {
-      const state = persisted as { dlas: (Omit<Dla, "history"> & { history?: Dla["history"] })[] };
+      const state = persisted as { dlas: ((Omit<LegacyDla, "history"> | Omit<Dla, "history">) & { history?: Dla["history"] })[] };
       return {
-        dlas: state.dlas.map((d) => ({
-          ...d,
-          history: d.history?.length
-            ? d.history
-            : rebuildHistory({
-                status: d.status,
-                submittedAt: d.submittedAt,
-                updatedAt: d.updatedAt,
-                creator: actorName(d.requestor),
-                reviewer: REVIEWING_ADMIN_NAME,
-                canceller: actorName(d.requestor),
-                seed: seedDlas.find((x) => x.id === d.id)?.history,
-              }),
-        })),
+        dlas: state.dlas.map((d) =>
+          dlaFromLegacy({
+            ...d,
+            history: d.history?.length
+              ? d.history
+              : rebuildHistory({
+                  status: d.status,
+                  submittedAt: d.submittedAt,
+                  updatedAt: d.updatedAt,
+                  creator: actorName(d.requestor),
+                  reviewer: REVIEWING_ADMIN_NAME,
+                  canceller: actorName(d.requestor),
+                  seed: seedDlas.find((x) => x.id === d.id)?.history,
+                }),
+          } as LegacyDla | Dla),
+        ),
       };
     },
     storage: createJSONStorage(browserStorage),
@@ -179,11 +184,4 @@ export function cancelDla(id: string) {
 export function deleteDla(id: string) {
   const dlas = useDlaStore.getState().dlas;
   commit(dlas.filter((d) => d.id !== id));
-}
-
-/** The deep dive's own "+ Add Location" on an active agreement - appends directly, no separate
- *  per-location approval sub-flow (a documented simplification, see context/decisions/2026-09-23-03-data-licencing-agreement-dla-workflow-built-at-pages.md). */
-export function addDlaLocation(id: string, location: DlaLocation) {
-  const dlas = useDlaStore.getState().dlas;
-  commit(dlas.map((d) => (d.id === id ? { ...d, locations: [...d.locations, location], updatedAt: todayIso() } : d)));
 }

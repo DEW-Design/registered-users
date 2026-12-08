@@ -79,12 +79,12 @@ export function sampleProjectForm(): FormState {
       // Two species of concern, one already restricted statewide and one not, so both statuses and the nomination callout show.
       speciesOfConcern: [REGISTRATION_SPECIES.find((s) => s.alreadySensitive)?.id ?? "", birds[0]].filter(Boolean),
       speciesCovered: "no",
-      // First Nations considerations, down the fullest branch: Restricted, with the four fields (below).
+      // First Nations considerations, down the fullest branch: Restricted, with its fields (below). The contact is hidden, so the sample leaves it empty.
       firstNations: "restricted",
       iiaReference: "",
       cultural: {
         authority: "Sample Indigenous Information Authority (placeholder)",
-        contact: "Maya Dewitt, maya.dewitt@example.com",
+        contact: "",
         justification: "Some sites in this project are of cultural significance, and their positions are held back until the authority agrees to their release.",
         // No expectation: the form no longer asks it for First Nations considerations (3 Dec 2026).
         expectation: null,

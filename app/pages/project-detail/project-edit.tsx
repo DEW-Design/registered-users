@@ -23,10 +23,10 @@ import { FormPage } from "@/app/pages/_shared/form-page";
 import { FormRow } from "@/app/pages/_shared/form-row";
 import { ROLE_OF_WORK_OPTIONS } from "@/app/pages/project-registration/data";
 import { GeoExtentPicker } from "@/app/pages/project-registration/geo-extent-picker";
-import { DataOwnersRow, MethodologyRow, RestrictionKindsRow, SectionFields, TargetedTaxonRow } from "@/app/pages/project-registration/option-2/form-sections";
-import { isSectionValid, methodologySummary, missingFields, missingMethodFieldsV2, missingOwnerFields, missingOwnerFieldsV2, asOwnersList, toSavedDetails, withLegacyMethodologies } from "@/app/pages/project-registration/option-2/sections";
+import { DataOwnersRow, FirstNationsRow, MethodologyRow, RestrictionKindDetails, RestrictionKindsRow, SectionFields, shownRestrictionKinds, TargetedTaxonRow } from "@/app/pages/project-registration/option-2/form-sections";
+import { isSectionValid, methodologySummary, missingFields, missingMethodFieldsV2, missingOwnerFields, missingOwnerFieldsV2, asOwnersList, toSavedDetails, toSavedRestrictions, withLegacyMethodologies } from "@/app/pages/project-registration/option-2/sections";
 import { RESTRICTION_TYPE_META } from "@/app/pages/project-registration/step-3-privacy-restrictions";
-import { isGeoExtentComplete, type ProjectDetailsState, type RestrictionTypeKey } from "@/app/pages/project-registration/types";
+import { firstNationsOf, isGeoExtentComplete, type ProjectDetailsState, type RestrictionTypeKey } from "@/app/pages/project-registration/types";
 import { useSampleContent } from "@/app/_prototype-tools/sample-content";
 import { EditDrawer } from "./edit-drawer";
 import { flashSavedCard } from "./flash";
@@ -178,25 +178,70 @@ function CollectionForm({ draft, update, showErrors }: FormProps) {
   );
 }
 
-// The same "Kinds of restriction" list Add Project's Restrictions section shows (`RestrictionKindsRow`): every kind, each a checkbox with what it
-// does. Until 11 Nov 2026 this card listed only the kinds not yet ticked, read from the draft, so a kind vanished the moment it was ticked and, with
-// all of them ticked, the card read "Every kind of restriction is already on" over an "Add restrictions" button. A kind the project already has stays
-// ticked and locked here: it is taken off from its own card, which asks first.
-function AddRestrictionForm({ draft, update }: FormProps) {
+// What Add Project's Data distribution section asks, from its own parts so the two cannot drift (the designer, 8 Dec 2026: "update this against the current project form"): the kinds it offers
+// (`shownRestrictionKinds`), each with its fields under its tick, then First Nations considerations. A kind the project already has stays ticked and locked here: it is edited and taken off from its
+// own card. First Nations is left out where the project already has that restriction, for the same reason.
+function AddRestrictionForm({ draft, update, showErrors }: FormProps) {
   const { project } = useEditStore();
   const r = draft.restrictions;
   const saved = new Set(project.restrictions.hasRestrictions ? project.restrictions.enabledTypes : []);
+  const enabled = new Set(r.hasRestrictions ? r.enabledTypes : []);
+  const patch = (next: Partial<typeof r>) => update({ ...draft, restrictions: { ...r, ...next } });
+  return (
+    <>
+      <RestrictionKindsRow
+        description="Tick each kind that applies."
+        enabled={enabled}
+        locked={saved}
+        types={shownRestrictionKinds(enabled)}
+        onToggle={(key, on) => {
+          const enabledTypes = new Set(enabled);
+          if (on) enabledTypes.add(key);
+          else enabledTypes.delete(key);
+          patch({ enabledTypes, hasRestrictions: enabledTypes.size > 0, ...(key === "other" && !on ? { otherRestrictions: "" } : {}), ...(key === "species" && !on ? { speciesCovered: null, speciesOfConcern: [] } : {}) });
+        }}
+        notice={
+          <AlertFullWidth
+            color="warning"
+            title="Your project stays restricted until its sensitivities are set"
+            description="We will get back to you within two weeks. You will be notified when the restrictions have been assessed."
+            confirmLabel=""
+            contained
+            wrap
+          />
+        }
+        below={(key) => (saved.has(key) ? null : <RestrictionKindDetails kind={key} r={r} onChange={patch} showErrors={showErrors} inlineEmbargo where="project-page" />)}
+      />
+      {!saved.has("cultural") && <FirstNationsRow state={draft} onChange={(next) => update({ ...draft, ...next })} showErrors={showErrors} />}
+    </>
+  );
+}
+
+/** What is still missing before restrictions can be added, as Add Project checks it, for what this card adds: the newly ticked kinds, and First Nations where its answer changed. */
+function missingNewRestrictions(project: ProjectState, draft: ProjectState): string[] {
+  const added = new Set([...draft.restrictions.enabledTypes].filter((k) => !(project.restrictions.hasRestrictions && project.restrictions.enabledTypes.has(k))));
+  const firstNationsChanged = firstNationsOf(draft.restrictions) !== firstNationsOf(project.restrictions);
+  return missingFields("restrictions", {
+    ...draft,
+    restrictions: { ...draft.restrictions, enabledTypes: added, hasRestrictions: added.size > 0 || !firstNationsChanged, firstNations: firstNationsChanged ? draft.restrictions.firstNations : "none" },
+  });
+}
+
+/** The project as the add card saves it: First Nations "Restricted" is also the cultural restriction, as Add Project saves it. */
+const withAddedRestrictions = (draft: ProjectState): ProjectState => ({ ...draft, restrictions: toSavedRestrictions(draft.restrictions) });
+
+/** Editing a Species or Other restriction asks it as the add card and Add Project do: the kind, ticked, with its fields under it. */
+function KindForm({ kind, draft, update, showErrors }: FormProps & { kind: "species" | "other" }) {
+  const only = new Set([kind]);
+  const patch = (next: Partial<ProjectState["restrictions"]>) => update({ ...draft, restrictions: { ...draft.restrictions, ...next } });
   return (
     <RestrictionKindsRow
-      description="Tick the ones to add. Each one gets its own card, and you fill in its details next."
-      enabled={new Set(r.hasRestrictions ? r.enabledTypes : [])}
-      locked={saved}
-      onToggle={(key, on) => {
-        const enabledTypes = new Set(r.hasRestrictions ? r.enabledTypes : []);
-        if (on) enabledTypes.add(key);
-        else enabledTypes.delete(key);
-        update({ ...draft, restrictions: { ...r, enabledTypes, hasRestrictions: enabledTypes.size > 0 } });
-      }}
+      description="This restriction's details."
+      enabled={only}
+      locked={only}
+      types={shownRestrictionKinds(only).filter((m) => m.key === kind)}
+      onToggle={() => {}}
+      below={() => <RestrictionKindDetails kind={kind} r={draft.restrictions} onChange={patch} showErrors={showErrors} where="project-page" />}
     />
   );
 }
@@ -213,6 +258,11 @@ function CardForm({ id, ...props }: FormProps & { id: ProjectCardId }) {
       return <CollectionForm {...props} />;
     case "add-restriction":
       return <AddRestrictionForm {...props} />;
+    case "other":
+      return <KindForm kind="other" {...props} />;
+    case "species":
+      // A project saved with the older species rules (each species with the details it restricts) keeps their editor, so none of it is hidden.
+      return props.draft.restrictions.species.length === 0 ? <KindForm kind="species" {...props} /> : <SectionFields id="species" state={props.draft} onChange={(next) => props.update({ ...props.draft, ...next })} showErrors={props.showErrors} />;
     default:
       // A kind of restriction. Its fields are form rows now (label left, field right), like this page's other cards, so they take the card's width
       // as those do: the 720px wrapper that held the old flat stack squeezed each row's field into about 460px (the species table lost its actions).
@@ -225,7 +275,7 @@ function CardDrawer({ id, onClose, onOpenNext }: { id: ProjectCardId; onClose: (
   const [draft, setDraft] = useState<ProjectState>(project);
   const [dirty, setDirty] = useState(false);
   const [attempted, setAttempted] = useState(false);
-  const missing = cardMissing(id, draft);
+  const missing = id === "add-restriction" ? missingNewRestrictions(project, draft) : cardMissing(id, draft);
   const title = CARD_TITLES[id];
 
   const update = (next: ProjectState) => {
@@ -246,7 +296,7 @@ function CardDrawer({ id, onClose, onOpenNext }: { id: ProjectCardId; onClose: (
       setAttempted(true);
       return;
     }
-    saveProject(draft);
+    saveProject(id === "add-restriction" ? withAddedRestrictions(draft) : draft);
     toast.success(`${title} saved`, { description: "Changes are kept for this session only. This preview has no backend." });
     // A restriction added just now has no details yet: go straight to its own card.
     const added = RESTRICTION_TYPE_META.map((m) => m.key).filter((k) => draft.restrictions.enabledTypes.has(k) && !project.restrictions.enabledTypes.has(k) && !isSectionValid(k, draft));
@@ -319,7 +369,7 @@ export function InlineCardEditor({
   const [attempted, setAttempted] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const ids = [id, ...alsoIds];
-  const missing = [...new Set(ids.flatMap((i) => cardMissing(i, draft)))];
+  const missing = [...new Set(ids.flatMap((i) => (i === "add-restriction" ? missingNewRestrictions(project, draft) : cardMissing(i, draft))))];
   const title = titleOverride ?? CARD_TITLES[id];
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -365,7 +415,7 @@ export function InlineCardEditor({
       rootRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
       return;
     }
-    saveProject(draft);
+    saveProject(id === "add-restriction" ? withAddedRestrictions(draft) : draft);
     toast.success(`${title} saved`, { description: "Changes are kept for this session only. This preview has no backend." });
     const added = RESTRICTION_TYPE_META.map((m) => m.key).filter((k) => draft.restrictions.enabledTypes.has(k) && !project.restrictions.enabledTypes.has(k) && !isSectionValid(k, draft));
     onClose();

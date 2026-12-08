@@ -381,7 +381,7 @@ const SPECIES_PICK_ITEMS = REGISTRATION_SPECIES.map((s) => ({ id: s.id, label: `
 /** The Species kind's field (the designer, 1 Dec 2026: "ideally users would search and select the species"): search and pick the species of concern, one at a time (the picker clears after each pick, as the methodology picker
  *  does); each picked species is a row with its status, Already restricted statewide or Needs a nomination, and a remove. Whether the list covers the person's concerns is then known, not asked: every species restricted is "yes"
  *  and any that is not is "no" (`speciesCovered`), which says a nomination is still to be made. The whole statewide list is one link away, for a person who wants to see it. */
-export function SpeciesOfConcern({ r, onChange, showErrors, where = "project" }: { r: RestrictionsState; onChange: (patch: Partial<RestrictionsState>) => void; showErrors: boolean; where?: "project" | "dataset" }) {
+export function SpeciesOfConcern({ r, onChange, showErrors, where = "project" }: { r: RestrictionsState; onChange: (patch: Partial<RestrictionsState>) => void; showErrors: boolean; where?: "project" | "dataset" | "project-page" }) {
     const [listOpen, setListOpen] = useState(false);
     const ids = r.speciesOfConcern ?? [];
     const chosen = ids.map((id) => REGISTRATION_SPECIES.find((s) => s.id === id)).filter((s): s is RegistrationSpecies => !!s);
@@ -428,7 +428,7 @@ export function SpeciesOfConcern({ r, onChange, showErrors, where = "project" }:
                     wrap
                     color="brand"
                     title={needs.length === 1 ? `${needs[0].commonName} needs a nomination` : `${needs.length} species need a nomination`}
-                    description={`After you ${where === "dataset" ? "upload this dataset" : "create the project"}, you will get a link to the nomination\u00a0form. The sensitive species panel reviews it and\u00a0decides.`}
+                    description={`After you ${where === "dataset" ? "upload this dataset" : where === "project-page" ? "save" : "create the project"}, you will get a link to the nomination\u00a0form. The sensitive species panel reviews it and\u00a0decides.`}
                     confirmLabel=""
                 />
             )}

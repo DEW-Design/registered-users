@@ -57,6 +57,17 @@ import {
 } from "./field-options";
 import { LandscapeEditor, OverstoreyEditor } from "./landscape-editor";
 import { SiteScoresSection } from "./site-scores-section";
+import { PropertyContacts } from "./property-contacts";
+import { ManagementEvents } from "./management-events";
+import { MonitoringPurposes } from "./monitoring-purposes";
+import { PulledSpecies, SpeciesList } from "./species-list";
+import { RedAlertWeedsTable } from "./red-alert-weeds";
+import { PlantDiversityTable } from "./plant-diversity";
+import { VisitFigure, VisitTable } from "./visit-tables";
+import {
+  ReviewerChoiceSwitch,
+  useChosenSection,
+} from "@/app/_prototype-tools/reviewer-choice";
 import { autoName, inheritsStartDate, nameRow } from "./record-rules";
 import type { MetaRow, MetaSection } from "./survey-data";
 import type { FieldNotes } from "./field-notes-store";
@@ -92,6 +103,7 @@ function EditRow({
   notesKey,
   state,
   children,
+  stacked = false,
 }: {
   fieldKey: string;
   label: string;
@@ -101,6 +113,8 @@ function EditRow({
   notesKey?: string;
   state: CardEditState;
   children: ReactNode;
+  /** The label above the field, at the row's full width, at every width (a table of several columns). */
+  stacked?: boolean;
 }) {
   const current = notesKey
     ? (state.notes[notesKey] ?? EMPTY_FIELD_NOTES)
@@ -124,8 +138,14 @@ function EditRow({
       )}
     >
       <div className="flex items-start gap-1">
-        <div className="grid min-w-0 flex-1 grid-cols-1 items-start gap-1.5 @md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] @md:gap-x-4">
-          <div className="@md:pt-2">
+        <div
+          className={cx(
+            "grid min-w-0 flex-1 grid-cols-1 items-start gap-1.5",
+            !stacked &&
+              "@md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] @md:gap-x-4",
+          )}
+        >
+          <div className={cx(!stacked && "@md:pt-2")}>
             <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-tertiary">
               <span>
                 {label}
@@ -170,7 +190,7 @@ function EditRow({
 export type EditRowComponent = typeof EditRow;
 
 export function CardEditor({
-  section,
+  section: sectionProp,
   isFirst,
   state,
 }: {
@@ -180,6 +200,8 @@ export function CardEditor({
 }) {
   const { draft, patch, hidden, showErrors: err } = state;
   const record = draft.record;
+  // A section a reviewer can choose a version of is edited with the rows of the chosen one (app/_prototype-tools/reviewer-choice.tsx).
+  const section = useChosenSection(sectionProp);
   const nr = nameRow(record);
   const sectionRows = section.rows ?? [];
   const store = useEditStore();
@@ -240,7 +262,10 @@ export function CardEditor({
                   r.label === label
                     ? { ...r, value }
                     : // A species of another taxonomic type is cleared: the dropdown below only lists the new type's.
-                      label === "Taxonomic type" && r.type === "species" && nsxSpecies(r.value) && nsxSpecies(r.value)?.kingdom !== value
+                      label === "Taxonomic type" &&
+                        r.type === "species" &&
+                        nsxSpecies(r.value) &&
+                        nsxSpecies(r.value)?.kingdom !== value
                       ? { ...r, value: "" }
                       : r,
                 ),
@@ -256,7 +281,12 @@ export function CardEditor({
     <Input
       aria-label={label}
       value={draft.name}
-      placeholder={autoName({ ...record, scientificName: speciesOf(draft.record.sections) ?? (draft.scientificName.trim() || record.scientificName) })}
+      placeholder={autoName({
+        ...record,
+        scientificName:
+          speciesOf(draft.record.sections) ??
+          (draft.scientificName.trim() || record.scientificName),
+      })}
       onChange={(name) => patch({ name })}
     />
   );
@@ -268,7 +298,9 @@ export function CardEditor({
       value={draft.date}
       onChange={(date) => patch({ date: date as CalendarDate | null })}
       isInvalid={err && !draft.date && !startFromParent}
-      hint={err && !draft.date && !startFromParent ? "Choose a date" : undefined}
+      hint={
+        err && !draft.date && !startFromParent ? "Choose a date" : undefined
+      }
     />
   );
 
@@ -301,11 +333,16 @@ export function CardEditor({
     row: MetaRow,
   ): { control: ReactNode; required?: boolean; locked?: boolean } => {
     if (nr && nr.section === section.id && nr.label === row.label) {
-      if (record.kind !== "occurrence") return { control: nameControl(row.label) };
+      if (record.kind !== "occurrence")
+        return { control: nameControl(row.label) };
       // An occurrence is named by its species (designer, 17 Nov 2026): this row is the NSX code and species dropdown, narrowed by the
       // Taxonomic type above it, so the species row is not drawn (below) and the species is asked for once.
-      const nsxRow = record.sections.flatMap((x) => x.rows ?? []).find((r) => r.type === "species");
-      const taxon = record.sections.flatMap((x) => x.rows ?? []).find((r) => r.label === "Taxonomic type")?.value;
+      const nsxRow = record.sections
+        .flatMap((x) => x.rows ?? [])
+        .find((r) => r.type === "species");
+      const taxon = record.sections
+        .flatMap((x) => x.rows ?? [])
+        .find((r) => r.label === "Taxonomic type")?.value;
       if (!nsxRow) return { control: nameControl(row.label) };
       return {
         required: true,
@@ -332,7 +369,13 @@ export function CardEditor({
             names={draft.observers.map((o) => o.name).filter(Boolean)}
             onChange={(names) =>
               patch({
-                observers: names.map((name) => draft.observers.find((o) => o.name === name) ?? { id: localId(), name }),
+                observers: names.map(
+                  (name) =>
+                    draft.observers.find((o) => o.name === name) ?? {
+                      id: localId(),
+                      name,
+                    },
+                ),
               })
             }
           />
@@ -370,6 +413,76 @@ export function CardEditor({
       </p>
     );
     if (type === "system") return { locked: true, control: locked(row.value) };
+    if (type === "visitTable")
+      return {
+        locked: true,
+        control: (
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <VisitTable table={row.value} visitId={record.id} />
+            <p className="flex items-center gap-1.5 text-xs text-tertiary">
+              <Lock01 className="size-3.5 shrink-0" />
+              Worked out from this visit&apos;s occurrences and observations
+            </p>
+          </div>
+        ),
+      };
+    if (type === "visitFigure")
+      return {
+        locked: true,
+        control: (
+          <p className="flex flex-col gap-0.5 pt-2 text-sm text-tertiary">
+            <span className="flex items-center gap-1.5">
+              <Lock01 className="size-3.5 shrink-0" />
+              <VisitFigure figure={row.value} visitId={record.id} />
+            </span>
+            <span className="text-xs text-tertiary">
+              Worked out from this visit&apos;s fallen logs observation
+            </span>
+          </p>
+        ),
+      };
+    if (type === "plantDiversity")
+      return {
+        locked: true,
+        control: (
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <PlantDiversityTable visitId={record.id} />
+            <p className="flex items-center gap-1.5 text-xs text-tertiary">
+              <Lock01 className="size-3.5 shrink-0" />
+              Worked out from this visit&apos;s occurrences and their Plant
+              diversity observations
+            </p>
+          </div>
+        ),
+      };
+    if (type === "redAlertWeeds")
+      return {
+        locked: true,
+        control: (
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <RedAlertWeedsTable visitId={record.id} />
+            <p className="flex items-center gap-1.5 text-xs text-tertiary">
+              <Lock01 className="size-3.5 shrink-0" />
+              Worked out from this visit&apos;s occurrences and their Red alert
+              weeds observations
+            </p>
+          </div>
+        ),
+      };
+    if (type === "pulledSpecies")
+      return {
+        locked: true,
+        control: (
+          <div className="flex flex-col gap-1.5">
+            <PulledSpecies dominance={row.value} visitId={record.id} />
+            <p className="flex items-center gap-1.5 text-xs text-tertiary">
+              <Lock01 className="size-3.5 shrink-0" />
+              Worked out from the Association dominance of this visit&apos;s
+              observations
+            </p>
+          </div>
+        ),
+      };
     if (type === "derived") {
       // IBRA region and subregion follow the location as it is picked.
       const ibra = ibraFor(Number(draft.lat), Number(draft.lon));
@@ -394,8 +507,16 @@ export function CardEditor({
         : null;
       // A site has no start date of its own to be after (its Start date is optional, below); its End date follows that one.
       const isSite = record.kind === "event" && record.type === "Site";
-      const siteStart = sectionRows.find((r) => r.label === "Start date")?.value ?? "";
-      const minDate = row.optional && row.label === "Start date" ? null : isSite ? (/^\d{4}-\d{2}-\d{2}$/.test(siteStart) ? parseDate(siteStart) : null) : draft.date;
+      const siteStart =
+        sectionRows.find((r) => r.label === "Start date")?.value ?? "";
+      const minDate =
+        row.optional && row.label === "Start date"
+          ? null
+          : isSite
+            ? /^\d{4}-\d{2}-\d{2}$/.test(siteStart)
+              ? parseDate(siteStart)
+              : null
+            : draft.date;
       const before = !!iso && !!minDate && iso.compare(minDate) < 0;
       return {
         control: (
@@ -454,7 +575,7 @@ export function CardEditor({
           <SelectControl
             label={row.label}
             value={row.value}
-            options={SELECT_OPTIONS[row.label] ?? []}
+            options={row.options ?? SELECT_OPTIONS[row.label] ?? []}
             onChange={set}
           />
         ),
@@ -475,6 +596,32 @@ export function CardEditor({
         control: (
           <PeopleControl label={row.label} value={row.value} onChange={set} />
         ),
+      };
+    if (type === "speciesList")
+      return {
+        control: (
+          <SpeciesList
+            value={row.value}
+            onChange={set}
+            editing
+            visitId={record.id}
+            label={row.label}
+          />
+        ),
+      };
+    if (type === "purposes")
+      return {
+        control: (
+          <MonitoringPurposes value={row.value} onChange={set} editing />
+        ),
+      };
+    if (type === "events")
+      return {
+        control: <ManagementEvents value={row.value} onChange={set} editing />,
+      };
+    if (type === "contacts")
+      return {
+        control: <PropertyContacts value={row.value} onChange={set} editing />,
       };
     if (type === "numberUnit")
       return {
@@ -664,6 +811,11 @@ export function CardEditor({
   );
   return (
     <div className="@container flex flex-col">
+      {section.reviewerChoice && (
+        <div className="pb-3">
+          <ReviewerChoiceSwitch section={section} />
+        </div>
+      )}
       {/* An observation has no name row, and a record may have no date row: edit them on the first card. */}
       {isFirst && !nr && (
         <EditRow fieldKey="__name" label="Name" required state={state}>
@@ -693,7 +845,9 @@ export function CardEditor({
             <LocationField
               value={draft.location}
               allowed={allowed}
-              pointOnly={record.kind === "event" && record.type === "Point intercept"}
+              pointOnly={
+                record.kind === "event" && record.type === "Point intercept"
+              }
               onChange={(location) => {
                 const c = location.boundary
                   ? boundaryCentre(location.boundary)
@@ -903,7 +1057,8 @@ export function CardEditor({
                 </div>
               );
             // An occurrence's species is chosen in its name row, so the species row is not drawn.
-            if (record.kind === "occurrence" && fieldTypeOf(row) === "species") return null;
+            if (record.kind === "occurrence" && fieldTypeOf(row) === "species")
+              return null;
             const { control, required, locked } = rowControl(row);
             const k = key(row.label);
             return (
@@ -915,6 +1070,11 @@ export function CardEditor({
                 hidden={hidden.has(k)}
                 notesKey={!locked && takesNotes(row.label) ? k : undefined}
                 state={state}
+                stacked={
+                  fieldTypeOf(row) === "redAlertWeeds" ||
+                  fieldTypeOf(row) === "plantDiversity" ||
+                  fieldTypeOf(row) === "visitTable"
+                }
               >
                 {control}
               </EditRow>

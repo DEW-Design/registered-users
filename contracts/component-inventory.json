@@ -1,6 +1,7 @@
 {
   "note": "Approved component files. A file not listed here needs an entry in contracts/overrides.json (CONTRACTS.md 1.4).",
   "files": [
+    "components/application/activity-feed/activity-feed.tsx",
     "components/application/alerts/alerts.tsx",
     "components/application/carousel/carousel-base.tsx",
     "components/application/command-menus/base-components/command-input.tsx",
@@ -88,6 +89,10 @@
     "components/base/toggle/toggle.tsx",
     "components/base/tooltip/tooltip.tsx",
     "components/custom/date-picker/input-date-picker.tsx",
+    "components/custom/draw-map/draw-layer.tsx",
+    "components/custom/draw-map/draw-map.tsx",
+    "components/custom/draw-map/number-bubble.tsx",
+    "components/custom/draw-map/use-drawing.ts",
     "components/custom/split-handle/split-handle.tsx",
     "components/custom/textarea/textarea.tsx",
     "components/foundations/dot-icon.tsx",

@@ -58,6 +58,19 @@ export interface MetaRow {
   optional?: boolean;
   /** A concept the record cannot be saved without, and that stays on the form: "Location comment" on an Opportune and a Point intercept (the business's frames). */
   required?: boolean;
+  /** For a dropdown row whose list is its own and not the label's (field-options.ts `SELECT_OPTIONS`): the options, in order. */
+  options?: string[];
+  /** With the section's `reviewerChoice`: the option this row belongs to. A row with none is in every option (app/_prototype-tools/reviewer-choice.tsx). */
+  variant?: string;
+}
+
+/** A reviewer's choice between versions of a section (a lab's: "BCM Current", "BCM Proposed"). Scaffold, never saved with the record (app/_prototype-tools/reviewer-choice.tsx). */
+export interface ReviewerChoiceDef {
+  /** One choice per id, shared by every record that has it. */
+  id: string;
+  options: { id: string; label: string }[];
+  /** The option it opens on. */
+  initial: string;
 }
 
 /** One overstorey reading (a tree or stem measured). */
@@ -91,6 +104,8 @@ export interface MetaSection {
   overstorey?: OverstoreyData;
   /** A site's scores (DEW's Bushland Assessment scoresheet), its last section (site-scores-section.tsx). */
   siteScores?: SiteScoresData;
+  /** The section has versions for a reviewer to choose between; a row's `variant` says which it belongs to. */
+  reviewerChoice?: ReviewerChoiceDef;
 }
 
 /**
@@ -120,6 +135,8 @@ export interface SurveyRecord {
   scientificName?: string;
   /** Taxonomy for an occurrence whose species is not in the NSX list (field-schema.ts); the Species tab falls back to these. */
   family?: string;
+  /** The common name of an occurrence whose species is not in the NSX list, as `family` and `group` are its taxonomy (species-list.tsx `commonNameOf`). */
+  commonName?: string;
   group?: SpeciesGroup;
   /** One short line shown under the name in the tree, table and inspector. */
   summary: string;

@@ -36,7 +36,13 @@ const GROUPED: { group: string; id: string; title: string }[] = [
   { group: "Upload validation", id: "validation-failure", title: "Upload validation: Failed" },
   { group: "Upload validation", id: "datasets-tab", title: "Upload validation: Datasets tab" },
 ];
-const INDEX = [...GROUPED, ...recordFrames()];
+const AUDIT = [
+  { group: "Project audit log", id: "audit-new", title: "Project audit log: Just registered" },
+  { group: "Project audit log", id: "audit-edited", title: "Project audit log: After an edit" },
+  { group: "Project audit log", id: "audit-edited-open", title: "Project audit log: A change opened" },
+  { group: "Project audit log", id: "audit-life", title: "Project audit log: A project with a history" },
+];
+const INDEX = [...GROUPED, ...recordFrames(), ...AUDIT];
 
 export default function LoFiScreens() {
   return (
@@ -46,7 +52,7 @@ export default function LoFiScreens() {
           <p className="m-0 text-xs font-semibold tracking-wide text-gray-600 uppercase">Lab, not product</p>
           <h1 className="m-0 text-2xl font-semibold text-gray-950">Project flow, low fidelity</h1>
           <p className="m-0 max-w-[760px] text-sm text-gray-700">
-            The registered user&apos;s flow from Add Project, through the dataset upload, to the validation of the file (running, successful, partly successful, failed), drawn in the low fidelity style, for the BRD. Wording is the live flow&apos;s as of 3 Dec 2026. Seventy-one screens: Add Project, the dataset upload and its validation in four states, then every kind and type of record (ten events, two occurrences, four observations) viewed, edited and with Manage concepts open; each frame can be screenshotted on its own.
+            The registered user&apos;s flow from Add Project, through the dataset upload, to the validation of the file (running, successful, partly successful, failed), drawn in the low fidelity style, for the BRD. Wording is the live flow&apos;s as of 3 Dec 2026. Seventy-five screens: Add Project, the dataset upload and its validation in four states, every kind and type of record (ten events, two occurrences, four observations) viewed, edited and with Manage concepts open, and the project&apos;s Audit Log; each frame can be screenshotted on its own.
           </p>
           <div className="grid grid-cols-3 gap-x-10 gap-y-6">
             {[...new Set(INDEX.map((s) => s.group))].map((g) => (
