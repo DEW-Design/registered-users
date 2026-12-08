@@ -3,10 +3,24 @@
 
 const RUNS = [
   {
+    slug: "activity-feed",
+    title: "Activity feed",
+    status: "Exploring",
+    note: "Every state of the ingested Untitled UI Activity feed (FeedItem, OVR-032): unread, status, comment, attachment, labels, message, connector, a long narrow column. Stands in for the Variants of a doc page, which this edition has no site for.",
+    decision: null as string | null,
+  },
+  {
+    slug: "post-6-oct",
+    title: "Linear-style layout, with the notifications popover",
+    status: "Exploring",
+    note: "The post-6-Oct layout from the Biodata repo (sai-wips): the project page and every rail section in one panel, the account and the bell at the top left, and the notifications popover (Inbox, Activity, Archive, kind tabs). Brought in as it is, as a lab; it does not reach the deployed site.",
+    decision: null as string | null,
+  },
+  {
     slug: "lo-fi-screens",
     title: "Project flow, low fidelity",
     status: "Exploring",
-    note: "The registered user's flow from Add Project through the dataset upload to its validation, drawn in the Figma wireframe's low fidelity style, for the business's BRD. Seventy-one frames to screenshot: the dataset upload and its validation, and every record type viewed, edited and with Manage concepts open.",
+    note: "The registered user's flow from Add Project through the dataset upload to its validation, drawn in the Figma wireframe's low fidelity style, for the business's BRD. Seventy-five frames to screenshot: the dataset upload and its validation, every record type viewed, edited and with Manage concepts open, and the project's Audit Log.",
     decision: null as string | null,
   },
   {

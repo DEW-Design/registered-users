@@ -29,6 +29,7 @@
     "@tiptap/pm": "^3.31.4",
     "@tiptap/react": "^3.31.4",
     "@tiptap/starter-kit": "^3.31.4",
+    "@untitledui/file-icons": "^0.0.9",
     "@untitledui/icons": "^0.0.23",
     "agentation": "^3.0.2",
     "clsx": "^2.1.1",

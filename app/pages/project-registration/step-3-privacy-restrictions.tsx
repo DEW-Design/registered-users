@@ -74,20 +74,20 @@ export function isTypeValid(key: RestrictionTypeKey, r: RestrictionsState): bool
     if (key === "locations") return r.locations.length > 0 && r.locations.every(isLocationEntryValid);
     if (key === "cultural") {
         const c = culturalOf(r);
-        return !!c.authority.trim() && !!c.contact.trim() && !!c.justification.trim();
+        return !!c.authority.trim() && !!c.justification.trim();
     }
     if (key === "all") return !!allRecordsOf(r).justification.trim();
     if (key === "metadata") return isConceptRowsValid(r.metadata.concepts, PROJECT_METADATA_CONCEPTS, true);
     return r.otherRestrictions.trim().length > 0;
 }
 
-/** First Nations considerations (1 Dec 2026): "Authorised" needs the approving authority named; "Restricted" needs the Indigenous Information Authority, how to reach it, and a justification. "None" asks nothing. */
+/** First Nations considerations (1 Dec 2026): "Authorised" needs the approving authority named; "Restricted" needs the Indigenous Information Authority and a justification. "None" asks nothing. */
 export function isFirstNationsValid(r: RestrictionsState): boolean {
     const choice = firstNationsOf(r);
     if (choice === "authorised") return !!(r.iiaReference ?? "").trim();
     if (choice === "restricted") {
         const c = culturalOf(r);
-        return !!c.authority.trim() && !!c.contact.trim() && !!c.justification.trim();
+        return !!c.authority.trim() && !!c.justification.trim();
     }
     return true;
 }
@@ -143,8 +143,7 @@ export function ownRestrictionsMissing(r: RestrictionsState): string[] {
     if (first === "authorised" && !(r.iiaReference ?? "").trim()) out.push("Indigenous Information Authority (IIA) name or reference");
     if (first === "restricted") {
         const c = culturalOf(r);
-        if (!c.authority.trim()) out.push("Indigenous Information Authority");
-        if (!c.contact.trim()) out.push("IIA contact details");
+        if (!c.authority.trim()) out.push("Indigenous Information Authority (IIA)");
         if (!c.justification.trim()) out.push("Justification for the First Nations restriction");
     }
     return out;
@@ -351,37 +350,23 @@ export function RestrictionTypeFields({
         );
 
     if (typeKey === "cultural") {
-        // The designer's four fields (25 Oct 2026): who speaks for the data and how to reach them, then the restriction itself.
+        // Who speaks for the data, then why. "IIA contact details" is hidden (the designer, 8 Dec 2026): not asked, required or shown; a value saved earlier is kept.
         const c = culturalOf(value);
         const set = (p: Partial<typeof c>) => patch({ cultural: { ...c, ...p } });
         const missing = (v: string) => showErrors && !v.trim();
         return stack(
             <>
                 {group(
-                    "Indigenous Information Authority",
+                    "Indigenous Information Authority (IIA)",
                     true,
                     <Input
-                        {...named("Indigenous Information Authority")}
+                        {...named("Indigenous Information Authority (IIA)")}
                         isRequired
                         placeholder="The community, organisation or person who speaks for this information"
                         value={c.authority}
                         onChange={(authority) => set({ authority })}
                         isInvalid={missing(c.authority)}
-                        hint={missing(c.authority) ? "Enter the Indigenous Information Authority" : undefined}
-                    />,
-                )}
-                {group(
-                    "IIA contact details",
-                    true,
-                    <TextArea
-                        {...named("IIA contact details")}
-                        isRequired
-                        rows={2}
-                        placeholder="Name, email and phone number"
-                        hint={missing(c.contact) ? "Enter the contact details" : undefined}
-                        value={c.contact}
-                        onChange={(contact) => set({ contact })}
-                        isInvalid={missing(c.contact)}
+                        hint={missing(c.authority) ? "Enter the Indigenous Information Authority (IIA)" : undefined}
                     />,
                 )}
                 {/* No "Expectations data restrictions" here (the business, 3 Dec 2026: "take away this whole box", checked with Amy): the Indigenous Information Authority's restriction is decided with the authority, not expected by the person. Species, locations and all records still ask it. */}

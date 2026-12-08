@@ -173,7 +173,7 @@ function ProjectHero({ chip }: { chip?: string }) {
 }
 
 /** The page a person is on when the upload is accepted: the project, a chip saying the file is being added, and a message that says so. */
-function ProjectPage({ chip, tab, children, toast }: { chip?: string; tab: string; children: ReactNode; toast?: ReactNode }) {
+export function ProjectPage({ chip, tab, children, toast }: { chip?: string; tab: string; children: ReactNode; toast?: ReactNode }) {
   return (
     <div className="relative flex flex-col gap-5 rounded-xl bg-primary p-6" style={{ minHeight: 640 }}>
       <p className="m-0 text-sm text-gray-600">Back to projects</p>

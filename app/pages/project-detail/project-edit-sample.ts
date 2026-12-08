@@ -1,6 +1,5 @@
 import { methodologySummary } from "@/app/pages/project-registration/option-2/sections";
 import { sampleProjectForm } from "@/app/pages/project-registration/sample-content";
-import { OFFERED_RESTRICTION_TYPES } from "@/app/pages/project-registration/step-3-privacy-restrictions";
 import { emptyConceptRow, type ConceptValueRow, type ContactPerson } from "@/app/pages/project-registration/types";
 import type { ProjectState } from "./edit-store";
 import type { ProjectCardId } from "./project-edit";
@@ -60,10 +59,23 @@ export function sampleProjectCard(id: ProjectCardId, draft: ProjectState): Proje
     }
 
     case "add-restriction": {
-      // Every kind that can still be added, ticked.
+      // Every kind the card offers, ticked, with the details Add Project's sample gives them, and First Nations down its fullest branch (3.14).
       const enabledTypes = new Set(r.hasRestrictions ? r.enabledTypes : []);
-      OFFERED_RESTRICTION_TYPES.forEach((m) => enabledTypes.add(m.key));
-      return { ...draft, restrictions: { ...r, enabledTypes, hasRestrictions: true } };
+      const sr = sample.restrictions;
+      const add = (["embargo", "species", "other"] as const).filter((key) => !enabledTypes.has(key));
+      add.forEach((key) => enabledTypes.add(key));
+      return {
+        ...draft,
+        restrictions: {
+          ...r,
+          enabledTypes,
+          hasRestrictions: true,
+          ...(add.includes("embargo") ? { embargo: sr.embargo } : {}),
+          ...(add.includes("species") ? { speciesOfConcern: sr.speciesOfConcern, speciesCovered: sr.speciesCovered } : {}),
+          ...(add.includes("other") ? { otherRestrictions: sr.otherRestrictions } : {}),
+          ...(enabledTypes.has("cultural") ? {} : { firstNations: sr.firstNations, cultural: sr.cultural }),
+        },
+      };
     }
 
     // The kinds of restriction are answered as Add Project's sample answers them: every embargo type, one species restricted whole and one by chosen

@@ -406,7 +406,7 @@ export interface RestrictionsState {
     /** Optional so a project saved before these kinds existed still reads; read them with `culturalOf` and `allRecordsOf`. */
     cultural?: CulturalRestrictionState;
     allRecords?: AllRecordsRestrictionState;
-    /** First Nations considerations (the designer, 1 Dec 2026): asked on Add Project's Data distribution section, apart from the kinds of restriction. "Restricted" brings the four fields of `cultural`
+    /** First Nations considerations (the designer, 1 Dec 2026): asked on Add Project's Data distribution section, apart from the kinds of restriction. "Restricted" brings the fields of `cultural`
      *  (the Indigenous Information Authority, its contact, what is expected and why); "Authorised" brings `iiaReference`. Optional so a project saved before it reads as "none" (`firstNationsOf`). */
     firstNations?: FirstNationsChoice;
     /** The approving authority named when First Nations is "authorised". */

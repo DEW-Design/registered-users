@@ -309,6 +309,16 @@
       "reviewBy": "2027-05-18",
       "reason": "Designer asked (19 Nov 2026) for the map tool updates made on the project (add a circle, add a polygon, corners to select and drag) to flow into Explore. The drawing engine (OVR-028) and its state (OVR-029) are built to be the one drawing behaviour; this is the thin layer that puts them inside a map that is not the draw map (Explore's SAMap), holding the drawing state in a child so the pointer does not re-render the screen. Checked: SAMap's own DrawBridge uses leaflet-draw, which has no review step, corner dragging or live tooltips; no other component in components/** puts the drawing tools in another map.",
       "status": "active"
+    },
+    {
+      "id": "OVR-032",
+      "component": "components/application/activity-feed/activity-feed.tsx",
+      "designer": "Sai Maniganahalli",
+      "approvedBy": "Sai Maniganahalli",
+      "date": "2026-12-07",
+      "reviewBy": "2027-06-07",
+      "reason": "Designer asked (7 Dec 2026): 'New component: Activity feeds npx untitledui@latest add activity-feed', to follow the ingestion workflow, for the notifications popover that is being moved from the post-6-Oct lab into the product. One file, FeedItem: an avatar with an optional status, the person's name as a link, a time, what they did with a link to its target, an attachment, labels, a quoted comment, a message bubble, an unread dot and a dotted connector to the next entry. Checked (1.7): AuditFeed (app/pages/_shared/audit-feed.tsx) is a record page's Audit Log of status moves, a screen-level list of one sentence per move with a status Badge, written for that tab, and not in components/**; no component in components/** draws an entry with a person, an action and optional attachment, labels, comment and message. Alert, Table, Progress steps, Tree view, Tabs and Toast: none lists events by person. Whether AuditFeed should be rebuilt on FeedItem is open for the designer (0.4). Tier: as the CLI placed it (components/application), matching the carousel, date picker and command menu; whether it moves to custom is the designer's call.",
+      "status": "active"
     }
   ]
 }

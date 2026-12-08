@@ -62,7 +62,7 @@ import { readExploreSearch, saveExploreSearch, useExploreSearchHydrated } from "
 import { DatasetBreadcrumb, DatasetErrorMap } from "@/app/pages/observations/dataset-error-map";
 import { useUserRole } from "@/lib/use-user-role";
 import { useRoleHref } from "@/lib/use-role-href";
-import { navForRole, keyHref, type NavNode } from "@/lib/registered-user-nav";
+import { DLA_SECTION_LABEL, navForRole, keyHref, type NavNode } from "@/lib/registered-user-nav";
 import { cx } from "@/utils/cx";
 import { MAP_CONTROLS_Z_INDEX } from "@/lib/layers";
 import { SplitHandle } from "@/components/custom/split-handle/split-handle";
@@ -675,7 +675,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
       setDlaSignUpOpen(true);
       return;
     }
-    const dlaSection = nav.find((section) => section.label === "Data Licencing Agreement (DLA)");
+    const dlaSection = nav.find((section) => section.label === DLA_SECTION_LABEL);
     if (dlaSection) goToSection(dlaSection);
   };
 

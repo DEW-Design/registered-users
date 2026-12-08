@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { toast } from "@/components/application/toast/toast";
 import { DlaDetail, DlaNotFound } from "@/app/pages/_shared/dla/dla-detail";
 import { DlaShell } from "@/app/pages/_shared/dla/dla-shell";
-import { addDlaLocation, approveDla, cancelDla, deleteDla, holdDlaReview, rejectDla, resumeDlaReview, startDlaReview, useDla, useDlasHydrated } from "@/app/pages/_shared/dla/dla-store";
+import { approveDla, cancelDla, deleteDla, holdDlaReview, rejectDla, resumeDlaReview, startDlaReview, useDla, useDlasHydrated } from "@/app/pages/_shared/dla/dla-store";
 import { useRoleHref } from "@/lib/use-role-href";
 
 // /pages/dla/<id> - one request's deep dive, step two of the list -> deep dive pattern. Column 2
@@ -60,10 +60,6 @@ function DlaDeepDive() {
           onCancel={() => {
             cancelDla(dla.id);
             toast.success("Cancelled", { description: `${dla.id} moved to Cancelled.` });
-          }}
-          onAddLocation={(location) => {
-            addDlaLocation(dla.id, location);
-            toast.success("Location added", { description: location.name });
           }}
         />
       ) : (

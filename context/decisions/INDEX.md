@@ -856,3 +856,16 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-03] The project flow drawn in low fidelity for the BRD - `2026-12-03-02-the-project-flow-drawn-in-low-fidelity-for.md`
 - [2026-12-04] The dataset upload workflow and its validation in low fidelity - `2026-12-04-01-the-dataset-upload-workflow-and-its-validation-in.md`
 - [2026-12-04] Every record type viewed, edited and with Manage concepts open, in low fidelity - `2026-12-04-02-every-record-type-viewed-edited-and-with-manage.md`
+- [2026-12-07] The post-6-Oct lab brought in from Biodata, for its notifications popover - `2026-12-07-01-the-post-6-oct-lab-brought-in-from.md`
+- [2026-12-07] Activity feed ingested from Untitled UI (OVR-032), with the CLI's rewrite of audited files reverted - `2026-12-07-02-activity-feed-ingested-from-untitled-ui-ovr-032.md`
+- [2026-12-07] The project audit log in low fidelity - `2026-12-07-03-the-project-audit-log-in-low-fidelity.md`
+- [2026-12-07] DLA lab: Restricted data access request, one-page form - `2026-12-07-04-dla-lab-restricted-data-access-request-one-page.md`
+- [2026-12-07] DLA and BCM site become pages: the Restricted data access request replaces /pages/dla, the BCM site is... - `2026-12-07-05-dla-and-bcm-site-become-pages-the-restricted.md`
+- [2026-12-07] The simplified DLA brought in from mohan-wips - `2026-12-07-06-the-simplified-dla-brought-in-from-mohan-wips.md`
+- [2026-12-07] The DLA request is two steps: the request, then a review - `2026-12-07-07-the-dla-request-is-two-steps-the-request.md`
+- [2026-12-07] The progress bar is back on the DLA request form - `2026-12-07-08-the-progress-bar-is-back-on-the-dla.md`
+- [2026-12-08] Each methodology added to a project is numbered - `2026-12-08-01-each-methodology-added-to-a-project-is-numbered.md`
+- [2026-12-08] The project page's Add a restriction asks what Add Project asks - `2026-12-08-02-the-project-page-s-add-a-restriction-asks.md`
+- [2026-12-08] IIA contact details is hidden - `2026-12-08-03-iia-contact-details-is-hidden.md`
+- [2026-12-08] The Indigenous Information Authority field carries its short name, IIA - `2026-12-08-04-the-indigenous-information-authority-field-carries-its-short.md`
+- [2026-12-08] The BCM project is brought in and heads the projects list - `2026-12-08-05-the-bcm-project-is-brought-in-and-heads.md`

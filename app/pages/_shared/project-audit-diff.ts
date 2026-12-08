@@ -67,7 +67,7 @@ const FIELDS: { field: string; read: (s: ProjectFieldState) => string }[] = [
   { field: "Embargo end date", read: (s) => day(s.restrictions.embargo.endDate) },
   { field: "Restricted species", read: (s) => list(s.restrictions.species.map((r) => REGISTRATION_SPECIES.find((sp) => sp.id === r.speciesId)?.commonName ?? r.speciesId)) },
   { field: "Restricted location", read: (s) => list(s.restrictions.locations.map((l) => l.name)) },
-  { field: "Indigenous Information Authority", read: (s) => culturalOf(s.restrictions).authority },
+  { field: "Indigenous Information Authority (IIA)", read: (s) => culturalOf(s.restrictions).authority },
   { field: "IIA contact details", read: (s) => culturalOf(s.restrictions).contact },
   { field: "Cultural sensitivities justification", read: (s) => culturalOf(s.restrictions).justification },
   { field: "All records justification", read: (s) => allRecordsOf(s.restrictions).justification },

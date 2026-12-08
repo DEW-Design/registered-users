@@ -18,8 +18,34 @@
 // session and are saved with Save changes. A field that is itself a comment (a "Site comment") is
 // edited as a value only: it takes no notes.
 
-import { createElement, useRef, useState, type FC, type ReactNode } from "react";
-import { Check, CheckCircle, ChevronDown, DotsVertical, Edit05, FileAttachment02, FileCheck02, Flag01, HelpCircle, Image01, Link01, MessageSquare01, Paperclip, Plus, Save01, Trash01, UploadCloud02, VideoRecorder, XClose } from "@untitledui/icons";
+import {
+  createElement,
+  useRef,
+  useState,
+  type FC,
+  type ReactNode,
+} from "react";
+import {
+  Check,
+  CheckCircle,
+  ChevronDown,
+  DotsVertical,
+  Edit05,
+  FileAttachment02,
+  FileCheck02,
+  Flag01,
+  HelpCircle,
+  Image01,
+  Link01,
+  MessageSquare01,
+  Paperclip,
+  Plus,
+  Save01,
+  Trash01,
+  UploadCloud02,
+  VideoRecorder,
+  XClose,
+} from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { Dropdown } from "@/components/base/dropdown/dropdown";
 import { Input } from "@/components/base/input/input";
@@ -141,24 +167,29 @@ function FileChip({
   });
   return (
     <span className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-secondary bg-primary px-2 py-1 text-xs text-secondary">
-      <span className={cx("inline-flex min-w-0 items-center gap-1.5", file.review && "opacity-50")}>
-      {icon}
-      {file.kind === "link" && file.url ? (
-        <a
-          href={file.url}
-          target="_blank"
-          rel="noreferrer"
-          className="truncate text-brand-secondary hover:underline"
-          title={file.url}
-        >
-          {file.name}
-        </a>
-      ) : (
-        <span className="truncate">{file.name}</span>
-      )}
-      {file.kind !== "link" && (
-        <span className="shrink-0 text-quaternary">{file.size}</span>
-      )}
+      <span
+        className={cx(
+          "inline-flex min-w-0 items-center gap-1.5",
+          file.review && "opacity-50",
+        )}
+      >
+        {icon}
+        {file.kind === "link" && file.url ? (
+          <a
+            href={file.url}
+            target="_blank"
+            rel="noreferrer"
+            className="truncate text-brand-secondary hover:underline"
+            title={file.url}
+          >
+            {file.name}
+          </a>
+        ) : (
+          <span className="truncate">{file.name}</span>
+        )}
+        {file.kind !== "link" && (
+          <span className="shrink-0 text-quaternary">{file.size}</span>
+        )}
       </span>
       {file.review && <ReviewTag review={file.review} />}
       {onRemove && (
@@ -283,7 +314,8 @@ function TextComposer({
   label,
   placeholder,
   initial = "",
-  action, actionIcon,
+  action,
+  actionIcon,
   hint,
   onSave,
   onCancel,
@@ -312,7 +344,12 @@ function TextComposer({
         hint={hint}
       />
       <div className="flex justify-end gap-2">
-        <Button iconLeading={XClose} color="tertiary" size="sm" onClick={onCancel}>
+        <Button
+          iconLeading={XClose}
+          color="tertiary"
+          size="sm"
+          onClick={onCancel}
+        >
           Cancel
         </Button>
         <Button
@@ -344,10 +381,20 @@ function ConfirmRemove({
         Remove this {what}? It can&apos;t be undone.
       </p>
       <div className="flex gap-2">
-        <Button iconLeading={XClose} color="tertiary" size="sm" onClick={onCancel}>
+        <Button
+          iconLeading={XClose}
+          color="tertiary"
+          size="sm"
+          onClick={onCancel}
+        >
           Cancel
         </Button>
-        <Button iconLeading={Trash01} color="primary-destructive" size="sm" onClick={onRemove}>
+        <Button
+          iconLeading={Trash01}
+          color="primary-destructive"
+          size="sm"
+          onClick={onRemove}
+        >
           Remove
         </Button>
       </div>
@@ -386,7 +433,8 @@ function CommentCard({
           label="Edit the comment"
           placeholder="What should people know about this value?"
           initial={comment.text}
-          action="Save comment" actionIcon={Save01}
+          action="Save comment"
+          actionIcon={Save01}
           onCancel={() => setMode("view")}
           onSave={(text) => {
             onChange({
@@ -465,7 +513,8 @@ function QuestionableCard({
           label="Why is this value questionable?"
           placeholder="Why is this value questionable?"
           initial={flag.reason}
-          action="Save" actionIcon={Save01}
+          action="Save"
+          actionIcon={Save01}
           onCancel={() => setMode("view")}
           onSave={(reason) => {
             onChange({ ...notes, flag: { ...flag, reason } });
@@ -484,7 +533,8 @@ function QuestionableCard({
         <TextComposer
           label="Why is it resolved?"
           placeholder="Why is it resolved?"
-          action="Resolve" actionIcon={CheckCircle}
+          action="Resolve"
+          actionIcon={CheckCircle}
           hint="The reason is kept with the concept."
           onCancel={() => setMode("view")}
           onSave={(reason) => {
@@ -591,10 +641,16 @@ function LinkComposer({
         />
       </div>
       <div className="flex justify-end gap-2">
-        <Button iconLeading={XClose} color="tertiary" size="sm" onClick={onCancel}>
+        <Button
+          iconLeading={XClose}
+          color="tertiary"
+          size="sm"
+          onClick={onCancel}
+        >
           Cancel
         </Button>
-        <Button iconLeading={Link01}
+        <Button
+          iconLeading={Link01}
           color="secondary"
           size="sm"
           isDisabled={!ok}
@@ -643,7 +699,8 @@ export function FieldNotesArea({
           <TextComposer
             label="Add a comment"
             placeholder="What should people know about this value?"
-            action="Add comment" actionIcon={Plus}
+            action="Add comment"
+            actionIcon={Plus}
             hint="A concept has one comment. Once added, it can be edited."
             onCancel={done}
             onSave={(text) => {
@@ -668,7 +725,8 @@ export function FieldNotesArea({
           <TextComposer
             label="Why is this value questionable?"
             placeholder="Why is this value questionable?"
-            action="Mark questionable" actionIcon={Flag01}
+            action="Mark questionable"
+            actionIcon={Flag01}
             onCancel={done}
             onSave={(reason) => {
               onChange({
@@ -841,7 +899,13 @@ export function FieldNoteMenu({
  * Hidden until the row is pointed at (the caller passes its row's hover variant in `className`) or the icon is focused,
  * like the row's edit icon; always shown on a touch screen, which has no hover. The same in view and in edit.
  */
-export function FieldHelp({ label, className }: { label: string; className?: string }) {
+export function FieldHelp({
+  label,
+  className,
+}: {
+  label: string;
+  className?: string;
+}) {
   const help = fieldHelp(label);
   if (!help) return null;
   return (
@@ -874,6 +938,7 @@ export function FieldRow({
   labelWidth = "9rem",
   divider = true,
   editable = true,
+  stacked = false,
 }: {
   recordId: string;
   fieldKey: string;
@@ -887,6 +952,8 @@ export function FieldRow({
   divider?: boolean;
   /** False for a field the system sets or works out: no edit icon (notes can still be added). */
   editable?: boolean;
+  /** The label above its value, which takes the row's full width: a value that is a table of several columns (the visit's Red alert weeds). */
+  stacked?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [composer, setComposer] = useState<NoteKind | null>(null);
@@ -896,17 +963,27 @@ export function FieldRow({
   const annotate = !!onEdit && takesNotes(label);
   const save = (next: FieldNotes) =>
     fieldNotesActions.setFieldNotes(recordId, fieldKey, next);
-  const grid = { gridTemplateColumns: `minmax(0,${labelWidth}) minmax(0,1fr)` };
+  const grid = {
+    gridTemplateColumns: stacked
+      ? "minmax(0,1fr)"
+      : `minmax(0,${labelWidth}) minmax(0,1fr)`,
+  };
   const help = !!fieldHelp(label);
   const body = (
     <>
       {/* The note markers sit with the field name, so they read as belonging to the field, not the value. */}
       {/* One line of its own, not a wrapping one: a label that nearly fills the column ("Occurrence status") sent the chevron to a second line under it (the designer, 1 Dec 2026: "why is the accordion below the concept name?"). The markers stay at
           the label's end and the label's text wraps inside its own box when there is no room for both. */}
-      <span className="flex min-w-0 items-center gap-x-1.5">
+      {/* self-start: the label sits at the top of its row. The grid stretches this box to the value's height, and a tall value (a list of events or contacts) would otherwise centre the label against it (the designer, 6 Dec 2026). */}
+      <span className="flex min-w-0 items-center gap-x-1.5 self-start">
         <span className="min-w-0 text-sm text-tertiary">{label}</span>
         {/* The icon hangs into the gap between the columns (-mr-3) so a label that nearly fills the column ("Evidence of presence") keeps it on its own line instead of wrapping it onto a second, empty one. A row with notes keeps its markers after the icon, so it does not hang. */}
-        {help && <FieldHelp label={label} className={cx("group-hover/field:opacity-100", !noted && "-mr-3")} />}
+        {help && (
+          <FieldHelp
+            label={label}
+            className={cx("group-hover/field:opacity-100", !noted && "-mr-3")}
+          />
+        )}
         {noted && (
           <span className="flex shrink-0 items-center gap-1">
             <NoteIndicators notes={current} />
@@ -953,7 +1030,7 @@ export function FieldRow({
           // sits above it and is not a button inside a button.
           <div
             style={grid}
-            className="relative grid min-w-0 flex-1 cursor-pointer gap-x-4 py-2.5 pl-3 [&_a]:relative [&_a]:z-[1] [&_button:not([data-row-toggle])]:relative [&_button:not([data-row-toggle])]:z-[1]"
+            className="relative grid min-w-0 flex-1 cursor-pointer gap-x-4 gap-y-1.5 py-2.5 pl-3 [&_a]:relative [&_a]:z-[1] [&_button:not([data-row-toggle])]:relative [&_button:not([data-row-toggle])]:z-[1]"
           >
             <button
               type="button"
@@ -966,7 +1043,7 @@ export function FieldRow({
             {body}
           </div>
         ) : (
-          <div style={grid} className="grid min-w-0 flex-1 gap-x-4 py-2.5 pl-3">
+          <div style={grid} className="grid min-w-0 flex-1 gap-x-4 gap-y-1.5 py-2.5 pl-3">
             {body}
           </div>
         )}
@@ -1002,11 +1079,14 @@ export function FieldRow({
               onFile={(file) => {
                 save({ ...current, files: [...current.files, file] });
                 setOpen(true);
-                toast.success(file.review ? "File sent for review" : "File attached", {
-                  description: file.review
-                    ? `${file.name} shows on ${label.toLowerCase()} as pending review until a BioData Admin approves it.`
-                    : `${file.name} is attached to ${label.toLowerCase()}.`,
-                });
+                toast.success(
+                  file.review ? "File sent for review" : "File attached",
+                  {
+                    description: file.review
+                      ? `${file.name} shows on ${label.toLowerCase()} as pending review until a BioData Admin approves it.`
+                      : `${file.name} is attached to ${label.toLowerCase()}.`,
+                  },
+                );
               }}
             />
           )}

@@ -1,227 +1,179 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { parseDate } from "@internationalized/date";
-import { ArrowLeft, Plus, Trash01 } from "@untitledui/icons";
+import { ArrowLeft, Trash01 } from "@untitledui/icons";
 import { AlertFullWidth } from "@/components/application/alerts/alerts";
-import { Button } from "@/components/base/buttons/button";
-import { Checkbox } from "@/components/base/checkbox/checkbox";
-import { Input } from "@/components/base/input/input";
-import { InputDatePicker } from "@/components/custom/date-picker/input-date-picker";
-import { RadioButton, RadioGroup } from "@/components/base/radio-buttons/radio-buttons";
-import { TextArea } from "@/components/base/textarea/textarea";
-import { FormPage } from "@/app/pages/_shared/form-page";
-import { FormSectionList, FormSidebar, deriveSectionStatus } from "@/app/pages/_shared/form-section-list";
-import { FormRow } from "@/app/pages/_shared/form-row";
 import { DestructiveModal } from "@/components/application/modals/modal";
-import { AddLocationModal } from "@/app/pages/_shared/dla/add-location-modal";
-import { useRoleHref } from "@/lib/use-role-href";
+import { Input } from "@/components/base/input/input";
+import { RadioButton, RadioGroup } from "@/components/base/radio-buttons/radio-buttons";
+import { Select } from "@/components/base/select/select";
+import { TextArea } from "@/components/base/textarea/textarea";
+import { InputDatePicker } from "@/components/custom/date-picker/input-date-picker";
 import { useSampleContent } from "@/app/_prototype-tools/sample-content";
+import { CURRENT_USER_NAME } from "@/app/pages/_shared/agreement-scope";
+import { FormPage } from "@/app/pages/_shared/form-page";
+import { FormRow, FORM_FIELD_WIDTH } from "@/app/pages/_shared/form-row";
+import { deriveSectionStatus, FormSectionList, FormSidebar } from "@/app/pages/_shared/form-section-list";
+import { NESTED_FIELDS } from "@/app/pages/_shared/nested-fields";
+import { PARTNER_ORGANISATIONS } from "@/app/pages/project-registration/organisations";
+import { fullName } from "@/app/pages/_shared/user-management/um-data";
+import { useUsers } from "@/app/pages/_shared/user-management/um-store";
+import { useRoleHref } from "@/lib/use-role-href";
+import { cx } from "@/utils/cx";
+import { DLA_ROOT, emptyDlaDraft, errorGroup, keyContactOf, validateDla, type Dla, type DlaDraft, type DlaErrors, type DlaGroup } from "@/app/pages/_shared/dla/dla-data";
+import { formatShortDate } from "@/app/pages/_shared/dsa/dsa-data";
+import { StepCard, SummaryRow } from "@/app/pages/project-registration/option-2/review-section";
 import { sampleDla } from "@/app/pages/_shared/dla/dla-sample";
-import {
-  dlaLevel3Projects,
-  dlaLevelMeta,
-  dlaLocationMethodLabel,
-  emptyDlaDraft,
-  errorTab,
-  formatShortDate,
-  validateDla,
-  type Dla,
-  type DlaDraft,
-  type DlaErrors,
-  type DlaFormTab,
-  type DlaLocation,
-} from "@/app/pages/_shared/dla/dla-data";
 
-// The DLA record form (wireframe "New request", Figma
-// YMproGZfrFB5jUqPHPxMhk node 33:43259), re-shaped to fit the shell the same way DSA's own form
-// was - see context/decisions/2026-09-23-03-data-licencing-agreement-dla-workflow-built-at-pages.md, "Data Licencing Agreement (DLA)". The wireframe's own numbered-circle
-// stepper (1 Location & Licence -> 2 Details & Purpose -> 3 Review & Submit) is rebuilt as the
-// shared form pattern (FormPage + a FormSectionList in column 2, CONTRACTS.md 4.1) that every form
-// here uses, not a bespoke stepper or tabs.
+// The Restricted data access request form, one page (it was three steps until 7 Dec 2026). Step 1 (the locations
+// and their access levels) and step 3 (the review and the terms) are gone; what is left is step 2, with less asked of the requester (the designer, 7 Dec 2026):
 //
-// "Save draft" is real now - the shared DSA/DLA workflow (agreement-status.ts) gave DLA a genuine
-// Draft status it didn't have before, so this form gained the same Save Draft/Submit split DSA's
-// own form already has, and `initial` (an existing request or draft being edited) alongside the
-// pre-existing `renewFrom` (a closed agreement's own fields, pre-filling a brand new request).
+//   Purpose of Data Use  mandatory, and asks for the reason for the access, or that it is legislative compliance.
+//   Agreement Period     one optional date, the start the person needs the access by. No end date: the agreement runs for one year from the start the
+//                        business sets on approval.
+//   Your Information     filled in from the person's account, for them to confirm or change for this request. The organisation is required, and so is a key
+//                        contact at it, the person who agrees to the licence: a request is only made for an organisation with a key contact.
+//
+// Principles first (CONTRACTS 0.10): 1 Say less (three questions, no terms step, no end date), 4 Tell the truth (the details are the account's own, not asked
+// again), 5 Make it obvious (what is required is marked, the key contact is a choice with its fields under it, 2.19), 7 Design every state (a new request, a draft,
+// a request being edited, a renewal of a closed one, a person with no organisation on their account).
+// Borrowed from: the earlier DLA form (the fields, the draft and discard rules) and Add Project's organisation combo box (a list to search, or a name typed).
+//
+// Two steps (the designer, 7 Dec 2026, on the one page with three sections listed in column 2: "if all three sections are on the same step, then why have the progress on the left? Step 1, add all info,
+// then step 2 should be review"): step 1 is "Request details", the three questions together on one screen; step 2 is "Review", a card of the answers with an Edit button on each, then Submit. It is the
+// pattern Add Project and the dataset upload already follow (CONTRACTS 4.1): column 2 lists the steps, Continue refuses to leave step 1 with mandatory details missing (a "Details missing" alert and the
+// inline errors), jumping ahead in column 2 is refused the same way, Back a step is free, and the last step's primary action is the final one (Submit, or Save changes on a live request). Add Project's
+// review rows are the ones used (`SummaryRow`, `StepCard`), so the review reads as it does there. The business cut the earlier review and terms step (2026-12-07-04); this one asks nothing new, it
+// only shows what was asked.
 
-function LocationEditor({ location, error, onChange, onRemove }: { location: DlaLocation; error?: string; onChange: (patch: Partial<DlaLocation>) => void; onRemove: () => void }) {
-  const toggleProject = (id: string, checked: boolean) => {
-    onChange({ projectIds: checked ? [...location.projectIds, id] : location.projectIds.filter((p) => p !== id) });
-  };
+type Attempt = null | "draft" | "submit";
 
+type Step = "request" | "review";
+const STEPS: { id: Step; title: string; description: string }[] = [
+  { id: "request", title: "Request details", description: "Fields marked * are required to submit; a draft only needs your organisation." },
+  { id: "review", title: "Review", description: "Check your answers, then submit your request. Use Edit on a row to change it." },
+];
+
+/** A section's anchor on the page: the row's spacing and divider live here, because `FormRow` styles itself as the first and last of its siblings. */
+function Section({ id, children }: { id: DlaGroup; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-secondary bg-secondary p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs font-medium text-quaternary">{dlaLocationMethodLabel(location)}</span>
-          <span className="text-sm font-semibold text-primary">{location.name}</span>
-        </div>
-        <Button color="link-destructive" size="sm" iconLeading={Trash01} onPress={onRemove}>
-          Remove
-        </Button>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-primary">Choose the appropriate data access level</p>
-        <RadioGroup size="sm" value={location.level} onChange={(v) => onChange({ level: v as DlaLocation["level"] })} aria-label={`Licence category for ${location.name}`}>
-          {(Object.keys(dlaLevelMeta) as (keyof typeof dlaLevelMeta)[]).map((key) => (
-            <RadioButton key={key} value={key} label={dlaLevelMeta[key].label} hint={dlaLevelMeta[key].description} />
-          ))}
-        </RadioGroup>
-      </div>
-
-      {location.level === "level3" && (
-        <div className="flex flex-col gap-2 border-t border-primary pt-4">
-          <p id={`${location.id}-level3-projects`} className="text-sm font-medium text-primary">
-            Select Projects for Level 3 Access *
-          </p>
-          <div role="group" aria-labelledby={`${location.id}-level3-projects`} className="flex flex-col gap-2">
-            {dlaLevel3Projects.map((project) => (
-              <Checkbox
-                key={project.id}
-                label={project.name}
-                isSelected={location.projectIds.includes(project.id)}
-                onChange={(checked) => toggleProject(project.id, checked)}
-              />
-            ))}
-          </div>
-          {error && <p className="text-sm text-error-primary">{error}</p>}
-        </div>
-      )}
+    <div data-dla-section={id} className="scroll-mt-6 border-b border-secondary pt-6 first:pt-0 last:border-b-0">
+      {children}
     </div>
   );
 }
 
-type Attempt = null | "draft" | "submit";
-
-const DLA_TABS = ["locations", "details", "review"] as const;
-
-const DLA_SECTIONS: Record<DlaFormTab, { title: string; description: string }> = {
-  locations: { title: "Location & Licence", description: "Add the locations you need data for and choose an access level for each." },
-  details: { title: "Details & Purpose", description: "Why the data is needed, for how long, and who is asking." },
-  review: { title: "Review & Submit", description: "Check the request and agree to the terms before submitting." },
-};
-
 export function DlaForm({
   initial,
+  renewFrom,
   onBack,
   onSaveDraft,
   onSubmit,
-  renewFrom,
 }: {
-  /** The request being edited - omit for a new one. */
+  /** The request being edited; omit for a new one. */
   initial?: Dla;
+  /** A closed agreement being renewed: its purpose, the requestor and the key contact carry over into a new request. */
+  renewFrom?: Dla;
   onBack: () => void;
   onSaveDraft: (draft: DlaDraft) => void;
   onSubmit: (draft: DlaDraft) => void;
-  renewFrom?: Dla;
 }) {
-  const [draft, setDraft] = useState<DlaDraft>(() => {
-    const source = initial ?? renewFrom;
-    if (!source) return emptyDlaDraft();
-    const { locations, purpose, requestPeriodFrom, requestPeriodTo, requestor, agreementFile, isCustom, customNote, rejectionReason, validFrom, validTo } = source;
-    return initial
-      ? structuredClone({ locations, purpose, requestPeriodFrom, requestPeriodTo, requestor, agreementFile, isCustom, customNote, rejectionReason, validFrom, validTo })
-      : { ...emptyDlaDraft(), locations: structuredClone(locations), purpose, requestPeriodFrom, requestPeriodTo, requestor: structuredClone(requestor) };
-  });
-  const [tab, setTab] = useState<DlaFormTab>("locations");
-  const [visited, setVisited] = useState<Set<DlaFormTab>>(new Set());
-  // Sections the person tried to leave with something missing, and whether they pressed Submit. A
-  // section they have not reached yet is never marked or counted: nothing is validated ahead of them.
-  const [blocked, setBlocked] = useState<Set<DlaFormTab>>(new Set());
-  const [submitPressed, setSubmitPressed] = useState(false);
-  const goTo = (next: DlaFormTab) => {
-    setVisited((v) => new Set(v).add(tab));
-    setTab(next);
-  };
-  const [attempt, setAttempt] = useState<Attempt>(null);
-  const [dirty, setDirty] = useState(false);
-  const [confirmBack, setConfirmBack] = useState(false);
-  const [addLocationOpen, setAddLocationOpen] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(() => !!initial && initial.status !== "draft");
-  const [termsAttempted, setTermsAttempted] = useState(false);
+  const users = useUsers();
+  const account = users.find((u) => fullName(u) === CURRENT_USER_NAME);
   const roleHref = useRoleHref();
   const router = useRouter();
 
-  const tabIndex = Math.max(0, DLA_TABS.indexOf(tab as (typeof DLA_TABS)[number]));
-  const isLastTab = tabIndex === DLA_TABS.length - 1;
-  // Once a request exists past Draft, its own requested Agreement Period is fixed - the dates
-  // aren't just what's being negotiated, they're what "created" the request in the first place
-  // (CONTEXT.md, "DLA/DSA: the requested start and end date can't change after creation"). A
-  // different period is a new request, the same rule already applied to a granted access level.
+  const [draft, setDraft] = useState<DlaDraft>(() => {
+    const blank = emptyDlaDraft();
+    if (initial) {
+      const { purpose, proposedStart, requestor, keyContact, validFrom, validTo, agreementFile, isCustom, customNote, rejectionReason } = initial;
+      return structuredClone({ purpose, proposedStart, requestor, keyContact, validFrom, validTo, agreementFile, isCustom, customNote, rejectionReason });
+    }
+    if (renewFrom) {
+      return { ...blank, purpose: renewFrom.purpose, requestor: { ...renewFrom.requestor }, keyContact: { ...renewFrom.keyContact } };
+    }
+    // A new request opens with the person's own details, to confirm or change. A registered user's account has no organisation, so that is asked.
+    return {
+      ...blank,
+      requestor: { firstName: account?.firstName ?? "", lastName: account?.lastName ?? "", organisation: account?.organisation ?? "", email: account?.email ?? "", phone: account?.phone ?? "" },
+    };
+  });
+  const [attempt, setAttempt] = useState<Attempt>(null);
+  const [dirty, setDirty] = useState(false);
+  const [confirmBack, setConfirmBack] = useState(false);
+  const [step, setStep] = useState<Step>("request");
+  const [visited, setVisited] = useState<Set<Step>>(new Set());
+  const [sent, setSent] = useState(false);
+  const page = useRef<HTMLDivElement>(null);
+
+  const index = STEPS.findIndex((x) => x.id === step);
+  const isLast = index === STEPS.length - 1;
   const isEditingLive = !!initial && initial.status !== "draft";
   const requestLabel = renewFrom ? `Renew ${renewFrom.id}` : initial ? (isEditingLive ? `Edit ${initial.id}` : `Edit draft ${initial.id}`) : "New request";
-  // Inline errors appear only where the person has already tried to move on (or after Submit / Save
-  // draft), so arriving at a section they have not reached never shows it in red.
-  const rawErrors: DlaErrors = attempt ? validateDla(draft, attempt) : {};
-  const errors: DlaErrors = attempt === "draft" || submitPressed ? rawErrors : (Object.fromEntries(Object.entries(rawErrors).filter(([path]) => blocked.has(errorTab(path)))) as DlaErrors);
-  const tabErrors: Record<DlaFormTab, number> = { locations: 0, details: 0, review: 0 };
-  for (const path of Object.keys(errors)) tabErrors[errorTab(path)] += 1;
 
-  // Column 2's section list: a section is complete once visited with nothing missing, and turns red only
-  // after a submit attempt found something wrong in it. Review is complete once the terms are agreed.
-  const sectionProblems: Record<DlaFormTab, number> = { locations: 0, details: 0, review: 0 };
-  for (const path of Object.keys(validateDla(draft, "submit"))) sectionProblems[errorTab(path)] += 1;
-  if (!agreedToTerms) sectionProblems.review += 1;
-  // Mandatory details missing from the section being viewed. Continue (and jumping ahead through
-  // column 2) will not move on while any are missing: the inline errors switch on and the
-  // "Details missing" alert lists them. Going back is always free.
-  const allProblems = Object.entries(validateDla(draft, "submit"));
-  const currentProblems = [...new Set(allProblems.filter(([path]) => errorTab(path) === tab).map(([, message]) => message))];
-  if (tab === "review" && termsAttempted && !agreedToTerms) currentProblems.push("Agree to the terms");
-  const otherProblemCount = allProblems.length - allProblems.filter(([path]) => errorTab(path) === tab).length;
-  const proceed = (next: DlaFormTab) => {
-    if (DLA_TABS.indexOf(next) > tabIndex && currentProblems.length > 0) {
+  // Inline errors appear only once the person has tried to submit (or save a draft): a section is never red while they are still on their first answer.
+  const found: DlaErrors = validateDla(draft, "submit");
+  const errors: DlaErrors = attempt ? validateDla(draft, attempt) : {};
+  const missingCount = Object.keys(found).length;
+  const submitPressed = attempt === "submit";
+
+  const scrollTop = () => page.current?.closest<HTMLElement>(".overflow-y-auto")?.scrollTo({ top: 0 });
+  /** Opens a step, leaving the one it was on marked as visited. A group says which part of step 1 to bring into view (an Edit on the review). */
+  const goTo = (next: Step, group?: DlaGroup) => {
+    setVisited((v) => new Set(v).add(step));
+    setStep(next);
+    requestAnimationFrame(() => (group ? page.current?.querySelector(`[data-dla-section="${group}"]`)?.scrollIntoView({ block: "start" }) : scrollTop()));
+  };
+  // Continue, and jumping ahead in column 2, refuse to leave step 1 with mandatory details missing: the alert names them and the fields turn on their errors (CONTRACTS 4.1 item 4).
+  const proceed = (next: Step) => {
+    if (STEPS.findIndex((x) => x.id === next) > index && missingCount > 0) {
       setAttempt("submit");
-      setBlocked((b) => new Set(b).add(tab));
+      requestAnimationFrame(scrollTop);
       return;
     }
     goTo(next);
   };
-  const sectionItems = DLA_TABS.map((id) => ({
+
+  const sectionItems = STEPS.map(({ id, title }) => ({
     id,
-    title: DLA_SECTIONS[id].title,
-    status: deriveSectionStatus({ isCurrent: id === tab, isValid: sectionProblems[id] === 0, visited: visited.has(id), attempted: submitPressed || blocked.has(id) }),
-    detail: (submitPressed || blocked.has(id)) && sectionProblems[id] > 0 && id !== tab ? `${sectionProblems[id]} to fix` : undefined,
+    title,
+    // The review is done only once the request has been sent, so it is never ticked on the way.
+    status: deriveSectionStatus({ isCurrent: id === step, isValid: id === "request" ? missingCount === 0 : false, visited: visited.has(id), attempted: id === "request" && submitPressed }),
+    detail: id === "request" && submitPressed && missingCount > 0 && step !== "request" ? `${missingCount} to fix` : undefined,
   }));
 
   const update = (patch: Partial<DlaDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setDirty(true);
   };
+  const updateRequestor = (patch: Partial<DlaDraft["requestor"]>) => update({ requestor: { ...draft.requestor, ...patch } });
+  const updateKeyContact = (patch: Partial<DlaDraft["keyContact"]>) => update({ keyContact: { ...draft.keyContact, ...patch } });
 
-  const updateLocation = (id: string, patch: Partial<DlaLocation>) => update({ locations: draft.locations.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
-  const removeLocation = (id: string) => update({ locations: draft.locations.filter((l) => l.id !== id) });
-
-  const goBack = () => (dirty ? setConfirmBack(true) : onBack());
-
-  // The Pre-fill sample content switch (Prototype tools): every question, with a Level 3 location so its projects are asked too. Only a new request has it.
-  const [sent, setSent] = useState(false);
+  // The Pre-fill sample content switch (Prototype tools bar, CONTRACTS 3.14): every question, with the key contact as someone else so their fields are asked. Only a new request has it.
   const sampleKey = useSampleContent({
-    value: { draft, agreedToTerms },
+    value: { draft },
     onChange: (s) => {
       setDraft(s.draft);
-      setAgreedToTerms(s.agreedToTerms);
       setDirty(true);
     },
     sample: sampleDla,
     enabled: !initial && !renewFrom && !sent,
   });
 
+  // A refused draft goes to the field it needs (the organisation); a refused submit (only possible if the answers were emptied) goes back to step 1 and its alert.
+  const showProblems = (first: string, to: "alert" | "field") => {
+    setVisited((v) => new Set(v).add(step));
+    setStep("request");
+    requestAnimationFrame(() => (to === "field" ? page.current?.querySelector(`[data-dla-section="${errorGroup(first)}"]`)?.scrollIntoView({ block: "start" }) : scrollTop()));
+  };
+
   const submit = () => {
     setAttempt("submit");
-    setSubmitPressed(true);
-    setTermsAttempted(true);
-    const found = validateDla(draft, "submit");
     const first = Object.keys(found)[0];
     if (first) {
-      setTab(errorTab(first));
-      return;
-    }
-    if (!agreedToTerms) {
-      setTab("review");
+      showProblems(first, "alert");
       return;
     }
     setSent(true);
@@ -230,63 +182,50 @@ export function DlaForm({
 
   const saveDraft = () => {
     setAttempt("draft");
-    if (Object.keys(validateDla(draft, "draft")).length) {
-      setTab("details");
+    const missing = Object.keys(validateDla(draft, "draft"))[0];
+    if (missing) {
+      showProblems(missing, "field");
       return;
     }
     setSent(true);
     onSaveDraft(draft);
   };
 
+  const goBack = () => (dirty ? setConfirmBack(true) : onBack());
+
+  const problems = submitPressed ? [...new Set(Object.values(found))] : [];
+  const orgQuery = draft.requestor.organisation.trim().toLowerCase();
+  // Typing narrows the list; a name already chosen shows the whole list again when the field is opened (Add Project's organisation field).
+  const listedOrganisations = PARTNER_ORGANISATIONS.includes(draft.requestor.organisation) ? PARTNER_ORGANISATIONS : PARTNER_ORGANISATIONS.filter((o) => o.toLowerCase().includes(orgQuery));
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <FormSidebar>
         <FormSectionList
-          heading="Data licence request"
+          heading="Data access request"
           groups={[{ sections: sectionItems }]}
-          progress={{ done: sectionItems.filter((i) => i.status === "complete").length, total: DLA_TABS.length }}
-          onSelect={(id) => proceed(id as DlaFormTab)}
+          progress={{ done: sectionItems.filter((i) => i.status === "complete").length, total: STEPS.length }}
+          onSelect={(id) => proceed(id as Step)}
         />
       </FormSidebar>
 
-        <FormPage
-          eyebrow={`${requestLabel} - Step ${tabIndex + 1} of ${DLA_TABS.length}`}
-          title={DLA_SECTIONS[tab].title}
-          subtitle={`${DLA_SECTIONS[tab].description} Fields marked * are required to submit; a draft only needs the requestor's organisation.`}
-          onCancel={goBack}
-          onSaveDraft={isEditingLive ? undefined : saveDraft}
-          onBack={tabIndex > 0 ? () => goTo(DLA_TABS[tabIndex - 1]) : undefined}
-          problems={(attempt === "submit" || termsAttempted) && currentProblems.length > 0 ? { items: currentProblems, extra: submitPressed && otherProblemCount > 0 ? `${otherProblemCount} more to fix in other sections.` : undefined } : undefined}
-          primaryLabel={isLastTab ? (isEditingLive ? "Save changes" : "Submit") : "Continue"}
-          primaryIsContinue={!isLastTab}
-          onPrimary={isLastTab ? submit : () => proceed(DLA_TABS[tabIndex + 1])}
-        >
-          {tab === "locations" && (
-<>
-            <FormRow title="Data Locations & Licence Categories" required description="Add locations and specify an access level for each." error={errors.locations}>
-              <div className="flex flex-col gap-4">
-                {draft.locations.map((location) => (
-                  <LocationEditor
-                    key={location.id}
-                    location={location}
-                    error={errors[`locations.${location.id}.projectIds`]}
-                    onChange={(patch) => updateLocation(location.id, patch)}
-                    onRemove={() => removeLocation(location.id)}
-                  />
-                ))}
-              </div>
-              <div>
-                <Button color="secondary" size="md" iconLeading={Plus} onPress={() => setAddLocationOpen(true)}>
-                  Add location
-                </Button>
-              </div>
-            </FormRow>
-          </>
-)}
-
-          {tab === "details" && (
-<>
-            <FormRow title="Purpose of Data Use" required description="Explain how you plan to use this data." error={errors.purpose}>
+      <FormPage
+        eyebrow={`${requestLabel} - Step ${index + 1} of ${STEPS.length}`}
+        title={STEPS[index].title}
+        subtitle={isLast && isEditingLive ? "Check your changes, then save them. Use Edit on a row to change it." : STEPS[index].description}
+        onCancel={goBack}
+        onBack={index > 0 ? () => goTo(STEPS[index - 1].id) : undefined}
+        onSaveDraft={isEditingLive ? undefined : saveDraft}
+        problems={step === "request" && problems.length > 0 ? { items: problems } : undefined}
+        primaryLabel={isLast ? (isEditingLive ? "Save changes" : "Submit") : "Continue"}
+        primaryIsContinue={!isLast}
+        onPrimary={isLast ? submit : () => proceed(STEPS[index + 1].id)}
+      >
+        <div ref={page}>
+          {step === "request" && (
+            <>
+          <Section id="purpose">
+            <FormRow title="Purpose of Data Use" required description="The reason for this access, or whether it is for legislative compliance." error={errors.purpose}>
               <TextArea
                 label="Describe your intended use"
                 hideRequiredIndicator
@@ -298,160 +237,142 @@ export function DlaForm({
                 onChange={(v) => update({ purpose: v })}
               />
             </FormRow>
-            <FormRow title="Agreement Period" required description="When do you need access to the data?">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <InputDatePicker
-                  key={`from-${sampleKey}`}
-                  label="Start Date"
-                  isRequired
-                  isDisabled={isEditingLive}
-                  value={draft.requestPeriodFrom ? parseDate(draft.requestPeriodFrom) : null}
-                  onChange={(v) => update({ requestPeriodFrom: v ? v.toString() : "" })}
-                  isInvalid={!!errors.requestPeriodFrom}
-                  hint={errors.requestPeriodFrom}
-                />
-                <InputDatePicker
-                  key={`to-${sampleKey}`}
-                  label="End Date"
-                  isRequired
-                  isDisabled={isEditingLive}
-                  value={draft.requestPeriodTo ? parseDate(draft.requestPeriodTo) : null}
-                  onChange={(v) => update({ requestPeriodTo: v ? v.toString() : "" })}
-                  isInvalid={!!errors.requestPeriodTo}
-                  hint={errors.requestPeriodTo}
-                />
-              </div>
+          </Section>
+
+          <Section id="period">
+            <FormRow title="Agreement Period" description="Tell us if there is a date you need access by.">
+              <InputDatePicker
+                key={`start-${sampleKey}`}
+                label="Proposed start date"
+                isDisabled={isEditingLive}
+                value={draft.proposedStart ? parseDate(draft.proposedStart) : null}
+                onChange={(v) => update({ proposedStart: v ? v.toString() : "" })}
+                hint="Optional. Access is granted for one year from the agreement start date, which the business confirms on approval."
+              />
               {isEditingLive && (
                 <AlertFullWidth
                   wrap
                   color="gray"
-                  title="Agreement period locked"
+                  title="Proposed start date locked"
                   description="Set when this request was submitted and can't be changed here."
                   confirmLabel="Submit a new request"
-                  onConfirm={() => router.push(roleHref("/pages/dla/new"))}
+                  onConfirm={() => router.push(roleHref(`${DLA_ROOT}/new`))}
                 />
               )}
             </FormRow>
-            <FormRow title="Your Information" required description="Tell us about yourself and your organisation.">
+          </Section>
+
+          <Section id="you">
+            <FormRow title="Your Information" required description="Taken from your account. Confirm it, or change it for this request.">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="First Name" placeholder="Olivia"
+                  label="First Name"
                   isRequired
                   value={draft.requestor.firstName}
-                  onChange={(v) => update({ requestor: { ...draft.requestor, firstName: v } })}
+                  onChange={(v) => updateRequestor({ firstName: v })}
                   isInvalid={!!errors["requestor.firstName"]}
                   hint={errors["requestor.firstName"]}
                 />
                 <Input
-                  label="Last Name" placeholder="Wyatt"
+                  label="Last Name"
                   isRequired
                   value={draft.requestor.lastName}
-                  onChange={(v) => update({ requestor: { ...draft.requestor, lastName: v } })}
+                  onChange={(v) => updateRequestor({ lastName: v })}
                   isInvalid={!!errors["requestor.lastName"]}
                   hint={errors["requestor.lastName"]}
                 />
                 <Input
-                  label="Organisation" placeholder="Birds SA"
-                  isRequired
-                  className="sm:col-span-2"
-                  value={draft.requestor.organisation}
-                  onChange={(v) => update({ requestor: { ...draft.requestor, organisation: v } })}
-                  isInvalid={!!errors["requestor.organisation"]}
-                  hint={errors["requestor.organisation"]}
-                />
-                <Input
-                  label="Email" placeholder="olivia.wyatt@example.com"
+                  label="Email"
                   isRequired
                   type="email"
                   value={draft.requestor.email}
-                  onChange={(v) => update({ requestor: { ...draft.requestor, email: v } })}
+                  onChange={(v) => updateRequestor({ email: v })}
                   isInvalid={!!errors["requestor.email"]}
                   hint={errors["requestor.email"]}
                 />
-                <Input label="Contact No." placeholder="08 5550 0123" value={draft.requestor.phone} onChange={(v) => update({ requestor: { ...draft.requestor, phone: v } })} />
+                <Input label="Contact No." value={draft.requestor.phone} onChange={(v) => updateRequestor({ phone: v })} />
+                <Select.ComboBox
+                  label="Organisation"
+                  isRequired
+                  placeholder="Search, or type a name"
+                  allowsCustomValue
+                  validationBehavior="aria"
+                  className="sm:col-span-2"
+                  items={listedOrganisations.map((name) => ({ id: name, label: name }))}
+                  inputValue={draft.requestor.organisation}
+                  onInputChange={(v) => updateRequestor({ organisation: v })}
+                  onSelectionChange={(k) => k != null && updateRequestor({ organisation: String(k) })}
+                  isInvalid={!!errors["requestor.organisation"]}
+                  hint={errors["requestor.organisation"]}
+                >
+                  {(item) => <Select.Item id={item.id}>{item.label}</Select.Item>}
+                </Select.ComboBox>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-1">
+                  <p id="dla-key-contact" className="text-sm font-medium text-secondary">
+                    Key contact<span className="text-brand-tertiary"> *</span>
+                  </p>
+                  <p className="text-sm text-balance text-tertiary">The person at your organisation who agrees to the licence.</p>
+                </div>
+                <RadioGroup aria-labelledby="dla-key-contact" value={draft.keyContact.isRequestor ? "me" : "other"} onChange={(v) => updateKeyContact({ isRequestor: v === "me" })}>
+                  <RadioButton value="me" label="I am the key contact" />
+                  <RadioButton value="other" label="Someone else at my organisation" />
+                  {!draft.keyContact.isRequestor && (
+                    <div className={NESTED_FIELDS}>
+                      <Input
+                        label="Key contact name"
+                        isRequired
+                        value={draft.keyContact.name}
+                        onChange={(v) => updateKeyContact({ name: v })}
+                        isInvalid={!!errors["keyContact.name"]}
+                        hint={errors["keyContact.name"]}
+                      />
+                      <Input
+                        label="Key contact email"
+                        isRequired
+                        type="email"
+                        value={draft.keyContact.email}
+                        onChange={(v) => updateKeyContact({ email: v })}
+                        isInvalid={!!errors["keyContact.email"]}
+                        hint={errors["keyContact.email"]}
+                      />
+                    </div>
+                  )}
+                </RadioGroup>
               </div>
             </FormRow>
-          </>
-)}
+          </Section>
+            </>
+          )}
 
-          {tab === "review" && (
-<>
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-col gap-2">
-                <p className="text-sm font-semibold text-primary">Data Locations &amp; Licence Categories</p>
-                <div className="flex flex-col gap-4 rounded-lg border border-secondary bg-secondary p-4">
-                  {draft.locations.length === 0 ? (
-                    <p className="text-sm text-quaternary">No locations added yet.</p>
-                  ) : (
-                    draft.locations.map((location, index) => (
-                      <div key={location.id} className={index > 0 ? "border-t border-primary pt-3" : undefined}>
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-xs font-semibold text-quaternary">{index + 1}.</span>
-                          <span className="text-xs font-medium text-quaternary">{dlaLocationMethodLabel(location)}</span>
-                        </div>
-                        <p className="pl-5 text-sm font-medium text-primary">{location.name}</p>
-                        <div className="pl-5">
-                          <span className="text-xs font-medium text-quaternary">Licence Category</span>
-                          <p className="text-sm text-secondary">{dlaLevelMeta[location.level].label}</p>
-                        </div>
-                        {location.level === "level3" && location.projectIds.length > 0 && (
-                          <div className="pl-5">
-                            <span className="text-xs font-medium text-quaternary">Projects for Level 3 Access</span>
-                            <p className="text-sm text-secondary">{location.projectIds.map((id) => dlaLevel3Projects.find((p) => p.id === id)?.name ?? id).join(", ")}</p>
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <p className="text-sm font-semibold text-primary">Details &amp; Purpose</p>
-                <div className="flex flex-col gap-3 rounded-lg border border-secondary bg-secondary p-4">
-                  <div>
-                    <span className="text-xs font-medium text-quaternary">Intended use of Data</span>
-                    <p className="text-sm text-secondary">{draft.purpose || "Not provided"}</p>
-                  </div>
-                  <div>
-                    <span className="text-xs font-medium text-quaternary">Agreement Period</span>
-                    <p className="text-sm text-secondary">
-                      {draft.requestPeriodFrom && draft.requestPeriodTo ? `${formatShortDate(draft.requestPeriodFrom)} to ${formatShortDate(draft.requestPeriodTo)}` : "Not set"}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-xs font-medium text-quaternary">Data Requestor</span>
-                    <p className="text-sm text-secondary">
-                      {[draft.requestor.firstName, draft.requestor.lastName].filter(Boolean).join(" ") || "Not provided"}
-                      {draft.requestor.organisation ? `, ${draft.requestor.organisation}` : ""}
-                    </p>
-                    <p className="text-sm text-tertiary">{draft.requestor.email || "Not provided"}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2 border-t border-secondary pt-4">
-                <p className="text-sm font-semibold text-primary">Terms and Conditions</p>
-                <p className="text-sm text-balance text-tertiary">
-                  Before submitting your request, please review our Terms of Use and Privacy Notice to understand how you can use BioData SA and how your information will be
-                  handled. By submitting this request, you agree to use the data solely for the stated purpose and in compliance with all applicable regulations and ethical
-                  guidelines.
-                </p>
-                <Checkbox
-                  label="I agree to the Terms of Use and acknowledge that I've read and understood the Privacy Notice"
-                  isSelected={agreedToTerms}
-                  onChange={setAgreedToTerms}
+          {step === "review" && (
+            <div className={cx(FORM_FIELD_WIDTH, "flex flex-col gap-6")}>
+              <StepCard title="Request details">
+                <SummaryRow label="Purpose of data use" value={draft.purpose.trim()} full onEdit={() => goTo("request", "purpose")} />
+                <SummaryRow label="Proposed start date" value={draft.proposedStart ? formatShortDate(draft.proposedStart) : ""} onEdit={() => goTo("request", "period")} />
+                <SummaryRow label="Name" value={`${draft.requestor.firstName} ${draft.requestor.lastName}`.trim()} onEdit={() => goTo("request", "you")} />
+                <SummaryRow label="Email" value={draft.requestor.email.trim()} onEdit={() => goTo("request", "you")} />
+                <SummaryRow label="Contact no." value={draft.requestor.phone.trim()} onEdit={() => goTo("request", "you")} />
+                <SummaryRow label="Organisation" value={draft.requestor.organisation.trim()} onEdit={() => goTo("request", "you")} />
+                <SummaryRow
+                  label="Key contact"
+                  value={(() => {
+                    const k = keyContactOf(draft);
+                    return [k.name ? `${k.name}${k.isRequestor ? " (you)" : ""}` : "", k.email].filter(Boolean).join(", ");
+                  })()}
+                  onEdit={() => goTo("request", "you")}
                 />
-                {termsAttempted && !agreedToTerms && <p className="text-sm text-error-primary">You must agree before submitting.</p>}
-              </div>
+              </StepCard>
             </div>
-          </>
-)}
-        </FormPage>
+          )}
+        </div>
+      </FormPage>
 
-      <AddLocationModal isOpen={addLocationOpen} onOpenChange={setAddLocationOpen} onAdd={(location) => update({ locations: [...draft.locations, location] })} />
-
-      <DestructiveModal confirmIcon={Trash01} cancelIcon={ArrowLeft}
+      <DestructiveModal
+        confirmIcon={Trash01}
+        cancelIcon={ArrowLeft}
         isOpen={confirmBack}
         onOpenChange={setConfirmBack}
         title="Discard your request?"

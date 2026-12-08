@@ -533,6 +533,8 @@
 /* ── Border colour (distinct from ring - Alert/FeaturedIcon use real `border`, not `ring`) ── */
 @utility border-primary          { border-color: var(--ui-border-primary); }
 @utility border-secondary        { border-color: var(--ui-border-secondary); }
+/* The dotted line joining the entries of an activity feed (`FeedItem` `connector`) is an SVG line, so it takes `stroke`, not `border-color`. Untitled UI's `stroke-border-primary` compiled to nothing here and the line drew in black. */
+@utility stroke-border-primary   { stroke: var(--ui-border-primary); }
 @utility border-toggle-border                    { border-color: var(--ui-border-toggle-border); }
 @utility border-toggle-slim-border_pressed       { border-color: var(--ui-border-toggle-slim-border_pressed); }
 @utility border-toggle-slim-border_pressed-hover { border-color: var(--ui-border-toggle-slim-border_pressed-hover); }
