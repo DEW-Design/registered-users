@@ -1,22 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useRef, useState } from "react";
 import { AlertFullWidth } from "@/components/application/alerts/alerts";
 import { DestructiveModal } from "@/components/application/modals/modal";
 import { FormPage } from "@/app/pages/_shared/form-page";
-import { RecommendedTemplates } from "@/app/pages/_shared/dataset-upload/recommended-templates";
+import { AcceptedMethodologiesAlert, methodologyOptions } from "@/app/pages/_shared/dataset-upload/methodology-choice";
+import { TemplateUploadCard, type TemplateUpload } from "@/app/pages/_shared/dataset-upload/template-upload";
 import { FormRow } from "@/app/pages/_shared/form-row";
 import { FormSectionList, FormSidebar, deriveSectionStatus } from "@/app/pages/_shared/form-section-list";
-import { FileQueue, UploadDropzone, useFileQueue } from "@/app/pages/_shared/dataset-upload/upload-dropzone";
+import { useFileQueue } from "@/app/pages/_shared/dataset-upload/upload-dropzone";
 import { AcknowledgementRows, emptyAcknowledgement, type Acknowledgement } from "@/app/pages/_shared/dataset-upload/acknowledgement-rows";
+import { ProjectRestrictionsCallout, type RestrictionsFrom } from "@/app/pages/_shared/dataset-upload/dataset-restrictions";
+import { useProjectRestrictions, useProjectStatus } from "@/app/pages/_shared/dataset-upload/project-restrictions";
+import { culturalOf, firstNationsOf, initialRestrictions, type RestrictionsState } from "@/app/pages/project-registration/types";
+import { ownRestrictionsMissing, restrictionLines, speciesNeedingNomination, speciesNominationNeeded } from "@/app/pages/project-registration/step-3-privacy-restrictions";
 import type { AcceptedMethodology } from "@/app/pages/_shared/dataset-upload/accepted-methodologies";
-import { DatasetIdentifiers } from "@/app/pages/_shared/dataset-upload/dataset-identifiers";
 import {
   emptyUploadDraft,
+  isAcceptedFile,
+  isSpreadsheet,
   kindOfFiles,
   missingForUpload,
-  recommendTemplates,
   uploadSectionOrder,
   uploadSections,
   type UploadDraft,
@@ -28,11 +32,8 @@ import { CustomConceptRows } from "@/app/pages/_shared/dataset-upload/custom-con
 import { sampleAcknowledgement, sampleDatasetFiles } from "@/app/pages/_shared/dataset-upload/dataset-sample";
 import { useFormDraft } from "@/app/pages/_shared/form-draft-store";
 import { useSampleContent } from "@/app/_prototype-tools/sample-content";
-import { projectDetailsPath } from "@/app/pages/_shared/project-routes";
-import { useCanOpen } from "@/lib/use-can-open";
-import { useRoleHref } from "@/lib/use-role-href";
-import { NumberedSteps } from "@/app/pages/_shared/numbered-steps";
-import { ArrowLeft, Trash01 } from "@untitledui/icons";
+import { ArrowLeft, Plus, Trash01 } from "@untitledui/icons";
+import { Button } from "@/components/base/buttons/button";
 
 // The upload-dataset form, fitted from the wireframe (Figma YMproGZfrFB5jUqPHPxMhk node 67:33213)
 // into the shared form pattern (FormPage, sections in column 2, CONTRACTS 4.1). The wireframe's one
@@ -43,20 +44,15 @@ import { ArrowLeft, Trash01 } from "@untitledui/icons";
 //   - there is no Save draft: a draft has nothing to save before validation (the workflow sheet's
 //     "Save draft" comes after validation passes);
 //   - the templates have no images or downloads, because there are no template files yet.
-// Unstructured data (PDFs, images, Word, audio, video: 10 MB each) is added in the same queue as the spreadsheets, with the same upload component, so one
-// upload can hold both. Those files have no custom concepts and are not checked before upload: they go straight to post-flight validation on Fluree
-// (the designer, 2 Nov 2026). A dataset with no spreadsheet in it is stored as unstructured.
+// Only the standard templates are uploaded here, so only spreadsheets are taken (the designer, 30 Nov 2026: tranche 2 is "uploading attachments in this step", and "Adding only templates here").
+// Unstructured data (PDFs, images, Word, audio, video: 10 MB each) was added in the same queue until then, and the queue, `kindOfFiles` and the unstructured run still handle it for when it returns.
 // Mandatory details block Continue for the section being left, never ahead of it.
 // The Pre-fill sample content switch on the Prototype tools bar adds a real workbook (with columns the vocabularies do not have, so the Custom concepts
 // section shows) and a PDF, and answers the acknowledgement down its fullest branch (dataset-sample.ts). Switching it off takes those files out again.
 // The Custom concepts section has nothing to decide before the upload: it lists the columns, and a BioData admin approves each one afterwards.
 
-const uploadInstructions = [
-  "Supported file formats for data: .XLS and .XLSX",
-  "Please use the standard BioData SA templates recommended for this project when preparing and uploading data.",
-  "PDF, images (JPG, PNG, GIF, RAW), Word, audio and video can be added too. Each file can be up to 10 MB.",
-];
-
+// Template uploads only at this stage (the designer, 30 Nov 2026: "tweak the wording to reflect that we're accepting template uploads only at this stage"). The third line, that PDFs, images, Word, audio and
+// video can be added too, is tranche 2 and is not shown.
 export function UploadForm({
   project,
   accepted = [],
@@ -70,9 +66,7 @@ export function UploadForm({
   onSubmit: (draft: UploadDraft) => void;
 }) {
   useDatasets(); // loads the saved datasets before this one is added
-  const roleHref = useRoleHref();
-  const canOpen = useCanOpen();
-  const queue = useFileQueue("everything");
+  const queue = useFileQueue("spreadsheets");
   // The answers, the section and the sections gone through are a draft for this project that survives a refresh (form-draft-store.ts). The files are not kept: a file
   // cannot be stored, so after a refresh they are added again.
   const saved = useFormDraft<{ answers: Acknowledgement; section: UploadSection; visited: UploadSection[] }>({
@@ -90,22 +84,60 @@ export function UploadForm({
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const update = (change: Partial<typeof answers>) => setAnswers((a) => ({ ...a, ...change }));
-  // The Pre-fill sample content switch (Prototype tools): a workbook with custom concepts and a PDF, and every acknowledgement answer down its fullest branch.
+  // The methodologies the project accepts, one list. The files are added as template uploads (`TemplateUploadCard`): each has its methodology (with only one, it is the answer without being asked) and its own
+  // permit number and URI or DOI, so two uploaded together have two sets (the designer, 30 Nov 2026). Files dropped together become one template upload each. The queue keeps the files; each carries the
+  // `slot` of the upload it was added to. The Pre-fill sample sets the first methodology on the file it adds.
+  const methodologies = methodologyOptions(accepted);
+  const keys = useRef(1);
+  const blank = (over: Partial<TemplateUpload> = {}): TemplateUpload => ({ key: `upload-${keys.current++}`, permitNumber: "", uriDoi: "", ...over });
+  const [uploads, setUploads] = useState<TemplateUpload[]>(() => [{ key: "upload-0", permitNumber: "", uriDoi: "" }]);
+  const changeUpload = (key: string, change: Partial<TemplateUpload>) => setUploads((list) => list.map((u) => (u.key === key ? { ...u, ...change } : u)));
+  const fileOf = (key: string) => queue.files.find((f) => f.slot === key);
+  const addToUpload = (incoming: File[], key: string, methodology?: string) => {
+    const taken = incoming.filter((f) => isAcceptedFile(f.name, "spreadsheets"));
+    if (taken.length === 0) return queue.add(incoming);
+    const more = taken.slice(1).map(() => blank(methodology ? { methodology } : {}));
+    setUploads((list) => [...list.map((u) => (u.key === key && methodology && !u.methodology ? { ...u, methodology } : u)), ...more]);
+    queue.add(incoming, [key, ...more.map((u) => u.key)]);
+  };
+  const removeUpload = (key: string) => {
+    const file = fileOf(key);
+    if (file) queue.remove(file.id);
+    setUploads((list) => (list.length > 1 ? list.filter((u) => u.key !== key) : list.map((u) => (u.key === key ? { key, permitNumber: "", uriDoi: "" } : u))));
+  };
+  const methodologyOfFile = (slot?: string) => uploads.find((u) => u.key === slot)?.methodology ?? (methodologies.length === 1 ? methodologies[0].name : undefined);
+  // The Pre-fill sample content switch (Prototype tools): a workbook with custom concepts, and every acknowledgement answer down its fullest branch.
   useSampleContent({
     value: answers,
     onChange: setAnswers,
     sample: sampleAcknowledgement,
-    files: { sample: sampleDatasetFiles, add: queue.add, remove: queue.removeByName },
+    files: {
+      sample: async () => (await sampleDatasetFiles()).filter((f) => isSpreadsheet(f.name)),
+      add: (files: File[]) => addToUpload(files, (uploads.find((u) => !fileOf(u.key)) ?? uploads[0]).key, methodologies[0]?.name),
+      remove: (names: string[]) => {
+        const slots = queue.files.filter((f) => names.includes(f.name)).map((f) => f.slot);
+        queue.removeByName(names);
+        setUploads((list) => (list.filter((u) => !slots.includes(u.key)).length > 0 ? list.filter((u) => !slots.includes(u.key)) : [blank()]));
+      },
+    },
   });
-  const draft: UploadDraft = { ...emptyUploadDraft, ...answers, ...(kindOfFiles(queue.files) === "unstructured" ? { kind: "unstructured" as const } : {}), files: queue.files.filter((f) => f.status === "complete").map((f) => ({ name: f.name, size: f.size, ...(f.sheets ? { sheets: f.sheets } : {}) })) };
-  const missing = missingForUpload(draft, queue.uploading);
+  // The project's restrictions, and whether this dataset follows them or has its own (the designer, 1 Dec 2026). A dataset's own restrictions are kept here, not in the draft that survives a refresh: they hold dates and a set, which that draft cannot.
+  const projectRestrictions = useProjectRestrictions(project.id);
+  const projectStatus = useProjectStatus(project.id);
+  const [restrictionsFrom, setRestrictionsFrom] = useState<RestrictionsFrom>("project");
+  const [ownRestrictions, setOwnRestrictions] = useState<RestrictionsState>(() => ({ ...initialRestrictions(), hasRestrictions: true }));
+  const effective = restrictionsFrom === "own" ? ownRestrictions : projectRestrictions;
+  const effectiveFirstNations = firstNationsOf(effective);
+  const effectiveAuthority = effectiveFirstNations === "authorised" ? (effective.iiaReference ?? "").trim() : effectiveFirstNations === "restricted" ? culturalOf(effective).authority.trim() : "";
+  const draft: UploadDraft = { ...emptyUploadDraft, ...answers, licence: "ccby", firstNations: effectiveFirstNations, iiaReference: effectiveAuthority, restrictionsFrom, ...(restrictionsFrom === "own" ? { restrictionLines: restrictionLines(ownRestrictions), speciesNominationNeeded: speciesNominationNeeded(ownRestrictions), nominationSpecies: speciesNeedingNomination(ownRestrictions) } : {}), ...(kindOfFiles(queue.files) === "unstructured" ? { kind: "unstructured" as const } : {}), files: queue.files.filter((f) => f.status === "complete").map((f) => { const u = uploads.find((x) => x.key === f.slot); const methodology = methodologyOfFile(f.slot); return { name: f.name, size: f.size, ...(f.sheets ? { sheets: f.sheets } : {}), ...(methodology ? { methodology } : {}), ...(u?.permitNumber.trim() ? { permitNumber: u.permitNumber.trim() } : {}), ...(u?.uriDoi.trim() ? { uriDoi: u.uriDoi.trim() } : {}) }; }) };
+  const missing = missingForUpload(draft, queue.uploading, methodologies.length > 0, restrictionsFrom === "own" ? ownRestrictionsMissing(ownRestrictions) : []);
   // Columns the controlled vocabularies do not have: a section of their own while there are some, and none when there are not.
   const detected = useDetectedConcepts(draft.files);
   const order = uploadSectionOrder(detected.length > 0);
   const index = Math.max(0, order.indexOf(section));
   const isLast = index === order.length - 1;
   const showErrors = (id: UploadSection) => submitPressed || blocked.has(id);
-  const dirty = saved.restored || queue.files.length > 0 || answers.permitNumber !== "" || answers.uriDoi !== "" || answers.licence !== "" || answers.firstNations !== "" || answers.privacyConfirmed;
+  const dirty = saved.restored || queue.files.length > 0 || restrictionsFrom === "own" || answers.privacyConfirmed;
 
   const goTo = (next: UploadSection) => {
     saved.set((d) => ({ ...d, visited: [...new Set([...d.visited, d.section])], section: next }));
@@ -159,37 +191,34 @@ export function UploadForm({
         onBack={index > 0 ? () => goTo(order[index - 1]) : undefined}
         problems={problems.length ? { items: problems } : undefined}
         primaryLabel={isLast ? "Confirm and upload" : "Continue"}
-        primaryIsContinue={!isLast}
+        primaryIsContinue
         onPrimary={isLast ? submit : () => proceed(order[index + 1])}
       >
         {section === "files" && (
           <>
-            {accepted.length > 0 && (
-              <div className="mb-6">
-                <AlertFullWidth
-                  contained
-                  wrap
-                  color="gray"
-                  title="Methodologies this project accepts"
-                  description={`${accepted.map((a) => (a.accepted.length ? `${a.method}: ${a.accepted.join(", ")}` : a.method)).join("; ")}. Upload data collected with these.`}
-                  confirmLabel=""
+            <FormRow title="Dataset files" required description="One filled-in template for each methodology you collected data with." error={queue.rejectedMessage}>
+              {/* What used to be the "Before you start" row (two numbered lines): that only Excel files are taken is said by the drop area; that the data must be in one of our templates, and which methodologies the project
+                  accepts, is this alert. The numbered steps are in each card (the designer, 1 Dec 2026). */}
+              <AcceptedMethodologiesAlert options={methodologies} />
+              {uploads.map((u, i) => (
+                <TemplateUploadCard
+                  key={u.key}
+                  number={i + 1}
+                  count={uploads.length}
+                  upload={u}
+                  methodologies={methodologies}
+                  file={fileOf(u.key)}
+                  showErrors={showErrors("files")}
+                  onChange={(change) => changeUpload(u.key, change)}
+                  onAdd={(files) => addToUpload(files, u.key)}
+                  onRemoveFile={queue.remove}
+                  onRemove={() => removeUpload(u.key)}
                 />
-              </div>
-            )}
-            <FormRow title="Data upload instructions">
-              <NumberedSteps steps={uploadInstructions} />
-            </FormRow>
-            <FormRow title="Dataset files" required description="Add one or more files." error={queue.rejectedMessage}>
-              <UploadDropzone accepts="everything" onAdd={queue.add} isInvalid={showErrors("files") && queue.files.length === 0} />
-              <FileQueue files={queue.files} onRemove={queue.remove} />
-              <DatasetIdentifiers answers={answers} update={update} />
-            </FormRow>
-            <FormRow title="Recommended templates" description="Standard templates for the methodologies this project accepts.">
-              <RecommendedTemplates
-                templates={recommendTemplates(accepted)}
-                hasMethodologies={accepted.length > 0}
-                browseHref={canOpen("/pages/template-finder") ? roleHref("/pages/template-finder") : undefined}
-              />
+              ))}
+              {showErrors("files") && queue.files.length === 0 && <p className="text-sm text-error-primary">Add your filled-in template to continue</p>}
+              <Button color="link-color" size="sm" iconLeading={Plus} className="w-max" onClick={() => setUploads((list) => [...list, blank()])}>
+                Upload another template
+              </Button>
             </FormRow>
           </>
         )}
@@ -216,25 +245,25 @@ export function UploadForm({
         )}
 
         {section === "acknowledgement" && (
-          <AcknowledgementRows
-            answers={answers}
-            update={update}
-            showErrors={ack}
-            privacyNote={
-              <p className="text-sm text-balance text-tertiary">
-                Project-level privacy controls are already applied. If this dataset needs additional or different restrictions,{" "}
-                <Link
-                  href={roleHref(projectDetailsPath(project.id))}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium text-brand-tertiary underline underline-offset-2 hover:text-brand-secondary"
-                >
-                  review the project&apos;s Privacy and Restrictions (opens in a new tab)
-                </Link>{" "}
-                before uploading.
-              </p>
-            }
-          />
+          <>
+            {/* The project's restrictions, called out when it has any (the designer, 1 Dec 2026: "the intention is to call out if there's any"); the row below asks whether they apply to this dataset. */}
+            <div className="mb-6 empty:hidden">
+              <ProjectRestrictionsCallout project={projectRestrictions} status={projectStatus} />
+            </div>
+            <AcknowledgementRows
+              answers={answers}
+              update={update}
+              showErrors={ack}
+              restrictions={{
+                project: projectRestrictions,
+                mode: restrictionsFrom,
+                onMode: setRestrictionsFrom,
+                own: ownRestrictions,
+                onOwn: setOwnRestrictions,
+                showErrors: ack,
+              }}
+            />
+          </>
         )}
       </FormPage>
 

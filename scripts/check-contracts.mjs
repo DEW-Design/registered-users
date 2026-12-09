@@ -139,6 +139,16 @@ const hardRules = [
     message: "A shell that draws column 2 and takes a record prop (recordId, breadcrumbCurrent, currentId) without recordPage. A record page uses the whole width: hide the sidebar for it (CONTRACTS.md 3.7).",
   },
   {
+    // 3.6b: a full-height screen's root is `relative`. An `sr-only` label is absolute; with no positioned ancestor it escapes the root's
+    // `overflow-hidden` and makes the page itself scroll into a blank area (the project page, 1 Dec 2026). Any class string that makes a
+    // full-height, clipped root without `relative` is flagged.
+    id: "3.6b",
+    name: "a full-height screen's root is relative",
+    test: (s) => [...s.matchAll(/"([^"\n]*\bh-screen\b[^"\n]*)"/g)].some((m) => /\boverflow-hidden\b/.test(m[1]) && !/\brelative\b/.test(m[1])),
+    allow: [],
+    message: "A full-height screen root (h-screen with overflow-hidden) without `relative`. An absolute sr-only label with no positioned ancestor escapes the root's overflow-hidden and makes the whole page scroll: copy the root as it is, `font-barlow relative flex h-screen flex-col overflow-hidden` (CONTRACTS.md 3.6).",
+  },
+  {
     // 4.6b: a record page's section crumb is a switcher (CONTRACTS 4.6 item 5). A shell that hides column 2 for a record
     // (`recordPage`) must draw some collection switcher, a thin wrapper over BreadcrumbSwitcher, for it.
     id: "4.6b",
@@ -639,6 +649,35 @@ export function runChecks() {
         if (LAB_IMPORT.test(line)) violations.push({ clause: "5.4", file: `${r}:${i + 1}`, message: "Imports from app/proto. Labs are left out of the deployed build, so production code must never depend on one; move what is shared into app/pages/_shared (CONTRACTS.md 5.4)." });
         else if (LAB_LINK.test(line)) violations.push({ clause: "5.4", file: `${r}:${i + 1}`, message: "Links to a /proto lab. Labs aren't deployed, so the link would 404; use labHref() from lib/lab-href.ts, which hides it in production (CONTRACTS.md 5.4)." });
       });
+    }
+  }
+
+  // 5.7 saved data keeps up with the code: every zustand persisted store declares its `version`, and one that has been bumped (2 or more)
+  // has the `migrate` that reads what was saved under the older ones. Without it zustand throws the saved value away. Whether a store's
+  // shape changed without its version moving is a judgement from the diff, so that part stays REVIEW (CONTRACTS.md 5.7).
+  for (const dir of ["app", "components", "lib", "config", "hooks", "utils"]) {
+    for (const file of walk(join(ROOT, dir))) {
+      const r = rel(file);
+      if (r.startsWith("app/proto/") || !/\.tsx?$/.test(r)) continue;
+      const src = readFileSync(file, "utf8");
+      if (!/zustand\/middleware/.test(src)) continue;
+      for (const m of src.matchAll(/\bpersist\s*[<(]/g)) {
+        const lineNo = src.slice(0, m.index).split("\n").length;
+        if (isComment(src.split("\n")[lineNo - 1])) continue;
+        // The call's own text: from its opening parenthesis to the one that closes it.
+        let depth = 0;
+        let end = src.indexOf("(", m.index);
+        const open = end;
+        for (; end < src.length; end++) {
+          if (src[end] === "(") depth++;
+          else if (src[end] === ")" && --depth === 0) break;
+        }
+        const call = src.slice(open, end);
+        if (!/\bname:\s*["'`]/.test(call)) continue;
+        const version = call.match(/\bversion:\s*(\d+)/);
+        if (!version) violations.push({ clause: "5.7a", file: `${r}:${lineNo}`, message: "A persisted store with no `version`. State it (`version: 0` if it has never changed) so a change to what it saves is a number that moves and a `migrate` that reads the old (CONTRACTS.md 5.7)." });
+        else if (Number(version[1]) >= 2 && !/\bmigrate\s*[:(]/.test(call)) violations.push({ clause: "5.7b", file: `${r}:${lineNo}`, message: `A persisted store at version ${version[1]} with no \`migrate\`: zustand drops what was saved under an older version. Write the migration (CONTRACTS.md 5.7).` });
+      }
     }
   }
 

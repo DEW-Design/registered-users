@@ -69,7 +69,7 @@ export function RecordPeekCard({ record, onClose, className, compact = false }: 
             {view.restricted && (
               <p className="flex items-center gap-1.5 text-sm text-tertiary">
                 <Lock01 className="size-4 shrink-0" />
-                Location is shown only as a block. Full precision needs a Data Licencing Agreement (DLA).
+                Location is shown only as a block. Full precision needs an approved restricted data access request (DLA).
               </p>
             )}
           </div>
@@ -122,7 +122,7 @@ export function RecordPeekCard({ record, onClose, className, compact = false }: 
       {view.restricted && (
         <p className="flex items-center gap-1.5 text-sm text-tertiary">
           <Lock01 className="size-4 shrink-0" />
-          Location is shown only as a block. Full precision needs a Data Licencing Agreement (DLA).
+          Location is shown only as a block. Full precision needs an approved restricted data access request (DLA).
         </p>
       )}
 

@@ -153,7 +153,7 @@ export const REPORTS: ReportEntry[] = [
     id: "dla-agreement",
     category: "agreements",
     title: "Data Licence Agreement Report",
-    description: "Every data licence request and agreement: who asked, what for, who approved it and for how long.",
+    description: "Every restricted data access request and agreement: who asked, what for, who approved it and for how long.",
     icon: FileCheck02,
     path: "/pages/reports/dla-agreement",
     feature: "dlaAccess",

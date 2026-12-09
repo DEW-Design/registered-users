@@ -183,7 +183,7 @@ export function EditValueModal({
             ) : (
               <div className="flex gap-3">
                 <div className="flex-1">
-                  <Input label={field === "rego" ? "Rego ID" : "Name"} value={text} onChange={setText} isInvalid={tried && !text.trim()} hint={tried && !text.trim() ? "This field is required" : undefined} />
+                  <Input label={field === "rego" ? "Rego ID" : "Name"} placeholder={field === "rego" ? undefined : "Olivia Wyatt"} value={text} onChange={setText} isInvalid={tried && !text.trim()} hint={tried && !text.trim() ? "This field is required" : undefined} />
                 </div>
                 {field !== "rego" && (
                   <div className="w-44">

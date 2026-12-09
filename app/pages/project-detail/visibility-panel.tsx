@@ -11,6 +11,7 @@
 // visibility, built from our Checkbox, Input and Button. Identifiers stay shown (locked): they are how
 // a record is found and cited. Changes belong to the edit session and are saved with Save changes.
 
+import { useChosenSection } from "@/app/_prototype-tools/reviewer-choice";
 import { useMemo, useState } from "react";
 import { ChevronDown, Eye, Lock01, SearchMd } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
@@ -258,7 +259,7 @@ export function VisibilityPanel({
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
 export function SectionFieldsMenu({
-  section,
+  section: sectionProp,
   hidden,
   onChange,
 }: {
@@ -266,6 +267,8 @@ export function SectionFieldsMenu({
   hidden: Set<string>;
   onChange: (next: Set<string>) => void;
 }) {
+  // The concepts of the version a reviewer has chosen (app/_prototype-tools/reviewer-choice.tsx).
+  const section = useChosenSection(sectionProp);
   const fields = sectionFieldEntries(section);
   if (fields.length === 0) return null;
   const shown = fields.filter((f) => f.locked || !hidden.has(f.key));

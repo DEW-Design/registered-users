@@ -1,4 +1,3 @@
-import { projects as realProjects } from "@/app/pages/_shared/project-list-data";
 import type { Boundary } from "@/app/pages/_shared/map-search/geo";
 
 // Data Licencing Agreement (DLA) model + seed data for /pages/dla. Shaped from the Master Flows
@@ -19,29 +18,8 @@ import type { AgreementStatus as DlaStatus, AgreementEvent as DlaEvent } from "@
 import { localIsoDate } from "@/app/pages/_shared/agreement-status";
 import { REVIEWING_ADMIN_NAME } from "@/app/pages/_shared/agreement-scope";
 
-// Level 1 (public, no DLA needed) is the tier already documented sitewide (see .claude/rules/ref-domain.md, "BDBSA
-// domain research" and Explore's own access banner) - it never appears here because a Level 1
-// location doesn't need a DLA in the first place. A DLA only ever grants one of these two:
+// A location's access level, as a request saved before 7 Dec 2026 recorded it (see `LegacyDla`). A request no longer has locations or an access level.
 export type DlaAccessLevel = "level2" | "level3";
-
-export const dlaLevelMeta: Record<DlaAccessLevel, { label: string; short: string; description: string }> = {
-  level2: {
-    label: "Level 2 - Standard Access",
-    short: "Level 2 - Standard Access",
-    description: "Ideal for academic research, environmental monitoring, and biodiversity assessments with standard data protection requirements.",
-  },
-  level3: {
-    label: "Level 3 - Enhanced Access",
-    short: "Level 3 - Enhanced Access",
-    description: "Required for sensitive species data, threatened species distribution, and conservation planning with enhanced confidentiality measures.",
-  },
-};
-
-// The 4 real projects this codebase already ships (project-list-content.tsx) - per direct
-// decision, a Level 3 request's own "Projects for Level 3 Access" checklist references these real
-// records instead of the wireframe's fictional list ("Threatened Species Monitoring", ...), so a
-// DLA request actually points at something else in the system rather than a floating text label.
-export const dlaLevel3Projects: { id: string; name: string }[] = realProjects.map((p) => ({ id: p.id, name: p.name }));
 
 // How a location was captured - drives the badge shown next to it on the review/detail screens.
 // "map" covers both of the wireframe's "Defined on Map" (a drawn circle) and "Defined Polygon" (a
@@ -76,7 +54,10 @@ export interface DlaRequestor {
   phone: string;
 }
 
-export interface Dla {
+/** A request as it was saved before 7 Dec 2026: with locations and an access level, and the requester's own asked-for window (start and end).
+ *  Kept so a request already in a browser is carried into the current shape (`dlaFromLegacy`, the store's `migrate`, CONTRACTS 5.7), and so the seed below
+ *  is that same data read through the same door. Nothing else reads it. */
+export interface LegacyDla {
   /** The display ID (DLA-2026-00502) - also the unique key. */
   id: string;
   status: DlaStatus;
@@ -120,9 +101,6 @@ export interface DlaAgreementFile {
  *  store is a genuine quota risk (a browser's whole-origin localStorage budget is typically
  *  5-10MB) if left unbounded; 2MB keeps a single record's worst case well inside that. */
 export const MAX_AGREEMENT_FILE_BYTES = 2 * 1024 * 1024;
-
-/** What the record form edits - a `Dla` minus what the workflow itself assigns. */
-export type DlaDraft = Omit<Dla, "id" | "status" | "submittedAt" | "updatedAt" | "history">;
 
 /** What the "Approve Request" modal collects - the fields it sets on approval. */
 export interface DlaApproveInput {
@@ -200,16 +178,12 @@ function placeholderAgreementFile(id: string): DlaAgreementFile {
   return { name: `${id}.pdf`, size: pdf.length, dataUrl: `data:application/pdf;base64,${btoa(pdf)}` };
 }
 
-/** Draft through On Hold, a request's own access level is still being decided, so the form stays
- *  open. Approved already is a decision - the business's own sheet has it "remain as Approved...
- *  until the date... becomes active" - so a granted level (Level 2 or Level 3) can't be swapped for
- *  the other one in place; getting the other level for that location takes a new request, the same
- *  "Renew creates a new record" precedent this workflow already applies to a Closed agreement. See
- *  CONTEXT.md, "DLA: an access level can't be changed once granted".
+/** Draft through On Hold the request is still being decided, so the form stays open. Approved is already a decision (the business's own sheet has it "remain as
+ *  Approved... until the date... becomes active"), so it cannot be edited in place; changing it takes a new request, the same "Renew creates a new record" precedent
+ *  this workflow applies to a Closed agreement.
  *
- *  The single source of truth for whether a request can be edited at all - both the deep dive's own
- *  Edit action (dla-detail.tsx) and the edit route itself (app/pages/dla/[id]/edit) must check this,
- *  since a status guard only on the button doesn't stop a direct URL visit. */
+ *  The single source of truth for whether a request can be edited at all - both the deep dive's own Edit action (dla-detail.tsx) and the edit route itself
+ *  (app/pages/dla/[id]/edit) must check this, since a status guard only on the button doesn't stop a direct URL visit. */
 export function isDlaEditable(status: DlaStatus): boolean {
   return status === "draft" || status === "submitted" || status === "under_review" || status === "on_hold";
 }
@@ -228,16 +202,79 @@ export function newLocationId(): string {
 
 const emptyRequestor = (): DlaRequestor => ({ firstName: "", lastName: "", organisation: "", email: "", phone: "" });
 
+/** Where the request screens live. */
+export const DLA_ROOT = "/pages/dla";
+
+// ── The request, as the business now asks it (the designer, 7 Dec 2026) ──
+//
+// Only the details step stays, and it is reduced:
+//   - Purpose of Data Use is mandatory, and asks for the reason for the access or whether it is legislative compliance.
+//   - Agreement Period is a proposed start date, optional: "do they have any critical start dates". There is no end date to ask; the agreement is granted for one
+//     year from its start date, which the business sets on approval.
+//   - Your Information is filled in from the signed-in person's account, to confirm or edit. The organisation is required, and so is a key contact at it:
+//     a request can only be made for an organisation with a key contact to agree to the licence.
+// The reviewer reads the request, attaches the physical (signed) agreement and approves. The statuses, the audit trail and the approval flow are unchanged.
+
+/** The person at the organisation who agrees to the licence: the requestor, or someone else. */
+export interface DlaKeyContact {
+  isRequestor: boolean;
+  /** Only read when `isRequestor` is false. */
+  name: string;
+  email: string;
+}
+
+export interface Dla {
+  /** The display ID (DLA-2026-00502) - also the unique key. */
+  id: string;
+  status: DlaStatus;
+  /** Why the access is needed, or the legislative compliance it is for. */
+  purpose: string;
+  /** A date the access is needed by. "" when none is critical: the business then sets the start when it approves. */
+  proposedStart: string;
+  requestor: DlaRequestor;
+  keyContact: DlaKeyContact;
+  /** The agreement's period, set by the reviewer on approval: its start, and one year on. "" until approved. */
+  validFrom: string;
+  validTo: string;
+  /** The physical (signed) agreement the reviewer attaches on approval. Real bytes (a base64 data URL), so "Download PDF" is a genuine download. */
+  agreementFile: DlaAgreementFile | null;
+  /** "Custom DLA" checkbox on the Approve request modal. */
+  isCustom: boolean;
+  customNote: string;
+  rejectionReason: string;
+  submittedAt: string;
+  updatedAt: string;
+  /** The Audit Log tab's own dated trail of every status this request has moved through. */
+  history: DlaEvent[];
+}
+
+/** What the request form edits - a `Dla` minus what the workflow itself assigns. */
+export type DlaDraft = Omit<Dla, "id" | "status" | "submittedAt" | "updatedAt" | "history">;
+
+/** The key contact as a name and an address, whoever it is. */
+export function keyContactOf(r: Pick<Dla, "requestor" | "keyContact">): { name: string; email: string; isRequestor: boolean } {
+  return r.keyContact.isRequestor
+    ? { name: requestorName(r.requestor), email: r.requestor.email, isRequestor: true }
+    : { name: r.keyContact.name, email: r.keyContact.email, isRequestor: false };
+}
+
+/** The agreement runs for one year: the day before the same date next year (a start on 1 Dec 2026 ends 30 Nov 2027). */
+export function oneYearFrom(startIso: string): string {
+  if (!startIso) return "";
+  const [y, m, d] = startIso.split("-").map(Number);
+  return localIsoDate(new Date(y + 1, m - 1, d - 1));
+}
+
+/** A blank request. The person's own details are put in by the form, so a draft starts as theirs. The start date is empty on purpose: a date here would say a
+ *  start is critical when nobody said so (the one start-type date that does not open as today, CONTRACTS 2.11, see the decision file). */
 export function emptyDlaDraft(): DlaDraft {
   return {
-    locations: [],
     purpose: "",
-    // The agreement starts today unless the person chooses another day (designer, 6 Oct 2026: start dates open as today).
-    requestPeriodFrom: todayIso(),
-    requestPeriodTo: "",
+    proposedStart: "",
+    requestor: emptyRequestor(),
+    keyContact: { isRequestor: true, name: "", email: "" },
     validFrom: "",
     validTo: "",
-    requestor: emptyRequestor(),
     agreementFile: null,
     isCustom: false,
     customNote: "",
@@ -247,50 +284,64 @@ export function emptyDlaDraft(): DlaDraft {
 
 // ── Validation ──
 
-export type DlaFormTab = "locations" | "details" | "review";
-
 export type DlaErrors = Record<string, string>;
+export type DlaGroup = "purpose" | "period" | "you";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function requestorErrors(r: DlaRequestor, errors: DlaErrors) {
-  if (!r.firstName.trim()) errors["requestor.firstName"] = "Enter a first name";
-  if (!r.lastName.trim()) errors["requestor.lastName"] = "Enter a last name";
-  if (!r.organisation.trim()) errors["requestor.organisation"] = "Enter an organisation";
-  if (!r.email.trim()) errors["requestor.email"] = "Enter an email address";
-  else if (!EMAIL.test(r.email.trim())) errors["requestor.email"] = "Enter a valid email address";
-}
-
-/** Field errors keyed by path ("purpose", "requestor.email", "locations.<id>.name", ...). A draft
- *  only needs the requestor's organisation - the same "just enough to identify it" rule as DSA's
- *  own draft mode. */
+/** Field errors by path. A draft only needs the organisation (what identifies it); a submitted request needs the rest. */
 export function validateDla(draft: DlaDraft, mode: "draft" | "submit" = "submit"): DlaErrors {
   const errors: DlaErrors = {};
   if (mode === "draft") {
-    if (!draft.requestor.organisation.trim()) errors["requestor.organisation"] = "Enter an organisation";
+    if (!draft.requestor.organisation.trim()) errors["requestor.organisation"] = "Enter your organisation";
     return errors;
   }
 
-  if (draft.locations.length === 0) errors.locations = "Add at least one location";
-  for (const location of draft.locations) {
-    const key = `locations.${location.id}`;
-    if (!location.name.trim()) errors[`${key}.name`] = "Name this location";
-    if (location.level === "level3" && location.projectIds.length === 0) errors[`${key}.projectIds`] = "Select at least one project for Level 3 access";
+  // In the order the form asks them, so the first error is the first thing on the page that needs an answer.
+  if (!draft.purpose.trim()) errors.purpose = "Say why you need this access, or that it is for legislative compliance";
+  if (!draft.requestor.firstName.trim()) errors["requestor.firstName"] = "Enter a first name";
+  if (!draft.requestor.lastName.trim()) errors["requestor.lastName"] = "Enter a last name";
+  if (!draft.requestor.email.trim()) errors["requestor.email"] = "Enter an email address";
+  else if (!EMAIL.test(draft.requestor.email.trim())) errors["requestor.email"] = "Enter a valid email address";
+  if (!draft.requestor.organisation.trim()) errors["requestor.organisation"] = "Enter your organisation";
+
+  if (!draft.keyContact.isRequestor) {
+    if (!draft.keyContact.name.trim()) errors["keyContact.name"] = "Enter the key contact's name";
+    if (!draft.keyContact.email.trim()) errors["keyContact.email"] = "Enter the key contact's email address";
+    else if (!EMAIL.test(draft.keyContact.email.trim())) errors["keyContact.email"] = "Enter a valid email address";
   }
-
-  if (!draft.purpose.trim()) errors.purpose = "Describe your intended use";
-  if (!draft.requestPeriodFrom) errors.requestPeriodFrom = "Select a start date";
-  if (!draft.requestPeriodTo) errors.requestPeriodTo = "Select an end date";
-  else if (draft.requestPeriodFrom && draft.requestPeriodTo < draft.requestPeriodFrom) errors.requestPeriodTo = "End date must be on or after the start date";
-
-  requestorErrors(draft.requestor, errors);
-
   return errors;
 }
 
-export function errorTab(path: string): DlaFormTab {
-  if (path === "locations" || path.startsWith("locations.")) return "locations";
-  return "details";
+export function errorGroup(path: string): DlaGroup {
+  return path === "purpose" ? "purpose" : "you";
+}
+
+// ── Saved requests from before 7 Dec 2026 ──
+
+/** A request saved before the request was simplified, read into the current shape (CONTRACTS 5.7). The locations, the access level and the requested end date go; the
+ *  requested start becomes the proposed start; the agreement's end is one year from its start (a request approved for two years is brought in line with the one-year rule);
+ *  the key contact is the requestor, as nobody named another. Safe to run on a request already in the current shape. */
+export function dlaFromLegacy(d: LegacyDla | Dla): Dla {
+  if (!("locations" in d) && "proposedStart" in d && "keyContact" in d) return d as Dla;
+  const old = d as LegacyDla;
+  return {
+    id: old.id,
+    status: old.status,
+    purpose: old.purpose,
+    proposedStart: old.requestPeriodFrom,
+    requestor: old.requestor,
+    keyContact: { isRequestor: true, name: "", email: "" },
+    validFrom: old.validFrom,
+    validTo: old.validFrom ? oneYearFrom(old.validFrom) : "",
+    agreementFile: old.agreementFile,
+    isCustom: old.isCustom,
+    customNote: old.customNote,
+    rejectionReason: old.rejectionReason,
+    submittedAt: old.submittedAt,
+    updatedAt: old.updatedAt,
+    history: old.history,
+  };
 }
 
 // ── Seed data ──
@@ -300,7 +351,7 @@ export function errorTab(path: string): DlaFormTab {
 
 const boundary = (id: string, center: [number, number], radiusKm: number): Boundary => ({ id, kind: "circle", center, radiusKm });
 
-export const seedDlas: Dla[] = [
+const legacySeedDlas: LegacyDla[] = [
   {
     id: "DLA-2025-01348",
     status: "active",
@@ -595,6 +646,17 @@ export const seedDlas: Dla[] = [
     ],
   },
 ];
+
+// The seed above is the requests as they were saved before 7 Dec 2026, read into the current shape by the same function the store's migration uses. Two requests were made
+// on someone else's behalf, so they name a key contact (placeholder people, example.org addresses); two had no critical start date.
+const seedChanges: Record<string, Partial<Dla>> = {
+  "DLA-2026-00515": { proposedStart: "" },
+  "DLA-2026-00487": { proposedStart: "" },
+  "DLA-2026-00502": { keyContact: { isRequestor: false, name: "Lana Steiner", email: "lana.steiner@example.org" } },
+  "DLA-2026-00498": { keyContact: { isRequestor: false, name: "Olivia Wyatt", email: "olivia.wyatt@example.org" } },
+};
+
+export const seedDlas: Dla[] = legacySeedDlas.map((d) => ({ ...dlaFromLegacy(d), ...seedChanges[d.id] }));
 
 /** Every id /pages/dla/[id] is pre-rendered for in the static GitHub Pages build: the seeds, plus
  *  the next `count` ids `nextDlaId` would hand out this year and next. New DLAs live in memory only

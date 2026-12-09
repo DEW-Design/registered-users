@@ -70,7 +70,7 @@ export function TemplateFinderShell({ localNav, children }: { /** Column 2's loc
     );
 
   return (
-    <div className="font-barlow flex h-screen flex-col overflow-hidden">
+    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={

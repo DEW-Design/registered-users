@@ -66,6 +66,7 @@ first when starting a new file in that area (a scoped rule triggers on reading, 
 - §2.16 A control's hit area is built into its component (contracts-build.md)
 - §2.17 One scrollbar, drawn once, for every scroller (contracts-build.md)
 - §2.18 A field a person writes in shows an example (contracts-build.md)
+- §2.19 Fields that belong to a choice sit under it, on a guide line (contracts-build.md)
 - §3.1 One header (contracts-shell.md)
 - §3.2 One rail, one icon map, legal links in the rail (contracts-shell.md)
 - §3.3 Account controls live in the header (contracts-shell.md)
@@ -95,6 +96,7 @@ first when starting a new file in that area (a scoped rule triggers on reading, 
 - §5.4 Labs never ship (below)
 - §5.5 Contracts load by scope (below)
 - §5.6 Merging another branch: ours stands, theirs is appended (below)
+- §5.7 Saved data keeps up with the code (below)
 - §9.1 Overrides (contracts-governance.md)
 - §9.2 The override register (contracts-governance.md)
 - §9.3 The audit (contracts-governance.md)
@@ -172,8 +174,11 @@ A change to `components/**`, a page, a token, or a `/test-*` screen is done only
 9. Behaviour in its home (§1.10): any behaviour another screen could want (a scrollbar, a dismiss, a cut, a drag) was
    looked for in `components/**` first and, if it is new, built there with the designer's override, not in a
    screen, in `app/pages/_shared` or in the layout. The report says where each behaviour lives.
+10. Saved data (§5.7): a change to what project creation, dataset upload or a record saves reached the code's own sample
+    data and every store that holds the old shape, and was proved with old-shaped data put into localStorage. The report
+    says which stores were checked and which screens were not reachable.
 
-- **Enforcement:** `REVIEW` (item 3 is `AUTO`).
+- **Enforcement:** `REVIEW` (item 3 is `AUTO`; item 10 is `AUTO` for the version and the migration, §5.7).
 
 ### §0.7 Proactive, not reactive
 
@@ -385,6 +390,27 @@ New information is appended after what is there. Nothing is lost, replaced or re
   repeats before the check existed, are named in the contracts, and are not renumbered), `AUTO §5.5` (a clause
   in the scope map is missing from `CONTRACTS.md`, or has no scope), `REVIEW` for the rest, including the order
   in item 6.
+
+### §5.7 Saved data keeps up with the code
+
+What a person saves in this browser (a project made through Add Project, a draft, a dataset, a record added to a project, a vocabulary, a flagged concept) outlives the code that wrote it. A change to what is saved reaches that data as it
+reaches the sample data, including a project or dataset created or added before the change (designer, 1 Dec 2026).
+
+- **MUST** carry a change to a vocabulary, an option list, a field (added, removed, renamed) or the meaning of a value into (1) the code's own sample and mock data and (2) every persisted store that holds the old shape, in the same task.
+  MUST NOT leave a person's saved data reading the old way beside the new.
+- **How.** A read-time migration where the data is read through one door (`deserializeForm`, `form-storage.ts`: created projects and Add Project drafts), or a zustand `version` bump with a `migrate` (datasets, records added to a project,
+  vocabularies, flagged concepts). A value that has gone is mapped to its nearest current one, or dropped, and the decision file says which and why; a field that is new is added, empty, after its neighbour. Saved data is never rewritten by hand,
+  and a migration is safe to run again.
+- **Every persisted store declares its `version`, and one at 2 or more defines `migrate`.** zustand throws away a saved value whose version differs when the store has no `migrate`, and does not migrate a value that carries no numeric
+  `version` (a store with no `version` option saves 0, so the first bump to 1 needs a `migrate` too).
+- **History is not migrated.** An audit log records what an edit said at the time and is append-only (5.1).
+- **Proved, not assumed.** The 0.6 item 4 pass puts old-shaped payloads into localStorage, in the shape the store saved (`{ state, version }`), and reads them back through the real stores and screens, and shows that data already current
+  comes back unchanged. A screen no role can open in an edition is read through its store, and the report says so (0.5).
+- **Origin:** the embargo types became four, Occurrence status two, and an occurrence gained two fields (1 Dec 2026); the code's own sample data had been changed and what projects, datasets and records the browser already held had not. The
+  designer: "any changes we've made to the project creation / dataset upload should also flow downstream to all mock data / data we created in the browser for consistency ... even if the project / dataset uploads were created / added
+  retrospectively", and, asked whether it should be a clause with a check: "Yep, that should be a system thing too."
+- **Enforcement:** `AUTO §5.7a` (a persisted store with no `version`), `AUTO §5.7b` (a store at version 2 or more with no `migrate`); `REVIEW` for the rest: whether a change to a stored shape moved the version and wrote its migration is a
+  judgement from the diff, not a name a script can find, so it is named here as a recurring pattern and is the first thing to check in any change to a `*-store.ts`, `form-storage.ts` or a type that a store keeps.
 
 ### §9.5 Consequence
 

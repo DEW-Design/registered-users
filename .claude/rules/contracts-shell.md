@@ -65,8 +65,12 @@ The header has one "Add" button (Jira-style). What it offers comes from `lib/cre
 the role-access matrix. MUST NOT add a separate creation button to a header.
 
 **The menu is contextual (designer, 11 Nov 2026).** A page that has things of its own to add tells the menu (`useCreateContext`, `lib/create-context.ts`), and the menu lists them first, under a heading that says where they
-go ("This project"), then a divider, then the general list. A page that says nothing gets the general list alone, as before. The project page is the first: Dataset, Attachments, Events, Occurrences and Observations (each
-opening its types beside it, as a record's own Add menu does), and Restriction.
+go ("This project"), then a divider, then the general list, under a heading of its own ("Anywhere"). A page that says nothing gets the general list alone, as before. The project page is the first: Upload a dataset, Add attachment(s) and
+Add a restriction (named as the actions they are, designer, 1 Dec 2026), then its records, Events, Occurrences and Observations (each opening its types beside it, as a record's own Add menu does), under "Records in this project".
+
+**The page's items are in groups, each under its heading (designer, 1 Dec 2026: "these could be grouped better").** An item names its group (`group`); items that share one are together, in the order the page gives them, and the
+menu draws each heading once with a divider between groups. An item with no group is under the page's own title. A page MUST group what it adds by what it is (what is added to the thing itself; the records inside it), not list
+everything under one heading.
 
 - MUST NOT draw a second Add button for a page, and MUST NOT write a page's items into `CreateMenu` or the header: the page registers them and they go when the page does.
 - **Every item is one the page already has a control for.** It is offered on the same test as that control (the role, the feature, the state: Restriction only while a kind is left to add and no card is being edited), and
@@ -81,6 +85,14 @@ opening its types beside it, as a record's own Add menu does), and Restriction.
 ### §3.6 Position
 
 The header is a top-level sibling before the rail + sidebar + main row, full width, never inside `main`.
+
+**A full-height screen's root is `relative` (designer, 1 Dec 2026).** The root of a screen that is the window's height and clips its overflow (`font-barlow relative flex h-screen flex-col overflow-hidden`) MUST carry `relative`. An `sr-only`
+label is `position: absolute`; with no positioned ancestor it is not clipped by the root's `overflow-hidden`, and its distance down a scrolling panel is added to the document's own height, so the whole page scrolls into a blank area.
+
+- MUST NOT write a root with `h-screen` and `overflow-hidden` and no `relative`; a new shell copies the root as it is. A screen that puts an `sr-only` label in a table cell or a truncated button still positions that parent where it can, as the nearest guard.
+- **Origin:** the project page's Survey records tab scrolled as a page, 300px to 1,300px past its shell, because of two `sr-only` labels (the Location details table's "Not entered", the project crumb's " (project)"); the designer, with a
+  screen recording: "edge case detected. look at the overflow on this screen - looks weird", then asked for the root of every full-height screen to be `relative` and for a check to guard it (1 Dec 2026).
+- **Enforcement:** `AUTO §3.6b` (a class string with `h-screen` and `overflow-hidden` and no `relative`, under `app/pages`).
 
 ### §3.7 Three columns
 
@@ -563,7 +575,10 @@ behaves the same way, on every card and every page.
      the page, reading "Editing <cards>, unsaved changes", and covers every card in edit mode.
    - MUST NOT draw both on one page, or put a one-card edit's pair in a page footer, where a person has to look for it.
 5. **Leaving:** Cancel or Exit with unsaved changes asks first. Save and Cancel return to the view the edit was
-   started from (a side panel stays a side panel, a full view stays a full view).
+   started from (a side panel stays a side panel, a full view stays a full view). **Save shows what it changed (designer,
+   18 Nov 2026):** the view opens the cards the changed fields are in, scrolls to the first and holds the brand tint on each
+   changed field for about five seconds (`record-changes.ts`, `flashElement` with `hold`); a field now empty, or the map, tints
+   its card instead. A card saved on the project page tints the whole card (`flashSavedCard`). `REVIEW` for new edit screens.
 6. **Visibility, per section:** where a record's concepts can be hidden, each card in edit mode has a quiet "Manage concepts"
    control in its header (with the count shown, e.g. 6/10) that opens a checklist of that section's concepts; and
    under the cards, "Add section" puts back a section the record has that is not on screen (hidden, or empty).

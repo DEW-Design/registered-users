@@ -15,7 +15,11 @@ export const isCreatedProjectId = (projectId: string) => projectId.startsWith(CR
 // /pages/project-list/<id>/... page. Each of its pages is one fixed route that takes the project in the query. Every address of a project
 // is built here, so no caller has to know that (a link built by hand to /pages/project-list/<id>/... is a dead link for a new project).
 
+/** The BCM project's page is a route of its own (app/pages/bcm-site), not one under /pages/project-list. */
+export const BCM_PROJECT_PAGE_ID = "bcm-site-stringybark";
+
 export function projectDetailsPath(projectId: string): string {
+  if (projectId === BCM_PROJECT_PAGE_ID) return "/pages/bcm-site";
   if (isCreatedProjectId(projectId)) return `/pages/project-detail/created?project=${encodeURIComponent(projectId)}`;
   return `/pages/project-list/${projectId}/project-details`;
 }

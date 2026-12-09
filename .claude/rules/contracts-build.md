@@ -419,6 +419,28 @@ placeholder, so nobody meets a blank box and has to guess the kind, the register
 - **Enforcement:** `REVIEW`. A first occurrence, so no `AUTO` check yet (0.8): whether a field composes text or edits a value it already holds is a judgement from the screen, and a count of `<TextArea` without `placeholder` would flag
   the exempt ones. It is named here as a recurring pattern: when a form is restructured or a field replaced, the first thing to check is that the new one kept the old one's placeholder.
 
+### §2.19 Fields that belong to a choice sit under it, on a guide line
+
+Where a choice (a checkbox or a radio) opens fields of its own, those fields are one group under the choice: the methodology picker under Systematic, the type of analysis under Analysis/Reporting, the
+description under Other. They are drawn the same way wherever a choice opens fields, in every form, edit card and component.
+
+- **MUST** put the group directly under the choice's label and hint, in `NESTED_FIELDS` (`app/pages/_shared/nested-fields.ts`): a 2px guide line in the border colour hanging from the middle of the checkbox
+  (7px in; the checkbox is 16px) and the fields starting 40px past it, 16px past the label's text, with the group's own gap between its fields and 16px under it before the next choice.
+- **MUST** apply it to every choice in a list that opens fields, not to some of them: a list where Systematic and Analysis/Reporting hang from the line and Other is indented another way reads as a fault, and
+  is one.
+- **MUST NOT** indent such a group with padding alone (`pl-6`, `ml-6`), a card, a different line or a different depth. **MUST NOT** copy the classes: import the constant, so a change is made once.
+- **A component that draws a choice with fields** (`components/**`) takes the treatment itself, as an opt-in that is on for that kind of choice (1.6, 1.10), so a screen never has to remember it.
+- **Applies to** a choice that is a control of the form (a checkbox or radio that reveals fields). It does not apply to a list's rows, to a field's own hint, or to fields that are always shown.
+- **Checked live, with numbers.** The 0.6 item 4 pass reads, for each choice in a list that opens fields, the left edge of its guide line, its border width (2px) and its padding (40px), and shows that they are
+  the same in every group of the list (Add Project's Methodology: three groups, all starting at the same x).
+- **Origin:** the methodology groups were given the guide line on 19 Nov 2026 (the designer: "make the indent visually pleasing"); on 30 Nov 2026 Other's text area was found indented another way (`pl-6`), and
+  the designer, naming it a behaviour inconsistency: "the way we indent input fields when we select methodology and analysis/reporting we need to apply the indent to the other methodology field as well", and
+  asked that it be logged to apply to any other components in future.
+- **Open:** Restrictions' "Other restrictions" text area (`form-sections.tsx`, under its checkbox) still has the plain `pl-6` indent; it was not named, so it is unchanged, and it is the first thing this clause
+  would change. Whether the project page's edit cards have a choice that opens fields is unchecked.
+- **Enforcement:** `REVIEW`. The same inconsistency has now been found twice (0.8), but which fields belong to a choice is a judgement of the form, not something a pattern in the source can find, so no `AUTO` check
+  is added. It is named here as a recurring pattern: the first thing to check in any choice that opens fields, new or changed, is that it uses `NESTED_FIELDS`.
+
 ### §3.12 Every action button carries an icon
 
 Every action button MUST carry an icon that names its action: on the left of the label (`iconLeading`), or a
@@ -456,6 +478,7 @@ forward arrow on the right (`iconTrailing`) for a button that moves on. An actio
   | Edit, change | `Edit05` |
   | Rename | `PencilLine` |
   | Duplicate, copy | `Copy01` |
+  | Change a record's type | `SwitchHorizontal02` |
   | Download, export | `Download01` |
   | Upload, replace a file | `Upload01` |
   | Search | `SearchLg` |

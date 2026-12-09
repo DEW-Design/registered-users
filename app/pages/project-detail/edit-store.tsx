@@ -19,12 +19,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { browserStorage, useRehydrate } from "@/app/pages/_shared/zustand-persist";
 import type { Artefact } from "@/app/pages/_shared/artefact-lightbox";
-import { logProjectChanges } from "@/app/pages/_shared/project-audit-log-store";
+import { logProjectChanges, logProjectEvent } from "@/app/pages/_shared/project-audit-log-store";
 import type { UserRole } from "@/lib/user-role";
 import type { FormState } from "@/app/pages/project-registration/option-2/sections";
 import type { ProjectMeta, ProjectSeed } from "./project-seed";
-import type { SurveyRecord } from "./survey-data";
-import { canContain } from "./record-rules";
+import { migrateRecord, type SurveyRecord } from "./survey-data";
+import { canContain, eventTypeChoices, resolveInherited, retypeEvent } from "./record-rules";
+import { fieldNotesActions } from "./field-notes-store";
 
 export type ProjectStatus = "Draft" | "Under review" | "Active" | "Completed";
 export const PROJECT_STATUSES: ProjectStatus[] = ["Draft", "Under review", "Active", "Completed"];
@@ -48,6 +49,8 @@ interface Store {
   subtreeOf: (id: string) => SurveyRecord[];
   saveRecord: (record: SurveyRecord) => void;
   addRecord: (record: SurveyRecord) => void;
+  /** Changes a saved event to another type (record-rules.ts `retypeEvent`), if the rules allow it there: the record as it is now, or null when they do not. */
+  changeEventType: (id: string, type: string) => SurveyRecord | null;
   deleteRecord: (id: string) => void;
   artefacts: SurveyArtefact[];
   artefactsFor: (recordId: string) => SurveyArtefact[];
@@ -60,7 +63,12 @@ const StoreContext = createContext<Store | null>(null);
 const useAddedRecords = create<{ byProject: Record<string, SurveyRecord[]> }>()(
   persist(() => ({ byProject: {} as Record<string, SurveyRecord[]> }), {
     name: "biodata-project-added-records",
-    version: 1,
+    // 2: the records are kept whole, so one added before 1 Dec 2026 is read in today's shape (survey-data.ts `migrateRecord`: the two terms of Occurrence status, Detection method and Evidence of presence, no Collection method on an observation). 3: a Population's Voucher section has the nine concepts, and an Observation Population has one.
+    version: 3,
+    migrate: (persisted) => {
+      const state = persisted as { byProject?: Record<string, SurveyRecord[]> };
+      return { byProject: Object.fromEntries(Object.entries(state.byProject ?? {}).map(([project, records]) => [project, records.map(migrateRecord)])) };
+    },
     storage: createJSONStorage(browserStorage),
     skipHydration: true,
   }),
@@ -99,7 +107,14 @@ export function EditStoreProvider({ canEdit, role, seed, children }: { canEdit: 
       useAddedRecords.setState((st) => ({ byProject: { ...st.byProject, [seed.meta.id]: update(st.byProject[seed.meta.id] ?? []) } })),
     [seed.meta.id],
   );
-  const records = useMemo(() => [...seedRecords, ...reachable(seedRecords, addedHere)], [seedRecords, addedHere]);
+  // A record that inherits sections from its parent event is read with them filled in, once, here, so every screen shows the event's current values
+  // and the record never stores them (record-rules.ts `resolveInherited`). A record that inherits nothing is returned as it is.
+  const records = useMemo(() => {
+    const raw = [...seedRecords, ...reachable(seedRecords, addedHere)];
+    if (!raw.some((r) => r.inherits?.length)) return raw;
+    const rawById = new Map(raw.map((r) => [r.id, r]));
+    return raw.map((r) => resolveInherited(r, (id) => (id ? rawById.get(id) : undefined)));
+  }, [seedRecords, addedHere]);
   const [artefacts, setArtefacts] = useState<SurveyArtefact[]>(seed.artefacts);
 
   const byId = useMemo(() => new Map(records.map((r) => [r.id, r])), [records]);
@@ -132,14 +147,23 @@ export function EditStoreProvider({ canEdit, role, seed, children }: { canEdit: 
     [byId, records],
   );
 
+  // What happens inside the project is an entry in the project audit log, with the person and the time (the designer, 1 Dec 2026).
+  const logEvent = useCallback(
+    (event: Parameters<typeof logProjectEvent>[1]) => logProjectEvent({ code: seed.meta.code, title: project.details.shortTitle }, event, role),
+    [seed.meta.code, project.details.shortTitle, role],
+  );
+  const nameOf = (r: { name: string; type: string }) => `${r.name} (${r.type})`;
+
   const deleteRecord = useCallback(
     (id: string) => {
+      const gone = byId.get(id);
+      if (gone) logEvent({ entityType: "Survey record", action: "DELETE", modifiedEntity: nameOf(gone) });
       const ids = new Set(subtreeOf(id).map((r) => r.id));
       setSeedRecords((rs) => rs.filter((r) => !ids.has(r.id)));
       setAdded((list) => list.filter((r) => !ids.has(r.id)));
       setArtefacts((as) => as.filter((a) => !ids.has(a.recordId)));
     },
-    [subtreeOf, setAdded],
+    [subtreeOf, setAdded, byId, logEvent],
   );
 
   const store = useMemo<Store>(
@@ -158,6 +182,7 @@ export function EditStoreProvider({ canEdit, role, seed, children }: { canEdit: 
       ancestorsOf,
       subtreeOf,
       saveRecord: (record) => {
+        logEvent({ entityType: "Survey record", action: "UPDATE", modifiedEntity: nameOf(record), current: "Details edited" });
         setSeedRecords((rs) => rs.map((r) => (r.id === record.id ? record : r)));
         setAdded((list) => list.map((r) => (r.id === record.id ? record : r)));
       },
@@ -166,14 +191,32 @@ export function EditStoreProvider({ canEdit, role, seed, children }: { canEdit: 
         const parent = byId.get(record.parentId ?? "") ?? null;
         if (record.parentId && !parent) return;
         if (!canContain(parent, record.kind, record.type)) return;
+        logEvent({ entityType: "Survey record", action: "CREATE", modifiedEntity: nameOf(record), current: record.kind === "event" ? "Event" : record.kind === "occurrence" ? "Occurrence" : "Observation" });
         setAdded((list) => [...list.filter((r) => r.id !== record.id), record]);
+      },
+      changeEventType: (id, type) => {
+        const record = byId.get(id);
+        if (!record) return null;
+        const parent = byId.get(record.parentId ?? "") ?? null;
+        if (!eventTypeChoices(record, parent, records.filter((r) => r.parentId === id)).includes(type)) return null;
+        const { record: next, rekeyed } = retypeEvent(record, type, records);
+        logEvent({ entityType: "Survey record", action: "UPDATE", modifiedEntity: record.name, previous: record.type, current: type });
+        setSeedRecords((rs) => rs.map((r) => (r.id === id ? next : r)));
+        setAdded((list) => list.map((r) => (r.id === id ? next : r)));
+        fieldNotesActions.rekeyRecordNotes(id, rekeyed);
+        return next;
       },
       deleteRecord,
       artefacts,
       artefactsFor: (recordId) => artefacts.filter((a) => a.recordId === recordId),
-      setArtefactsFor: (recordId, next) => setArtefacts((as) => [...as.filter((a) => a.recordId !== recordId), ...next]),
+      setArtefactsFor: (recordId, next) => {
+        // Files attached to the record that were not on it before are each an entry.
+        const had = new Set(artefacts.filter((a) => a.recordId === recordId).map((a) => a.id));
+        next.filter((a) => !had.has(a.id)).forEach((a) => logEvent({ entityType: "Attachment", action: "CREATE", modifiedEntity: a.title, current: a.recordLabel }));
+        setArtefacts((as) => [...as.filter((a) => a.recordId !== recordId), ...next]);
+      },
     }),
-    [canEdit, role, seed.meta, project, records, byId, setAdded, recordById, childrenOf, ancestorsOf, subtreeOf, deleteRecord, artefacts],
+    [canEdit, role, seed.meta, project, records, byId, setAdded, recordById, childrenOf, ancestorsOf, subtreeOf, deleteRecord, artefacts, logEvent],
   );
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }

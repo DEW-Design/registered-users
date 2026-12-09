@@ -721,6 +721,8 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-11-17] Project name counter reads n/60 characters - `2026-11-17-09-project-name-counter-reads-n-60-characters.md`
 - [2026-11-17] No officer has to be a Project Manager to be a data owner - `2026-11-17-10-no-officer-has-to-be-a-project-manager.md`
 - [2026-11-17] Geographic extent exploration at proto, four ways to capture a project's area - `2026-11-17-11-geographic-extent-exploration-at-proto-four-ways-to.md`
+- [2026-11-17] Names are optional, an occurrence defaults to its species, help icon on every field - `2026-11-17-12-names-are-optional-an-occurrence-defaults-to-its.md`
+- [2026-11-17] Mark a point: a third drawing tool on every map you draw on - `2026-11-17-13-mark-a-point-a-third-drawing-tool-on.md`
 - [2026-11-18] Map drawing flow exploration at proto, where the coordinates live - `2026-11-18-01-map-drawing-flow-exploration-at-proto-where-the.md`
 - [2026-11-18] Making a drawn point exact at proto, typed values, nudging, zoom and edge points - `2026-11-18-02-making-a-drawn-point-exact-at-proto-typed.md`
 - [2026-11-18] Expand and draw exploration at proto, the form holds a summary and the drawing has the window - `2026-11-18-03-expand-and-draw-exploration-at-proto-the-form.md`
@@ -744,6 +746,9 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-11-18] Tried the real progress steps for the step label, reverted to the text label - `2026-11-18-21-tried-the-real-progress-steps-for-the-step.md`
 - [2026-11-18] Design system run-through of this session's lab work, and the action count on the review step - `2026-11-18-22-design-system-run-through-of-this-session-s.md`
 - [2026-11-18] Map first geographic extent rolled into Add Project - `2026-11-18-23-map-first-geographic-extent-rolled-into-add-project.md`
+- [2026-11-18] Event allowed children from the business sheet, and the parent shown when adding - `2026-11-18-24-event-allowed-children-from-the-business-sheet-and.md`
+- [2026-11-18] Transect starts with sample site dimensions and no IBRA, dimensions field fixed, a Save shows what it changed - `2026-11-18-25-transect-starts-with-sample-site-dimensions-and-no.md`
+- [2026-11-18] Adding an occurrence folds the cards the parent event answers (lab) - `2026-11-18-26-adding-an-occurrence-folds-the-cards-the-parent.md`
 - [2026-11-19] Species tab hidden on the project detail page - `2026-11-19-01-species-tab-hidden-on-the-project-detail-page.md`
 - [2026-11-19] Data collection methodology: taxon, multi-select methods, permits and DOI move to the dataset upload - `2026-11-19-02-data-collection-methodology-taxon-multi-select-methods-permi.md`
 - [2026-11-19] Dataset upload recommends the templates of the methodologies the project accepts, in a table - `2026-11-19-03-dataset-upload-recommends-the-templates-of-the-methodologies.md`
@@ -757,6 +762,15 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-11-19] Explore draws areas with the project's drawing tools: add a circle, add a polygon, corners to drag - `2026-11-19-11-explore-draws-areas-with-the-project-s-drawing.md`
 - [2026-11-19] Explore: no review step, zoom bottom-right, view switch bottom-left, Apply for a Data Licence - `2026-11-19-12-explore-no-review-step-zoom-bottom-right-view.md`
 - [2026-11-19] The map slides instead of flying: no zoom-out arc - `2026-11-19-13-the-map-slides-instead-of-flying-no-zoom.md`
+- [2026-11-19] Adding an occurrence on the project page has an option 2 inherited - `2026-11-19-14-adding-an-occurrence-on-the-project-page-has.md`
+- [2026-11-19] Voucher prefix is free text and Population occurrences have a Voucher section - `2026-11-19-15-voucher-prefix-is-free-text-and-population-occurrences.md`
+- [2026-11-19] An event's type can be changed after it is saved, and its type is shown as a fact in the header - `2026-11-19-16-an-event-s-type-can-be-changed-after.md`
+- [2026-11-19] Project Overview rethought in a lab: people made lighter, officers marked current or not active - `2026-11-19-17-project-overview-rethought-in-a-lab-people-made.md`
+- [2026-11-19] Project Overview redesigned as a reflection of Add Project, three whole-page options in a lab - `2026-11-19-18-project-overview-redesigned-as-a-reflection-of-add.md`
+- [2026-11-19] Data owners and project officers at scale: four ways in a lab, accordion kept - `2026-11-19-19-data-owners-and-project-officers-at-scale-four.md`
+- [2026-11-19] Overview on the project page: the Folded identification block, data owners as a line each - `2026-11-19-20-overview-on-the-project-page-the-folded-identification.md`
+- [2026-11-19] Overview on the project page replaced by the Folded design, whole sections pressable, owner rows carry... - `2026-11-19-21-overview-on-the-project-page-replaced-by-the.md`
+- [2026-11-19] Easting and northing beside latitude and longitude wherever coordinates are entered - `2026-11-19-22-easting-and-northing-beside-latitude-and-longitude-wherever.md`
 - [2026-11-20] Explore list heading reads Species occurrence records - `2026-11-20-01-explore-list-heading-reads-species-occurrence-records.md`
 - [2026-11-20] Explore's map key and dot colours are flora and fauna - `2026-11-20-02-explore-s-map-key-and-dot-colours-are.md`
 - [2026-11-20] Explore banner: Some locations are restricted, with the policy link, and Apply for a data licence - `2026-11-20-03-explore-banner-some-locations-are-restricted-with-the.md`
@@ -783,3 +797,82 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-11-20] Attachments can sit on the project, carry their details, and the viewer stops cutting its lists - `2026-11-20-24-attachments-can-sit-on-the-project-carry-their.md`
 - [2026-11-20] Upload attachments copy cleaned up: hints say only a default - `2026-11-20-25-upload-attachments-copy-cleaned-up-hints-say-only.md`
 - [2026-11-20] URI and DOI tooltip drops its second clause - `2026-11-20-26-uri-and-doi-tooltip-drops-its-second-clause.md`
+- [2026-11-20] Location information shows coordinates on the left and the map on the right - `2026-11-20-27-location-information-shows-coordinates-on-the-left-and.md`
+- [2026-11-20] Coordinate table: values lead, no dashes, units aligned, rows tighter - `2026-11-20-28-coordinate-table-values-lead-no-dashes-units-aligned.md`
+- [2026-11-20] Create report is hidden on the DLA and Projects lists - `2026-11-20-29-create-report-is-hidden-on-the-dla-and.md`
+- [2026-11-21] A completed project says it is still open for dataset uploads; correction on role checks - `2026-11-21-01-a-completed-project-says-it-is-still-open.md`
+- [2026-11-25] Merge of mohan-wips 1c286ee into sai-wips (registered-users): Overview re-fit, renumbering, calls for approval - `2026-11-25-01-merge-of-mohan-wips-1c286ee-into-sai-wips.md`
+- [2026-11-25] Text of sai-wips stands over mohan-wips: the Overview chapter titles - `2026-11-25-02-text-of-sai-wips-stands-over-mohan-wips.md`
+- [2026-11-25] Mohan merge: approval calls answered, inherited adding is the only way - `2026-11-25-03-mohan-merge-approval-calls-answered-inherited-adding-is.md`
+- [2026-11-25] Verification pass on the Mohan merge: tasks 1 and 2 end to end, help coverage, touch and narrow windows - `2026-11-25-04-verification-pass-on-the-mohan-merge-tasks-1.md`
+- [2026-11-25] Four changes of 20 and 21 Nov brought onto sai-wips - `2026-11-25-05-four-changes-of-20-and-21-nov-brought.md`
+- [2026-11-30] Add Project: data owners and project officers are separate sections, with an organisation combo box, a branch... - `2026-11-30-01-add-project-data-owners-and-project-officers-are.md`
+- [2026-11-30] "Duplicate previous project" is hidden from the Add Project flow for now - `2026-11-30-02-duplicate-previous-project-is-hidden-from-the-add.md`
+- [2026-11-30] Project contacts step, unlisted organisation notice, targeted taxon alert and methodology tweaks - `2026-11-30-03-project-contacts-step-unlisted-organisation-notice-targeted-.md`
+- [2026-11-30] Combo box: a selected name no longer reads doubled - `2026-11-30-04-combo-box-a-selected-name-no-longer-reads.md`
+- [2026-11-30] Fields that belong to a choice sit under it on a guide line, now contract 2.19 - `2026-11-30-05-fields-that-belong-to-a-choice-sit-under.md`
+- [2026-11-30] Methodology groups open as a quiet Add a methodology link, not a search field - `2026-11-30-06-methodology-groups-open-as-a-quiet-add-a.md`
+- [2026-11-30] Project page cards: the edit icon is a small Edit details button - `2026-11-30-07-project-page-cards-the-edit-icon-is-a.md`
+- [2026-11-30] Project page Overview: edit a whole section at once from its title row - `2026-11-30-08-project-page-overview-edit-a-whole-section-at.md`
+- [2026-11-30] Project overview rework: a lab of three ways to show the Overview, against the Folded design - `2026-11-30-09-project-overview-rework-a-lab-of-three-ways.md`
+- [2026-11-30] Dataset upload: templates only at this stage, methodology radio stack with template links - `2026-11-30-10-dataset-upload-templates-only-at-this-stage-methodology.md`
+- [2026-12-01] AlertFullWidth: a brand alert reads in brand colour - `2026-12-01-01-alertfullwidth-a-brand-alert-reads-in-brand-colour.md`
+- [2026-12-01] Add Project: Data distribution step, Species kind with the statewide list, First Nations considerations - `2026-12-01-02-add-project-data-distribution-step-species-kind-with.md`
+- [2026-12-01] Project contacts show on the Overview to the team and admins only, with a note; the form says why they are... - `2026-12-01-03-project-contacts-show-on-the-overview-to-the.md`
+- [2026-12-01] Dataset upload: project restrictions called out, CC-BY licence fixed, follow or own restrictions - `2026-12-01-04-dataset-upload-project-restrictions-called-out-cc-by.md`
+- [2026-12-01] Add Project notices are the primary colour; the unlisted organisation notice is a yellow warning - `2026-12-01-05-add-project-notices-are-the-primary-colour-the.md`
+- [2026-12-01] Embargo fields move onto Data distribution; five embargo types with a Max pill; the after-embargo field is... - `2026-12-01-06-embargo-fields-move-onto-data-distribution-five-embargo.md`
+- [2026-12-01] AlertFullWidth: a warning alert reads yellow and an error alert reads red - `2026-12-01-07-alertfullwidth-a-warning-alert-reads-yellow-and-an.md`
+- [2026-12-01] Placeholder audit: forms that asked for text with an empty box now show an example - `2026-12-01-08-placeholder-audit-forms-that-asked-for-text-with.md`
+- [2026-12-01] Datasets tab has a Restrictions column and a dataset's page shows its restrictions, inherited from the project - `2026-12-01-09-datasets-tab-has-a-restrictions-column-and-a.md`
+- [2026-12-01] Occurrence status is two terms, Present and Not detected, with the business's help text - `2026-12-01-10-occurrence-status-is-two-terms-present-and-not.md`
+- [2026-12-01] Datasets tab: each dataset id and file name used as a key once - `2026-12-01-11-datasets-tab-each-dataset-id-and-file-name.md`
+- [2026-12-01] The jump-to-field highlight is a light tint with no ring - `2026-12-01-12-the-jump-to-field-highlight-is-a-light.md`
+- [2026-12-01] Embargo type is four terms: Pending publication, Cultural, Landholder, Sensitivity review - `2026-12-01-13-embargo-type-is-four-terms-pending-publication-cultural.md`
+- [2026-12-01] Occurrence gets Detection method and Evidence of presence; observations lose Collection method - `2026-12-01-14-occurrence-gets-detection-method-and-evidence-of-presence.md`
+- [2026-12-01] A survey record's Coordinates tab has no Radius field - `2026-12-01-15-a-survey-record-s-coordinates-tab-has-no.md`
+- [2026-12-01] A field's note markers stay beside its label instead of wrapping under it - `2026-12-01-16-a-field-s-note-markers-stay-beside-its.md`
+- [2026-12-01] The Add menu on a project groups its items: this project, its records, anywhere - `2026-12-01-17-the-add-menu-on-a-project-groups-its.md`
+- [2026-12-01] Saved data reads in today's shape: embargo types, occurrence status, new occurrence fields - `2026-12-01-18-saved-data-reads-in-today-s-shape-embargo.md`
+- [2026-12-01] The records tree: hovering the chevron lights only the chevron - `2026-12-01-19-the-records-tree-hovering-the-chevron-lights-only.md`
+- [2026-12-01] Audit logs: changes always shown as a connected list; no Hide all changes; a project audit log tab - `2026-12-01-20-audit-logs-changes-always-shown-as-a-connected.md`
+- [2026-12-01] Saved data keeps up with the code is a contract, and the Completed project reads as completed - `2026-12-01-21-saved-data-keeps-up-with-the-code-is.md`
+- [2026-12-01] Design system: the tree chevron hover is specified for the doc site and Figma - `2026-12-01-22-design-system-the-tree-chevron-hover-is-specified.md`
+- [2026-12-01] Audit logs: day headings, folded detail, Current marker and kind icons - `2026-12-01-23-audit-logs-day-headings-folded-detail-current-marker.md`
+- [2026-12-01] The project page's tab is in the address, so a refresh stays on it - `2026-12-01-24-the-project-page-s-tab-is-in-the.md`
+- [2026-12-01] Audit logs: the signed-in person's changes read (You) - `2026-12-01-25-audit-logs-the-signed-in-person-s-changes.md`
+- [2026-12-01] The nomination notice opens the form on the species it names - `2026-12-01-26-the-nomination-notice-opens-the-form-on-the.md`
+- [2026-12-01] Audit log row alignment and timestamp; exports carry a timestamp in the file name - `2026-12-01-27-audit-log-row-alignment-and-timestamp-exports-carry.md`
+- [2026-12-01] The project audit log is the whole life of the project, and flows through from the other screens - `2026-12-01-28-the-project-audit-log-is-the-whole-life.md`
+- [2026-12-01] Once a species is nominated, the project says where the nomination stands - `2026-12-01-29-once-a-species-is-nominated-the-project-says.md`
+- [2026-12-01] An occurrence population has the same voucher as an individual: all nine concepts - `2026-12-01-32-an-occurrence-population-has-the-same-voucher-as.md`
+- [2026-12-01] Occurrences are named by their scientific name, and an observation starts on it - `2026-12-01-33-occurrences-are-named-by-their-scientific-name-and.md`
+- [2026-12-01] A hidden screen-reader span no longer makes the whole page scroll - `2026-12-01-34-a-hidden-screen-reader-span-no-longer-makes.md`
+- [2026-12-01] Every full-height page root is relative, so a hidden label cannot make the page scroll - `2026-12-01-35-every-full-height-page-root-is-relative-so.md`
+- [2026-12-01] A species shows its common name under its scientific name - `2026-12-01-36-a-species-shows-its-common-name-under-its.md`
+- [2026-12-01] An observation population has a voucher, with the same nine concepts - `2026-12-01-37-an-observation-population-has-a-voucher-with-the.md`
+- [2026-12-01] A check guards every full-height screen root - `2026-12-01-38-a-check-guards-every-full-height-screen-root.md`
+- [2026-12-03] Business feedback on the project flow: the tranche 1 text changes, and the items still open - `2026-12-03-01-business-feedback-on-the-project-flow-tranche-1.md`
+- [2026-12-03] The project flow drawn in low fidelity for the BRD - `2026-12-03-02-the-project-flow-drawn-in-low-fidelity-for.md`
+- [2026-12-04] The dataset upload workflow and its validation in low fidelity - `2026-12-04-01-the-dataset-upload-workflow-and-its-validation-in.md`
+- [2026-12-04] Every record type viewed, edited and with Manage concepts open, in low fidelity - `2026-12-04-02-every-record-type-viewed-edited-and-with-manage.md`
+- [2026-12-07] The post-6-Oct lab brought in from Biodata, for its notifications popover - `2026-12-07-01-the-post-6-oct-lab-brought-in-from.md`
+- [2026-12-07] Activity feed ingested from Untitled UI (OVR-032), with the CLI's rewrite of audited files reverted - `2026-12-07-02-activity-feed-ingested-from-untitled-ui-ovr-032.md`
+- [2026-12-07] The project audit log in low fidelity - `2026-12-07-03-the-project-audit-log-in-low-fidelity.md`
+- [2026-12-07] DLA lab: Restricted data access request, one-page form - `2026-12-07-04-dla-lab-restricted-data-access-request-one-page.md`
+- [2026-12-07] DLA and BCM site become pages: the Restricted data access request replaces /pages/dla, the BCM site is... - `2026-12-07-05-dla-and-bcm-site-become-pages-the-restricted.md`
+- [2026-12-07] The simplified DLA brought in from mohan-wips - `2026-12-07-06-the-simplified-dla-brought-in-from-mohan-wips.md`
+- [2026-12-07] The DLA request is two steps: the request, then a review - `2026-12-07-07-the-dla-request-is-two-steps-the-request.md`
+- [2026-12-07] The progress bar is back on the DLA request form - `2026-12-07-08-the-progress-bar-is-back-on-the-dla.md`
+- [2026-12-08] Each methodology added to a project is numbered - `2026-12-08-01-each-methodology-added-to-a-project-is-numbered.md`
+- [2026-12-08] The project page's Add a restriction asks what Add Project asks - `2026-12-08-02-the-project-page-s-add-a-restriction-asks.md`
+- [2026-12-08] IIA contact details is hidden - `2026-12-08-03-iia-contact-details-is-hidden.md`
+- [2026-12-08] The Indigenous Information Authority field carries its short name, IIA - `2026-12-08-04-the-indigenous-information-authority-field-carries-its-short.md`
+- [2026-12-08] The BCM project is brought in and heads the projects list - `2026-12-08-05-the-bcm-project-is-brought-in-and-heads.md`
+- [2026-12-09] The nomination quick action is hidden on Home - `2026-12-09-01-the-nomination-quick-action-is-hidden-on-home.md`
+- [2026-12-09] The header logo goes Home - `2026-12-09-02-the-header-logo-goes-home.md`
+- [2026-12-09] The DLA request goes by its new name everywhere it is offered or described - `2026-12-09-03-the-dla-request-goes-by-its-new-name.md`
+- [2026-12-09] The header search finds datasets - `2026-12-09-04-the-header-search-finds-datasets.md`
+- [2026-12-09] Add restriction comes before Edit details in Privacy and restrictions - `2026-12-09-05-add-restriction-comes-before-edit-details-in-privacy.md`
+- [2026-12-09] The data collection chapter's columns line up - `2026-12-09-06-the-data-collection-chapter-s-columns-line-up.md`
+- [2026-12-10] On this page is spaced by section - `2026-12-10-01-on-this-page-is-spaced-by-section.md`

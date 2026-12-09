@@ -13,7 +13,10 @@ import type { UserRole } from "@/lib/user-role";
 // since then has no rows; nothing is made up for it (CONTRACTS 0.3). Kept in localStorage, like the other stores here (there is
 // no backend), and read by the Project Audit Log Report (reports/project-audit-log-report.tsx).
 
-export type AuditAction = "CREATE" | "UPDATE";
+// CREATE and UPDATE are the log's own (a project registered, a concept changed); the rest are what happens inside a project (the designer, 1 Dec 2026: "everything from creation till archive"): a survey record or an attachment
+// added (CREATE), edited (UPDATE) or deleted (DELETE). A dataset's uploads and approvals are not written here: they are read from the dataset's own history where the log is shown (project-detail/project-audit-tab.tsx), so the
+// two cannot disagree.
+export type AuditAction = "CREATE" | "UPDATE" | "DELETE";
 
 export interface ProjectAuditEntry {
   id: string;
@@ -22,8 +25,8 @@ export interface ProjectAuditEntry {
   /** The project's own ID, e.g. BD-5039. */
   projectCode: string;
   projectTitle: string;
-  /** "Record" for a whole project (a CREATE), "Concept" for one of its concepts (an UPDATE). */
-  entityType: "Record" | "Concept";
+  /** "Record" for a whole project (a CREATE), "Concept" for one of its concepts (an UPDATE), "Survey record" for an event, occurrence or observation in it, "Attachment" for a file attached to a record, "Dataset" for an upload and "Nomination" for a sensitive species nomination made from the project (both shown, not stored: read from their own histories). */
+  entityType: "Record" | "Concept" | "Survey record" | "Attachment" | "Dataset" | "Nomination";
   /** What was changed: "Record", or the concept's name. */
   modifiedEntity: string;
   previous: string;
@@ -89,6 +92,15 @@ export function logProjectChanges(project: { code: string }, before: ProjectFiel
     changes.map((c) => ({ projectCode: project.code, projectTitle: after.details.shortTitle, entityType: "Concept" as const, modifiedEntity: c.field, previous: c.previous, current: c.current, action: "UPDATE" as const })),
     role,
   );
+}
+
+/** Something that happened inside a project: a survey record added, edited or deleted, an attachment added. One entry, with the real time, the person and where it came from. */
+export function logProjectEvent(
+  project: { code: string; title: string },
+  event: { entityType: "Survey record" | "Attachment"; action: AuditAction; modifiedEntity: string; previous?: string; current?: string },
+  role: UserRole,
+) {
+  append([{ projectCode: project.code, projectTitle: project.title, entityType: event.entityType, modifiedEntity: event.modifiedEntity, previous: event.previous ?? "", current: event.current ?? "", action: event.action }], role);
 }
 
 /** Every entry, oldest first, reading the saved ones after the first render. */

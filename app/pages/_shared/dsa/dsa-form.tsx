@@ -72,11 +72,11 @@ function ContactFields({
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Input label="First name" isRequired value={value.firstName} onChange={(v) => onChange({ firstName: v })} isInvalid={!!errors[`${prefix}.firstName`]} hint={errors[`${prefix}.firstName`]} />
-      <Input label="Last name" isRequired value={value.lastName} onChange={(v) => onChange({ lastName: v })} isInvalid={!!errors[`${prefix}.lastName`]} hint={errors[`${prefix}.lastName`]} />
-      <Input label="Email" type="email" isRequired value={value.email} onChange={(v) => onChange({ email: v })} isInvalid={!!errors[`${prefix}.email`]} hint={errors[`${prefix}.email`]} />
+      <Input label="First name" placeholder="Olivia" isRequired value={value.firstName} onChange={(v) => onChange({ firstName: v })} isInvalid={!!errors[`${prefix}.firstName`]} hint={errors[`${prefix}.firstName`]} />
+      <Input label="Last name" placeholder="Wyatt" isRequired value={value.lastName} onChange={(v) => onChange({ lastName: v })} isInvalid={!!errors[`${prefix}.lastName`]} hint={errors[`${prefix}.lastName`]} />
+      <Input label="Email" placeholder="olivia.wyatt@example.com" type="email" isRequired value={value.email} onChange={(v) => onChange({ email: v })} isInvalid={!!errors[`${prefix}.email`]} hint={errors[`${prefix}.email`]} />
       <Input
-        label="Contact no."
+        label="Contact no." placeholder="08 5550 0123"
         type="tel"
         isRequired={!isPhoneOptional}
         value={value.phone}
@@ -182,7 +182,7 @@ function SystemFields({
       <div className="flex flex-col gap-4 border-t border-secondary pt-4">
         <p className="text-sm font-semibold text-primary">Organisation / institution details</p>
         <Input
-          label="Organisation / institution name"
+          label="Organisation / institution name" placeholder="Birds SA"
           isRequired
           value={system.org.name}
           onChange={(v) => onChange({ org: { ...system.org, name: v } })}
@@ -416,7 +416,7 @@ export function DsaForm({
 <>
             <FormRow title="Data partnership with">
               <Input
-                label="Institution / organisation"
+                label="Institution / organisation" placeholder="Birds SA"
                 isRequired
                 value={draft.partner}
                 onChange={(v) => update({ partner: v })}
@@ -426,7 +426,7 @@ export function DsaForm({
             </FormRow>
             <FormRow title="Purpose of data sharing" required>
               <TextArea
-                label="Purpose"
+                label="Purpose" placeholder="How will your organisation use this data?"
                 hideRequiredIndicator
                 hint={errors.purpose ?? "Briefly describe how the data will be used and what outcomes are expected."}
                 isRequired

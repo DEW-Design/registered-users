@@ -132,7 +132,6 @@ export function VmRecordPage({ batch, record }: { batch: VmBatch; record: VmReco
                   event: { at: batch.ranOn, by: "Scheduled scan" },
                 },
               ]}
-              changeCount={history.length}
             >
               <div className="rounded-lg border border-secondary">
                 {history.map((h) => (

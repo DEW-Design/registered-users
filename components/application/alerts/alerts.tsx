@@ -105,6 +105,17 @@ interface AlertFullWidthProps {
      */
     actionType?: "button" | "link";
     /**
+     * How loud a button-style action is: `"secondary"` for a notice whose action is one of several things the page offers, so it does not outshout the page's own primary action.
+     * Opt-in; the default leaves every alert as it was. Link-style actions ignore it.
+     * @default "primary"
+     */
+    actionColor?: "primary" | "secondary";
+    /**
+     * The size of a button-style action: `"xs"` for a notice that sits in a line of text and should not be taller than it. Opt-in; the default leaves every alert as it was.
+     * @default "sm"
+     */
+    actionSize?: "sm" | "xs";
+    /**
      * The color of the alert.
      * @default "default"
      */
@@ -181,6 +192,20 @@ const tintMap: Record<NonNullable<AlertFullWidthProps["color"]>, { bg: string; b
     success: { bg: "bg-success-50", border: "border-success-300" },
 };
 
+// The text of an alert takes its colour's family: a brand alert reads in brand colour (the designer, 1 Dec 2026: "primary colour alerts should have primary colour text"), so the box, the icon and the words agree. The title
+// is the stronger of the two. A warning alert reads yellow and an error alert red (the designer, 1 Dec 2026: "if yellow, then text also should be yellow. Same for any error messages as well - red text from the design system").
+// Default, gray and success keep the neutral text they have always had; whether success should follow is open for the designer.
+const textMap: Partial<Record<NonNullable<AlertFullWidthProps["color"]>, { title: string; body: string }>> = {
+    brand: { title: "text-brand-secondary", body: "text-brand-tertiary" },
+    warning: { title: "text-alert-warning-title", body: "text-alert-warning-body" },
+    error: { title: "text-alert-error-title", body: "text-alert-error-body" },
+};
+
+// A link action in an alert takes the alert's colour (the designer, 1 Dec 2026: a blue "Open the nomination form" on a yellow alert "is now inconsistent"): red for an error alert (the design system's destructive link), the
+// alert's title colour for a warning one (the design system has no yellow link, so it is the link's own style with the colour, its arrow and its underline taken from the title).
+const warningLink =
+    "text-alert-warning-title hover:text-alert-warning-title *:data-icon:text-alert-warning-title hover:*:data-icon:text-alert-warning-title *:data-text:decoration-current *:data-text:underline-offset-2";
+
 export const AlertFullWidth = ({
     title,
     description,
@@ -189,6 +214,8 @@ export const AlertFullWidth = ({
     onConfirm,
     color = "default",
     actionType = "button",
+    actionColor = "primary",
+    actionSize = "sm",
     dismissLabel = "Dismiss",
     confirmIcon = Check,
     confirmIconPosition = "leading",
@@ -200,6 +227,8 @@ export const AlertFullWidth = ({
     inline = false,
 }: AlertFullWidthProps) => {
     const tone = tintedBackground ? tintMap[color] : tintMap.default;
+    const titleText = textMap[color]?.title ?? "text-secondary";
+    const bodyText = textMap[color]?.body ?? "text-tertiary";
     const icon = (
         <FeaturedIcon
             className="hidden md:flex"
@@ -219,8 +248,9 @@ export const AlertFullWidth = ({
             {onConfirm && (
                 <Button
                     onClick={onConfirm}
-                    color={actionType === "button" ? "primary" : "link-color"}
-                    size="sm"
+                    color={actionType === "button" ? actionColor : color === "error" ? "link-destructive" : "link-color"}
+                    className={actionType === "link" && color === "warning" ? warningLink : undefined}
+                    size={actionSize}
                     iconLeading={actionType === "button" && confirmIconPosition === "leading" ? confirmIcon : undefined}
                     iconTrailing={actionType === "button" && confirmIconPosition === "trailing" ? confirmIcon : undefined}
                 >
@@ -237,12 +267,17 @@ export const AlertFullWidth = ({
         return (
             <div className={cx("font-barlow relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-4", tintMap[color].bg, tintMap[color].border, className)}>
                 {icon}
-                <p className={cx("min-w-0 flex-1 text-sm text-balance text-tertiary", onClose && "pr-8")}>
-                    <span className="font-semibold text-secondary">{title}</span>
+                <p className={cx("min-w-0 flex-1 text-sm text-balance", bodyText)}>
+                    <span className={cx("font-semibold", titleText)}>{title}</span>
                     {description && <> {description}</>}
                 </p>
-                {actions}
-                {onClose && <CloseButton onClick={onClose} size="sm" label={dismissLabel} className="absolute top-2 right-2" />}
+                {/* The action and the close control are one group on the right, so the close never sits over the action. */}
+                {(actions || onClose) && (
+                    <div className="flex items-center gap-2">
+                        {actions}
+                        {onClose && <CloseButton onClick={onClose} size="sm" label={dismissLabel} />}
+                    </div>
+                )}
             </div>
         );
     }
@@ -255,8 +290,8 @@ export const AlertFullWidth = ({
                     colour's "modern" icon is 40px, so its text starts 10px lower. */}
                 <div className={cx("flex min-w-0 flex-1 flex-col gap-3", color === "default" && "md:pt-2.5")}>
                     <div className="flex flex-col gap-1">
-                        <p className={cx("text-sm font-semibold text-balance text-secondary", onClose && "pr-8")}>{title}</p>
-                        {description && <p className={cx("text-sm text-balance text-tertiary", !wrap && "md:truncate")}>{description}</p>}
+                        <p className={cx("text-sm font-semibold text-balance", titleText, onClose && "pr-8")}>{title}</p>
+                        {description && <p className={cx("text-sm text-balance", bodyText, !wrap && "md:truncate")}>{description}</p>}
                     </div>
                     {actions}
                 </div>
@@ -271,8 +306,8 @@ export const AlertFullWidth = ({
                 <div className="flex flex-1 flex-col gap-4 md:w-0 md:flex-row md:items-center">
                     {icon}
                     <div className="flex flex-col gap-0.5 overflow-hidden lg:flex-row lg:gap-1.5">
-                        <p className={cx("pr-8 text-sm font-semibold text-secondary md:pr-0", wrap ? "lg:shrink-0 lg:whitespace-nowrap" : "md:truncate")}>{title}</p>
-                        <p className={cx("text-sm text-tertiary", !wrap && "md:truncate")}>{description}</p>
+                        <p className={cx("pr-8 text-sm font-semibold md:pr-0", titleText, wrap ? "lg:shrink-0 lg:whitespace-nowrap" : "md:truncate")}>{title}</p>
+                        <p className={cx("text-sm", bodyText, !wrap && "md:truncate")}>{description}</p>
                     </div>
                 </div>
 

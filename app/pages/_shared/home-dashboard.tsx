@@ -464,10 +464,10 @@ function AdminHomeDashboardContent() {
   const alsoPending: AdminQueue[] = [
     {
       id: "dla",
-      label: "DLA requests",
+      label: "Restricted data access requests",
       count: pendingDlas,
       icon: FileLock01,
-      description: "Data licencing agreements waiting for a decision.",
+      description: "DLA requests waiting for a decision.",
       href: roleHref(`/pages/dla?scope=all&status=${PENDING_DLA.join(",")}`),
     },
     {
@@ -560,7 +560,7 @@ export const dashboardTasks: {
   {
     // Olivia's real request (DLA-2026-00510 in dla-data.ts), with its real status: approved, and
     // active from its start date. The label and colour come from the shared status map.
-    title: "DLA request - Naracoorte Caves National Park",
+    title: "Restricted data access request - Naracoorte Caves National Park",
     detail: "Approved. Becomes active on 1 Dec 2026.",
     status: agreementStatusMeta.approved.label,
     statusColor: agreementStatusMeta.approved.badgeColor,
@@ -670,14 +670,10 @@ export function HomeDashboardContent() {
           </Button>
           {canOpen("/pages/dla/new") && (
             <Button color="secondary" iconLeading={FileLock01} iconTrailing={ArrowNarrowRight} href={roleHref("/pages/dla/new")}>
-              Data licence request
+              Restricted data access request (DLA)
             </Button>
           )}
-          {canOpen("/pages/nominations/new") && (
-            <Button color="secondary" iconLeading={Feather} iconTrailing={ArrowNarrowRight} href={roleHref("/pages/nominations/new")}>
-              Sensitive species nomination
-            </Button>
-          )}
+          {/* The "Sensitive species nomination" quick action is hidden (the designer, 9 Dec 2026). Nominations are still reached from the rail, the Add menu and "Your requests". */}
         </div>
       </div>
 

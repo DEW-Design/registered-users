@@ -1,0 +1,5 @@
+# 2026-11-30 - "Duplicate previous project" is hidden from the Add Project flow for now
+
+- **Nov 30 2026: "Duplicate previous project" is hidden from the Add Project flow.** The change was made in a separate session on this branch; its original log entry was overwritten by mistake on 30 Nov 2026 by another session's logging command (a wrong file picked by a glob), and this entry is rebuilt from the change itself and its `context/parent-sync.md` row. The designer's own words for the request are therefore not recorded here: the session that made the change should replace this file with its original wording.
+  - **What changed (from the diff).** `app/pages/project-registration/option-2/registration-flow.tsx`: a constant `SHOW_DUPLICATE_PREVIOUS = false` gates the `DuplicatePreviousProject` offer on the first section (shown when no answer is typed yet); the component itself is kept. Set the constant to true to bring it back.
+  - **Not checked here.** Whether the offer is gone in the browser; this session did not run the change.

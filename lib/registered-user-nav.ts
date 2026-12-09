@@ -10,7 +10,7 @@
 import type { UserRole } from "@/lib/user-role";
 
 export const DSA_SECTION_LABEL = "Data Sharing Agreement (DSA)";
-export const DLA_SECTION_LABEL = "Data Licencing Agreement (DLA)";
+export const DLA_SECTION_LABEL = "Restricted data access request (DLA)";
 export const USER_MANAGEMENT_SECTION_LABEL = "User Management";
 export const NOMINATION_SECTION_LABEL = "Sensitive Nominations";
 export const TEMPLATE_FINDER_SECTION_LABEL = "Template Finder";

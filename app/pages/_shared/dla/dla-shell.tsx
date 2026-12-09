@@ -63,7 +63,9 @@ function ScopeNav() {
   return (
     <div className="flex flex-col gap-1">
       <AgreementScopeNav heading="Requests" basePath="/pages/dla" defaultScope={canReview ? "all" : "mine"} myLabel="My requests" allLabel="All requests" allIcon={sectionIcons[DLA_SECTION_LABEL]} showAll={canAll} />
+      {/* Create report is hidden here (the designer, 20 Nov 2026: "Create a report: hide from view. For DLA, for Projects."); `showCreateReport` brings it back. */}
       <ActionsGroup
+        showCreateReport={false}
         onExportCsv={() =>
           downloadCsv(
             "data-licencing-agreements.csv",
@@ -121,7 +123,7 @@ export function DlaShell({
     main = (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-12 text-center">
         <h1 className="text-lg font-semibold text-primary">{DLA_SECTION_LABEL}</h1>
-        <p className="max-w-sm text-sm text-balance text-tertiary">Data Licencing Agreements need a free BioData SA account. Create one to request or manage your own.</p>
+        <p className="max-w-sm text-sm text-balance text-tertiary">Restricted data access requests (DLA) need a free BioData SA account. Create one to make or manage your own.</p>
         <Button color="link-color" size="sm" href={roleHref("/pages/dashboard")} iconTrailing={ArrowNarrowRight}>
           Go to Home
         </Button>
@@ -133,7 +135,7 @@ export function DlaShell({
   const recordPage = showStatusNav && !!recordId && !formSidebar;
 
   return (
-    <div className="font-barlow flex h-screen flex-col overflow-hidden">
+    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       {/* ── Header: full width, above the rail + sidebar + main row ── */}
       <AppHeader

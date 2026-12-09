@@ -18,6 +18,7 @@ import {
   type SearchObservation,
   type SearchOccurrence,
 } from "@/app/pages/_shared/map-search/search-data";
+import { projects as listedProjects } from "@/app/pages/_shared/project-list-data";
 import { projectEvents, projectObservations, projectOccurrences } from "@/app/pages/_shared/project-scope";
 import { createdProjectForm, type CreatedProject } from "@/app/pages/_shared/created-projects-store";
 import type { UserRole } from "@/lib/user-role";
@@ -47,6 +48,8 @@ export interface ProjectMeta {
   publisher: string;
   /** Starts an artefact's object id, e.g. AHL:SU00501:PHOTO1. */
   objectPrefix: string;
+  /** Who created the project (a person's name), where it is known: with the people named on it, this says whether the viewer is on its team, which decides who sees its contacts (`useSeesContacts`). */
+  contributor?: string;
 }
 
 export interface ProjectSeed {
@@ -57,7 +60,7 @@ export interface ProjectSeed {
 }
 
 export const adelaideHillsSeed: ProjectSeed = {
-  meta: { id: ADELAIDE_HILLS_ID, code: "BD-5039", publisher: "Adelaide Hills Landcare", objectPrefix: "AHL" },
+  meta: { id: ADELAIDE_HILLS_ID, code: "BD-5039", publisher: "Adelaide Hills Landcare", objectPrefix: "AHL", contributor: listedProjects.find((p) => p.id === ADELAIDE_HILLS_ID)?.contributorName },
   project: {
     details: registrationProjectDetails,
     collection: registrationDataCollection,
@@ -163,7 +166,7 @@ function occurrenceRecord(o: SearchOccurrence & { type: "Individual" | "Populati
     code: o.id,
     kind: "occurrence",
     type: o.type,
-    name: o.commonName,
+    name: o.species,
     scientificName: o.species,
     family: o.family,
     group: o.group,
@@ -177,7 +180,7 @@ function occurrenceRecord(o: SearchOccurrence & { type: "Individual" | "Populati
     sections: occurrenceSections({
       type: o.type,
       code: o.id,
-      name: o.commonName,
+      name: o.species,
       description: NP,
       comment: NP,
       legacy: NP,
@@ -201,7 +204,8 @@ function occurrenceRecord(o: SearchOccurrence & { type: "Individual" | "Populati
 }
 
 function observationRecord(ob: SearchObservation, type: "Individual" | "Population" | "Non-biotic" | "Community", parentId: string, note: string | undefined): SurveyRecord {
-  const name = type === "Non-biotic" || type === "Community" ? ob.commonName : `${ob.commonName} observation`;
+  // An observation of a species starts on the scientific name, as a new one does (the business, 1 Dec 2026); a Non-biotic or Community record has no species and keeps its own name.
+  const name = type === "Non-biotic" || type === "Community" ? ob.commonName : ob.species;
   return {
     id: `observation:${ob.id}`,
     code: ob.id,
@@ -262,7 +266,7 @@ export function seedFromExplore(project: SearchEvent, role: UserRole): ProjectSe
   }
 
   return {
-    meta: { id: project.id, code: project.code, publisher: project.org, objectPrefix: project.code },
+    meta: { id: project.id, code: project.code, publisher: project.org, objectPrefix: project.code, contributor: listedProjects.find((p) => p.code === project.code)?.contributorName },
     project: {
       details: {
         ...initialProjectDetails(),
@@ -293,7 +297,7 @@ export function seedFromCreated(created: CreatedProject): ProjectSeed {
   const { details } = form;
   const publisher = details.dataOwnerType === "organisation" ? details.dataOwnerOrgName : `${details.dataOwnerContacts[0]?.firstName ?? ""} ${details.dataOwnerContacts[0]?.lastName ?? ""}`.trim();
   return {
-    meta: { id: created.id, code: created.code, publisher, objectPrefix: created.code },
+    meta: { id: created.id, code: created.code, publisher, objectPrefix: created.code, contributor: created.createdBy },
     project: { details, collection: form.collection, restrictions: form.restrictions, status: "Active" },
     records: [],
     artefacts: [],

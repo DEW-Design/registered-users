@@ -49,8 +49,9 @@ export { recordIcon };
 export function ProjectCrumb({ title, onPress }: { title: string; onPress: () => void }) {
   const { meta } = useEditStore();
   return (
-    <button type="button" onClick={onPress} title={`Project ${meta.code}: ${title}`} className="max-w-48 shrink-0 truncate rounded px-1 py-0.5 text-tertiary hover:bg-secondary hover:text-primary">
+    <button type="button" onClick={onPress} title={`Project ${meta.code}: ${title}`} className="relative max-w-48 shrink-0 truncate rounded px-1 py-0.5 text-tertiary hover:bg-secondary hover:text-primary">
       {title}
+      {/* `relative`: an `sr-only` span is absolute, and with no positioned parent it lands outside the shell's `overflow-hidden` and makes the page itself scroll. */}
       <span className="sr-only"> (project)</span>
     </button>
   );

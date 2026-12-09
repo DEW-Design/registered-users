@@ -6,7 +6,7 @@ import type { SectionId } from "../option-2/sections";
 // scope is an error, which does not stop the project being created, because the corrected dataset can be uploaded later). The sections
 // are the same ones option 1 has, in the same order, with "dataset" after Method and details.
 
-export const DATASET_FLOW_STEP_TITLES = ["Project Identification", "Data Collection and Methodology", "Datasets", "Privacy and Restrictions"] as const;
+export const DATASET_FLOW_STEP_TITLES = ["Project Identification", "Data Collection and Methodology", "Datasets", "Data sensitivities and restrictions"] as const;
 
 /** Which of the four steps a section belongs to, or null for the closing review. A restriction kind is part of Privacy and Restrictions. */
 export function datasetFlowStep(id: SectionId): number | null {

@@ -17,6 +17,7 @@ interface ReportsState {
 const useReportsStore = create<ReportsState>()(
   persist<ReportsState>(() => ({ favourites: [], opened: {} }), {
     name: "biodata-reports",
+    version: 0,
     storage: createJSONStorage(browserStorage),
     skipHydration: true,
   }),

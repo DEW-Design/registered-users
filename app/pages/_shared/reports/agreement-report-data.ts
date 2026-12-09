@@ -42,7 +42,8 @@ export interface AgreementRowBase {
 }
 
 export interface DlaReportRow extends AgreementRowBase {
-  dataRequested: string;
+  /** The start the requester said they need the access by; "" where none is critical. */
+  proposedStartIso: string;
 }
 
 export interface DsaReportRow extends AgreementRowBase {
@@ -80,7 +81,7 @@ export function dlaRow(d: Dla): DlaReportRow {
     approvedOn: events.approvedOn,
     comments: events.note || d.rejectionReason || d.customNote,
     agreementCopy: d.agreementFile?.name ?? "",
-    dataRequested: d.locations.map((l) => `${l.name} (${l.level === "level3" ? "Level 3" : "Level 2"})`).join("; "),
+    proposedStartIso: d.proposedStart,
   };
 }
 

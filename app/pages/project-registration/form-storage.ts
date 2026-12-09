@@ -5,6 +5,7 @@
 // browser address that does not survive a reload, so it is not kept.
 
 import { parseDate } from "@internationalized/date";
+import { currentEmbargoTypes } from "./data";
 import type { FormState } from "./option-2/sections";
 
 const DATE = "__date";
@@ -38,6 +39,13 @@ export function deserializeForm(json: string): FormState {
     }
     // Focus areas, permits and the URI / DOI are no longer asked or held (19 Nov 2026: the permit number and the URI / DOI are on the dataset); a form saved with them is read without.
     if (c) for (const field of ["focusAreas", "focusAreaOther", "permits", "uriDoi"]) delete c[field];
+    // The embargo types are four (1 Dec 2026): Project completion became Pending publication, Other and its free text went, and the "after the embargo" note is no longer held. A project or draft saved earlier reads in today's.
+    const embargo = form?.restrictions?.embargo as { types?: string[]; typeOther?: string; afterEmbargo?: string } | undefined;
+    if (embargo) {
+        embargo.types = currentEmbargoTypes(embargo.types);
+        delete embargo.typeOther;
+        delete embargo.afterEmbargo;
+    }
     return form;
 }
 

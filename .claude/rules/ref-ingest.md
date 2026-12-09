@@ -43,7 +43,11 @@ being demonstrated is DEW (Barlow); what operates or wraps the demonstration is 
    must not duplicate an existing component (§1.7).
 2. **Bring in the source** from Untitled UI into `components/base/<name>/`. Per the designer's standing
    instruction, the Untitled UI CLI is not run in this repo without their go-ahead; after any CLI run,
-   `git status` and `git diff` come first (§1.8): it has silently reverted audited files before.
+   `git status` and `git diff` come first (§1.8): it has silently reverted audited files before. **It does so even without `--overwrite`**
+   (7 Dec 2026, `add activity-feed -y`: it rewrote `avatar`, `badges`, `button`, `tooltip`, `utils/is-react-component.ts`, `package.json` and the lockfile,
+   a library-version refactor the new component did not need). So: take a baseline first (`git status` and a hash of every modified file), run the CLI
+   with `-y`, read what it wrote, and `git checkout --` every tracked file it touched; keep only the new component folder and the one dependency it
+   imports (`npm install <pkg>`, never the CLI's own version bumps), then `tsc` proves the component works against the audited originals.
 3. **Attach primitives:** every class resolves through `--ui-*` in `app/globals.css`; no hex or rgba (§2.1). A
    missing utility is added to `globals.css`, not inlined.
 4. **Simple or complex:** a simple component is one primitive (`Avatar`); a complex one composes simple ones

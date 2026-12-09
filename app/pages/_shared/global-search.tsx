@@ -3,19 +3,21 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComboBoxStateContext, type Key } from "react-aria-components";
-import { Folder, SearchLg, SearchMd } from "@untitledui/icons";
+import { Folder, SearchLg, SearchMd, UploadCloud02 } from "@untitledui/icons";
 import { ComboBox } from "@/components/base/select/combobox";
 import { SelectItem, SelectSection } from "@/components/base/select/select-item";
-import { projects } from "@/app/pages/_shared/project-list-content";
-import { isProjectVisibleTo } from "@/app/pages/_shared/project-list-data";
+import { useAllProjects } from "@/app/pages/_shared/created-projects-store";
+import { useDatasets, withSampleDatasets } from "@/app/pages/_shared/dataset-upload/dataset-store";
+import { projectDetailsPath } from "@/app/pages/_shared/project-routes";
 import { rootProjectForParentEventId, searchOccurrences, type SpeciesGroup } from "@/app/pages/_shared/map-search/search-data";
 import { SPECIES_GROUP_ICON } from "@/app/pages/_shared/map-search/species-group-icons";
+import { useFeatureAccess } from "@/lib/use-feature-access";
 import { useRoleHref } from "@/lib/use-role-href";
 import { useUserRole } from "@/lib/use-user-role";
 import type { UserRole } from "@/lib/user-role";
 import { recordAccess } from "@/app/pages/_shared/map-search/record-access";
 
-// The header search: projects and species, and how they relate. Type a species and you see it,
+// The header search: projects, species and datasets, and how they relate. Type a species and you see it,
 // where it was recorded, and the projects that recorded it; type a project and you see it and the
 // species it holds. Anything the dropdown does not list (events, occurrences, observations,
 // artefacts) is one click away: "Search all records" opens Explore for the same term across all of
@@ -27,8 +29,8 @@ import { recordAccess } from "@/app/pages/_shared/map-search/record-access";
 // projects under review never surface one. A sensitive (Level 2) species is findable by name; its
 // location is still obscured in Explore, as everywhere else.
 //
-// Datasets still have no example content, so they stay a named "Coming soon" row rather than being
-// hidden or faked (same honesty convention as before).
+// Datasets (the designer, 9 Dec 2026: "we've got dataset uploads in"): the sample uploads and the ones made in this browser, found by file name, dataset ID, project name or project
+// number, each opening its own page on its project. Only for a role that can see datasets (3.15); Explore does not search them, so a dataset-only result has no "Search all records".
 //
 // Projects with no detail page are shown but inert (`isDisabled`), so selecting one can never
 // misfire - the same convention as TaskItem/ProjectRow only linking rows with a real page, chosen
@@ -42,10 +44,7 @@ const PROMPT_ID = "__prompt__";
 const NO_RESULTS_ID = "__no-results__";
 const SPECIES_PREFIX = "species:";
 const PROJECT_PREFIX = "project:";
-
-// The named-but-not-yet-searchable category, shown with the prompt and no-results states (never
-// mixed into real matches, so it cannot be confused with one).
-const scopeNoticeItems = [{ id: "__datasets__", label: "Datasets", supportingText: "Coming soon", isDisabled: true }];
+const DATASET_PREFIX = "dataset:";
 
 // Each group shows this many rows until "Show N more results" is pressed.
 const GROUP_LIMIT = 5;
@@ -106,11 +105,11 @@ const moreProjects = (s: SpeciesEntry) => (s.projectIds.length > 1 ? `+${s.proje
 // Enter with no row highlighted opens Explore for what was typed. It is listened for on the window
 // while the list is open (the footer only mounts then), before react-aria sees the key, because the
 // ComboBox does nothing with Enter when no row is highlighted.
-function SearchAllFooter({ term, remaining, onShowMore, onSearchAll }: { term: string; remaining: number; onShowMore: () => void; onSearchAll: () => void }) {
+function SearchAllFooter({ term, remaining, searchable, onShowMore, onSearchAll }: { term: string; remaining: number; searchable: boolean; onShowMore: () => void; onSearchAll: () => void }) {
   const state = useContext(ComboBoxStateContext);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.isComposing) return;
+      if (!searchable || e.key !== "Enter" || e.isComposing) return;
       if (!state || state.selectionManager.focusedKey != null) return;
       e.preventDefault();
       e.stopPropagation();
@@ -118,7 +117,7 @@ function SearchAllFooter({ term, remaining, onShowMore, onSearchAll }: { term: s
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [state, onSearchAll]);
+  }, [state, onSearchAll, searchable]);
 
   return (
     <div className="border-t border-secondary">
@@ -131,7 +130,7 @@ function SearchAllFooter({ term, remaining, onShowMore, onSearchAll }: { term: s
           Show {remaining} more result{remaining === 1 ? "" : "s"}
         </button>
       )}
-      <button
+      {searchable && <button
         type="button"
         onClick={onSearchAll}
         className="flex w-full cursor-pointer items-center gap-2 px-3 py-2.5 text-left text-sm font-medium text-brand-secondary hover:bg-secondary hover:text-brand-secondary_hover"
@@ -141,7 +140,7 @@ function SearchAllFooter({ term, remaining, onShowMore, onSearchAll }: { term: s
         <span className="shrink-0 rounded px-1 py-px text-xs font-medium text-quaternary ring-1 ring-secondary ring-inset" aria-hidden="true">
           Enter
         </span>
-      </button>
+      </button>}
     </div>
   );
 }
@@ -168,21 +167,36 @@ export function GlobalSearch() {
     [q, speciesIndex],
   );
 
+  const allProjects = useAllProjects();
+  const canSeeDatasets = useFeatureAccess("datasetUpload");
+  const storedDatasets = useDatasets();
+  const datasetMatches = useMemo(() => {
+    if (!q || !canSeeDatasets) return [];
+    return withSampleDatasets(storedDatasets)
+      .flatMap((dataset) => {
+        const project = allProjects.find((p) => p.id === dataset.projectId);
+        const projectName = project?.name ?? dataset.projectCode;
+        const found = [dataset.id, dataset.projectCode, projectName, ...dataset.files.map((f) => f.name)].some((v) => v.toLowerCase().includes(q));
+        return found ? [{ dataset, projectName }] : [];
+      })
+      .sort((a, b) => b.dataset.uploadedAt.localeCompare(a.dataset.uploadedAt) || b.dataset.id.localeCompare(a.dataset.id));
+  }, [q, canSeeDatasets, storedDatasets, allProjects]);
+
   // Projects: matched by name or organisation, plus the ones that recorded a matching species -
   // the relation - each noting which species so it is clear why it is listed.
   const projectMatches = useMemo(() => {
     if (!q) return [];
     const relatedTo = new Map<string, string>();
     for (const s of speciesMatches.slice(0, GROUP_LIMIT)) for (const id of s.projectIds) if (!relatedTo.has(id)) relatedTo.set(id, s.commonName);
-    return projects
-      .filter((p) => isProjectVisibleTo(p, role))
+    return allProjects
       .filter((p) => p.name.toLowerCase().includes(q) || p.org.toLowerCase().includes(q) || relatedTo.has(p.id))
       .map((p) => ({ project: p, viaSpecies: p.name.toLowerCase().includes(q) || p.org.toLowerCase().includes(q) ? undefined : relatedTo.get(p.id) }));
-  }, [q, speciesMatches, role]);
+  }, [q, speciesMatches, allProjects]);
 
   const shownSpecies = showAll ? speciesMatches : speciesMatches.slice(0, GROUP_LIMIT);
   const shownProjects = showAll ? projectMatches : projectMatches.slice(0, GROUP_LIMIT);
-  const remaining = speciesMatches.length + projectMatches.length - shownSpecies.length - shownProjects.length;
+  const shownDatasets = showAll ? datasetMatches : datasetMatches.slice(0, GROUP_LIMIT);
+  const remaining = speciesMatches.length + projectMatches.length + datasetMatches.length - shownSpecies.length - shownProjects.length - shownDatasets.length;
 
   const searchAllRecords = () => {
     if (!term) return;
@@ -190,12 +204,15 @@ export function GlobalSearch() {
     router.push(roleHref(`/pages/observations?q=${encodeURIComponent(term)}`));
   };
 
-  const hasResults = shownSpecies.length + shownProjects.length > 0;
+  const hasResults = shownSpecies.length + shownProjects.length + shownDatasets.length > 0;
+  // Explore searches species and projects, not datasets.
+  const searchesExplore = shownDatasets.length === 0 || shownSpecies.length + shownProjects.length > 0;
+  const scope = canSeeDatasets ? "projects, species and datasets" : "projects and species";
 
   return (
     <ComboBox
-      aria-label="Search for projects and species"
-      placeholder="Search for projects and species"
+      aria-label={`Search for ${scope}`}
+      placeholder={`Search for ${scope}`}
       icon={SearchMd}
       shortcut={false}
       popoverMinWidth={440}
@@ -209,7 +226,7 @@ export function GlobalSearch() {
         setQuery(value);
         setShowAll(false);
       }}
-      listboxFooter={q && <SearchAllFooter term={term} remaining={remaining} onShowMore={() => setShowAll(true)} onSearchAll={searchAllRecords} />}
+      listboxFooter={q && (searchesExplore || remaining > 0) && <SearchAllFooter term={term} remaining={remaining} searchable={searchesExplore} onShowMore={() => setShowAll(true)} onSearchAll={searchAllRecords} />}
       onSelectionChange={(id: Key | null) => {
         // The prompt, the no-results row and every project with no page are `isDisabled`, so
         // react-aria never fires a selection for them. The footer controls live outside the
@@ -223,10 +240,18 @@ export function GlobalSearch() {
           return;
         }
         if (key.startsWith(PROJECT_PREFIX)) {
-          const project = projects.find((p) => p.id === key.slice(PROJECT_PREFIX.length));
+          const project = allProjects.find((p) => p.id === key.slice(PROJECT_PREFIX.length));
           if (!project?.href) return;
           setQuery("");
           router.push(roleHref(project.href));
+          return;
+        }
+        if (key.startsWith(DATASET_PREFIX)) {
+          const match = datasetMatches.find((m) => m.dataset.id === key.slice(DATASET_PREFIX.length));
+          if (!match) return;
+          setQuery("");
+          const page = projectDetailsPath(match.dataset.projectId);
+          router.push(roleHref(`${page}${page.includes("?") ? "&" : "?"}view=datasets&dataset=${encodeURIComponent(match.dataset.id)}`));
         }
       }}
     >
@@ -234,17 +259,11 @@ export function GlobalSearch() {
         <>
           {/* Keyed, so React never reuses this row as the no-results row below: react-aria rejects
               an item whose id changes ("Cannot change the id of an item"). */}
-          <SelectItem key={PROMPT_ID} id={PROMPT_ID} label="Start typing to search projects and species" isDisabled />
-          {scopeNoticeItems.map((item) => (
-            <SelectItem key={item.id} {...item} />
-          ))}
+          <SelectItem key={PROMPT_ID} id={PROMPT_ID} label={`Start typing to search ${scope}`} isDisabled />
         </>
       ) : !hasResults ? (
         <>
-          <SelectItem key={NO_RESULTS_ID} id={NO_RESULTS_ID} label={`No projects or species found for "${term}"`} isDisabled />
-          {scopeNoticeItems.map((item) => (
-            <SelectItem key={item.id} {...item} />
-          ))}
+          <SelectItem key={NO_RESULTS_ID} id={NO_RESULTS_ID} label={`No ${canSeeDatasets ? "projects, species or datasets" : "projects or species"} found for "${term}"`} isDisabled />
         </>
       ) : (
         <>
@@ -279,6 +298,23 @@ export function GlobalSearch() {
                   highlight={term}
                   icon={Folder}
                   isDisabled={!project.href}
+                  stacked
+                />
+              ))}
+            </SelectSection>
+          )}
+          {shownDatasets.length > 0 && (
+            <SelectSection title="Datasets" count={datasetMatches.length}>
+              {shownDatasets.map(({ dataset, projectName }) => (
+                <SelectItem
+                  key={dataset.id}
+                  id={`${DATASET_PREFIX}${dataset.id}`}
+                  label={dataset.files[0]?.name ?? dataset.id}
+                  textValue={dataset.files[0]?.name ?? dataset.id}
+                  supportingText={`${dataset.id}, ${projectName}`}
+                  trailingText={dataset.files.length > 1 ? `+${dataset.files.length - 1} more` : undefined}
+                  highlight={term}
+                  icon={UploadCloud02}
                   stacked
                 />
               ))}

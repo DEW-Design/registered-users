@@ -34,7 +34,7 @@ export function JustificationField({ value, onChange, showErrors, hideLabel = fa
             label={hideLabel ? undefined : "Justification"}
             aria-label={hideLabel ? "Justification" : undefined}
             placeholder="Enter a justification..."
-            hint={missing ? "Enter a justification" : "Enter the reason for this restriction request."}
+            hint={missing ? "Enter a justification" : "Provide any further clarification or reasons for this restriction"}
             isRequired
             isInvalid={missing}
             rows={3}

@@ -71,7 +71,8 @@ const myProjectEvents: SearchEvent[] = myProjects
         status: p.status,
         statusColor: p.statusColor,
         startDate: "2025-11-02",
-        endDate: "—",
+        // A Completed project has ended (1 Dec 2026: Kangaroo Island, whose banner says it is completed but still open for dataset uploads, read "Ongoing"); a sample end date, after every record the project holds.
+        endDate: p.status === "Completed" ? "2026-10-31" : "—",
         org: p.org,
         // Reuses the same real Contributor/Updated/description fields `myProjects` already carries
         // (project-list-content.tsx) rather than re-typing them - this is the same underlying
@@ -282,13 +283,13 @@ export interface SearchOccurrence {
     /** A later, real follow-up survey date - backs Species mode's own "Last Surveyed" column
      *  (this field didn't exist before Species mode needed it). */
     lastSurveyed: string;
-    status: "Present" | "Absent";
+    status: "Present" | "Not detected";
     region: string;
     lat: number;
     lon: number;
     /** Population/individual count for this specific sighting - not a cross-record rollup. Real
      *  per-row convention: an "Individual" record present on the day is 1 (0 when `status` is
-     *  "Absent" - nothing was actually counted), a "Population" record carries a realistic species-
+     *  "Not detected" - nothing was actually counted), a "Population" record carries a realistic species-
      *  appropriate estimate. "—" for the two Non-Biotic/Community rows below, which aren't a
      *  countable organism at all. */
     count: number | null;
@@ -305,7 +306,7 @@ export const searchOccurrences: SearchOccurrence[] = [
     { id: "OCRI094", species: "Macropus giganteus", commonName: "Western Grey Kangaroo", type: "Individual", parentEventId: "site-adelaide-1", date: "2026-08-12", lastSurveyed: "2026-08-19", status: "Present", region: "Adelaide Hills", lat: -35.02, lon: 138.7, count: 1, family: "Macropodidae", group: "Mammal", licenceLevel: "Level 1" },
     { id: "OCRP094", species: "Tachyglossus aculeatus", commonName: "Short-beaked Echidna", type: "Individual", parentEventId: "visit-adelaide-1", date: "2026-07-30", lastSurveyed: "2026-08-06", status: "Present", region: "Adelaide Hills", lat: -35.0, lon: 138.68, count: 1, family: "Tachyglossidae", group: "Mammal", licenceLevel: "Level 1" },
     { id: "occ-3", species: "Sternula nereis", commonName: "Fairy Tern", type: "Population", parentEventId: "site-coorong-1", date: "2026-08-02", lastSurveyed: "2026-08-16", status: "Present", region: "Coorong", lat: -35.81, lon: 139.28, count: 42, family: "Laridae", group: "Bird", licenceLevel: "Level 1" },
-    { id: "occ-4", species: "Pandion haliaetus", commonName: "Osprey", type: "Individual", parentEventId: "visit-coorong-1", date: "2026-08-03", lastSurveyed: "2026-08-10", status: "Absent", region: "Coorong", lat: -35.77, lon: 139.32, count: 0, family: "Pandionidae", group: "Bird", licenceLevel: "Level 1" },
+    { id: "occ-4", species: "Pandion haliaetus", commonName: "Osprey", type: "Individual", parentEventId: "visit-coorong-1", date: "2026-08-03", lastSurveyed: "2026-08-10", status: "Not detected", region: "Coorong", lat: -35.77, lon: 139.32, count: 0, family: "Pandionidae", group: "Bird", licenceLevel: "Level 1" },
     { id: "occ-5", species: "Tiliqua adelaidensis", commonName: "Pygmy Bluetongue Lizard", type: "Individual", parentEventId: "quadrat-flinders-1", date: "2026-06-21", lastSurveyed: "2026-06-28", status: "Present", region: "Flinders Ranges", lat: -31.51, lon: 138.59, count: 1, family: "Scincidae", group: "Reptile", licenceLevel: "Level 2" },
     { id: "occ-6", species: "Petrogale xanthopus", commonName: "Yellow-footed Rock-wallaby", type: "Population", parentEventId: "site-flinders-1", date: "2026-06-22", lastSurveyed: "2026-07-05", status: "Present", region: "Flinders Ranges", lat: -31.46, lon: 138.62, count: 23, family: "Macropodidae", group: "Mammal", licenceLevel: "Level 2" },
     { id: "occ-7", species: "Lasiorhinus latifrons", commonName: "Southern Hairy-nosed Wombat", type: "Individual", parentEventId: "block-ki-1", date: "2026-05-14", lastSurveyed: "2026-05-21", status: "Present", region: "Kangaroo Island", lat: -35.93, lon: 136.7, count: 1, family: "Vombatidae", group: "Mammal", licenceLevel: "Level 1" },
@@ -316,7 +317,7 @@ export const searchOccurrences: SearchOccurrence[] = [
     { id: "occ-12", species: "Litoria raniformis", commonName: "Southern Bell Frog", type: "Individual", parentEventId: "site-naracoorte-1", date: "2026-08-19", lastSurveyed: "2026-08-26", status: "Present", region: "Naracoorte", lat: -36.98, lon: 140.82, count: 1, family: "Pelodryadidae", group: "Amphibian", licenceLevel: "Level 1" },
     { id: "occ-13", species: "—", commonName: "Soil Profile", type: "Non-Biotic", parentEventId: "site-flinders-1", date: "2026-06-21", lastSurveyed: "2026-06-21", status: "Present", region: "Flinders Ranges", lat: -31.5, lon: 138.6, count: null },
     { id: "occ-14", species: "—", commonName: "Fleurieu Peninsula Swamp Community", type: "Community", parentEventId: "site-adelaide-2", date: "2026-03-02", lastSurveyed: "2026-03-02", status: "Present", region: "Adelaide Hills", lat: -35.0, lon: 138.68, count: null },
-    { id: "occ-15", species: "Neophema chrysogaster", commonName: "Orange-bellied Parrot", type: "Individual", parentEventId: "site-coorong-1", date: "2026-08-04", lastSurveyed: "2026-08-11", status: "Absent", region: "Coorong", lat: -35.79, lon: 139.3, count: 0, family: "Psittaculidae", group: "Bird", licenceLevel: "Level 2" },
+    { id: "occ-15", species: "Neophema chrysogaster", commonName: "Orange-bellied Parrot", type: "Individual", parentEventId: "site-coorong-1", date: "2026-08-04", lastSurveyed: "2026-08-11", status: "Not detected", region: "Coorong", lat: -35.79, lon: 139.3, count: 0, family: "Psittaculidae", group: "Bird", licenceLevel: "Level 2" },
     { id: "occ-16", species: "Pseudomys shortridgei", commonName: "Heath Mouse", type: "Population", parentEventId: "site-remarkable-1", date: "2026-08-08", lastSurveyed: "2026-08-18", status: "Present", region: "Mount Remarkable", lat: -32.8, lon: 138.14, count: 18, family: "Muridae", group: "Mammal", licenceLevel: "Level 1" },
 
     // Flora - previously entirely unrepresented in this dataset (every occurrence above is fauna),

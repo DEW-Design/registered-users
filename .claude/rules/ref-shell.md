@@ -76,6 +76,7 @@ A preview of a real product screen, not a doc page and not a `/test-*` proof.
   close control. A notice about one record or section is the contained `AlertFullWidth` inside the content. "What
   is this" content is never in column 2: a short one is an `ExplainerCard` (`_shared/explainer-card.tsx`) above the
   list (Nominations: how one is reviewed). A longer one has no home yet: see the backlog.
+- **A full-height screen's root is `relative`** (`font-barlow relative flex h-screen flex-col overflow-hidden`): an `sr-only` label is `position: absolute`, and with no positioned ancestor it escapes the root's `overflow-hidden` and makes the page itself scroll into a blank area (the project page, 1 Dec 2026). A new shell copies the root as it is.
 - **Option routes** (`/pages/<name>/option-n`) exist only while a screen is being explored (§4.4).
 
 ## Build hierarchy: components, shell, screen, flow

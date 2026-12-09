@@ -255,7 +255,7 @@ export function ArtefactLightbox({
                 <MetaField label="Identifier">
                   <MetaLink href={artefact.identifierUrl} />
                 </MetaField>
-                <MetaField label="License">
+                <MetaField label="Licence">
                   <MetaLink href={artefact.licenseUrl} />
                 </MetaField>
                 <MetaField label="Publisher">{artefact.publisher}</MetaField>
