@@ -49,7 +49,7 @@ export function DlaAgreementReport() {
   return (
     <DataReport
       title="Data Licence Agreement Report"
-      subtitle="Every data licence request and agreement, with who asked, what for, who approved it and for how long."
+      subtitle="Every restricted data access request and agreement, with who asked, what for, who approved it and for how long."
       icon={FileCheck02}
       rows={rows}
       rowId={(r) => r.id}
@@ -58,9 +58,9 @@ export function DlaAgreementReport() {
       searchText={(r) => [r.id, r.requestor, r.organisation, r.email, r.purpose, r.approver]}
       searchLabel="Search the report"
       searchPlaceholder="Search by DLA ID, requestor, organisation or purpose"
-      tableLabel="Data licence requests and agreements, one row each"
+      tableLabel="Restricted data access requests and agreements, one row each"
       noun="requests"
-      emptyDescription="Requests you make for data licences appear here, with their status and agreement period."
+      emptyDescription="Your restricted data access requests appear here, with their status and agreement period."
       initialSort={{ column: "requestedAt", direction: "descending" }}
       latest={(r) => r.requestedAt}
       facts={(inView) => [

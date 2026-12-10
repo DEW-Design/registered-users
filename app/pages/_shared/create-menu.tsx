@@ -70,7 +70,8 @@ export function CreateMenu() {
         <Button color="primary" iconLeading={Plus} iconTrailing={ChevronDown} aria-label="Add">
           Add
         </Button>
-        <Dropdown.Popover placement="bottom right">
+        {/* 288px, so "Restricted data access request (DLA)" is not cut off (9 Dec 2026). */}
+        <Dropdown.Popover placement="bottom right" className="w-72">
           <Dropdown.Menu
             aria-label="Add"
             onAction={(key) => {

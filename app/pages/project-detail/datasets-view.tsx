@@ -41,8 +41,8 @@ import {
   type Dataset,
   type DatasetStatus,
 } from "@/app/pages/_shared/dataset-upload/dataset-data";
-import { approveDataset, restartIngestion, useDatasetApprovals, useDatasets } from "@/app/pages/_shared/dataset-upload/dataset-store";
-import { SAMPLE_DATASETS, SAMPLE_DATASET_IDS } from "@/app/pages/_shared/dataset-upload/sample-datasets";
+import { approveDataset, restartIngestion, useDatasetApprovals, useDatasets, withSampleDatasets } from "@/app/pages/_shared/dataset-upload/dataset-store";
+import { SAMPLE_DATASET_IDS } from "@/app/pages/_shared/dataset-upload/sample-datasets";
 import { TOTAL_MS, viewAt, type RunView } from "@/app/pages/_shared/dataset-upload/ingestion";
 import { IngestionDetail, isSystemFault, placedRows } from "@/app/pages/_shared/dataset-upload/ingestion-views";
 import { AuditLog, milestones } from "@/app/pages/_shared/audit-log";
@@ -85,9 +85,7 @@ function withApproval(row: DatasetRow, approval: { at: string; by: string } | un
 
 /** A project's datasets, newest first: the sample uploads and the ones uploaded in this browser. */
 function datasetsOf(stored: Dataset[], projectId: string): Dataset[] {
-  // Each id once: a dataset saved in this browser under an id a sample or another upload already has (a store written before ids counted the samples) would otherwise be two rows with one key.
-  const seen = new Set<string>();
-  return [...SAMPLE_DATASETS, ...stored].filter((d) => d.projectId === projectId && !seen.has(d.id) && !!seen.add(d.id)).sort((a, b) =>
+  return withSampleDatasets(stored).filter((d) => d.projectId === projectId).sort((a, b) =>
     a.uploadedAt === b.uploadedAt ? b.id.localeCompare(a.id) : b.uploadedAt.localeCompare(a.uploadedAt),
   );
 }

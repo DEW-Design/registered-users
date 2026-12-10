@@ -667,7 +667,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
   // and the heading stopped counting them on 11 Nov 2026 (it is now Species plus Projects), so those three lists are gone.
 
 
-  // Same real behaviour the top-level DLA banner's own "Apply for a data licence"/"Sign up for access" CTA
+  // Same real behaviour the top-level DLA banner's own "Request access (DLA)"/"Sign up for access" CTA
   // already uses (see the AlertFullWidth below) - pulled out so Species mode's own DLA notice and
   // export gating (species-results.tsx) can reuse it rather than reimplementing the branch.
   const requestDlaAccess = () => {
@@ -722,7 +722,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
                   onOpenChange={setDlaSignUpOpen}
                   icon={FileLock01}
                   title="Sign up to request full access"
-                  description="Restricted data needs a free BioData SA account. Create one to request a Data Licencing Agreement (DLA)."
+                  description="Restricted data needs a free BioData SA account. Create one to make a restricted data access request (DLA)."
                 />
     </>
   );
@@ -815,14 +815,14 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
   const accessNoticeTitle = isPublicUser ? "You're viewing public data" : "Some locations are restricted";
   // The restricted data policy is a link with nowhere to go yet (the designer, 20 Nov 2026: "no actual link in there for now"): the policy's address is not known, so none is made up.
   const accessNoticeBody = isPublicUser ? (
-    "Sensitive records are not shown. Sign up and request a Data Licencing Agreement (DLA) to see them."
+    "Sensitive records are not shown. Sign up and make a restricted data access request (DLA) to see them."
   ) : (
     <>
       In line with the{" "}
       <a href="#" onClick={(e) => e.preventDefault()} className="font-medium text-primary underline underline-offset-2 outline-focus-ring hover:text-secondary focus-visible:outline-2">
         restricted data policy
       </a>
-      , some locations are truncated or withheld. Please request a data licence for full access.
+      , some locations are truncated or withheld. Please make a DLA request for full access.
     </>
   );
 
@@ -831,7 +831,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
       <PageBanner
         title={accessNoticeTitle}
         description={accessNoticeBody}
-        actionLabel={isPublicUser ? "Sign up for access" : "Apply for a data licence"}
+        actionLabel={isPublicUser ? "Sign up for access" : "Request access (DLA)"}
         actionIcon={isPublicUser ? UserPlus01 : ArrowNarrowRight}
         actionIconPosition={isPublicUser ? "leading" : "trailing"}
         onAction={requestDlaAccess}

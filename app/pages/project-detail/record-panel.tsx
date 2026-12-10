@@ -83,7 +83,7 @@ import { PropertyContacts } from "./property-contacts";
 import { ManagementEvents } from "./management-events";
 import { MonitoringPurposes } from "./monitoring-purposes";
 import { PulledSpecies, SpeciesList } from "./species-list";
-import { RedAlertWeedsTable } from "./red-alert-weeds";
+import { RedAlertWeedBadge, RedAlertWeedsTable } from "./red-alert-weeds";
 import { PlantDiversityTable } from "./plant-diversity";
 import { VisitFigure, VisitTable } from "./visit-tables";
 import { RecordExtrasSlot } from "./record-extras";
@@ -158,7 +158,7 @@ export function SectionFields({
       !hidden.has(`${section.id}:${r.label}`) &&
       (r.type === "measurements"
         ? measurements.length > 0
-        : rowHasValue(r, section.rows) || noted(r.label)),
+        : section.always || rowHasValue(r, section.rows) || noted(r.label)),
   );
   const [lat, lon] = shownPosition(record);
   const landscapeCtx = {
@@ -940,14 +940,17 @@ export function RecordPanel({
                   </span>
                 </span>
               </p>
-              <h2
-                className={cx(
-                  "text-xl font-semibold text-balance text-primary",
-                  record.scientificName === record.name && "italic",
-                )}
-              >
-                {record.name}
-              </h2>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h2
+                  className={cx(
+                    "text-xl font-semibold text-balance text-primary",
+                    record.scientificName === record.name && "italic",
+                  )}
+                >
+                  {record.name}
+                </h2>
+                <RedAlertWeedBadge record={record} />
+              </div>
               {nameSubline(record) && (
                 <p
                   className={cx(

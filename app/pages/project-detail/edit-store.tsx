@@ -23,7 +23,7 @@ import { logProjectChanges, logProjectEvent } from "@/app/pages/_shared/project-
 import type { UserRole } from "@/lib/user-role";
 import type { FormState } from "@/app/pages/project-registration/option-2/sections";
 import type { ProjectMeta, ProjectSeed } from "./project-seed";
-import { migrateRecord, type SurveyRecord } from "./survey-data";
+import { migrateRecord, withRedAlertWeeds, type SurveyRecord } from "./survey-data";
 import { canContain, eventTypeChoices, resolveInherited, retypeEvent } from "./record-rules";
 import { fieldNotesActions } from "./field-notes-store";
 
@@ -42,6 +42,8 @@ interface Store {
   project: ProjectState;
   saveProject: (next: ProjectState) => void;
   records: SurveyRecord[];
+  /** A record about to be added, with what the project's methodology asks of it (BCM: every observation has "Red alert weeds"). */
+  forMethodology: (record: SurveyRecord) => SurveyRecord;
   recordById: (id: string | null | undefined) => SurveyRecord | undefined;
   childrenOf: (parentId: string | null) => SurveyRecord[];
   ancestorsOf: (record: SurveyRecord) => SurveyRecord[];
@@ -64,7 +66,8 @@ const useAddedRecords = create<{ byProject: Record<string, SurveyRecord[]> }>()(
   persist(() => ({ byProject: {} as Record<string, SurveyRecord[]> }), {
     name: "biodata-project-added-records",
     // 2: the records are kept whole, so one added before 1 Dec 2026 is read in today's shape (survey-data.ts `migrateRecord`: the two terms of Occurrence status, Detection method and Evidence of presence, no Collection method on an observation). 3: a Population's Voucher section has the nine concepts, and an Observation Population has one.
-    version: 3,
+    // 4: a "Red alert weeds" section has the "Is Red Alert Weed" concept (10 Dec 2026).
+    version: 4,
     migrate: (persisted) => {
       const state = persisted as { byProject?: Record<string, SurveyRecord[]> };
       return { byProject: Object.fromEntries(Object.entries(state.byProject ?? {}).map(([project, records]) => [project, records.map(migrateRecord)])) };
@@ -109,12 +112,14 @@ export function EditStoreProvider({ canEdit, role, seed, children }: { canEdit: 
   );
   // A record that inherits sections from its parent event is read with them filled in, once, here, so every screen shows the event's current values
   // and the record never stores them (record-rules.ts `resolveInherited`). A record that inherits nothing is returned as it is.
+  const bcm = project.collection.collectionMethods.includes("systematic") && !!project.collection.methodologies?.some((m) => m.id === "BCM");
+  const forMethodology = useCallback((record: SurveyRecord) => (bcm ? withRedAlertWeeds(record) : record), [bcm]);
   const records = useMemo(() => {
-    const raw = [...seedRecords, ...reachable(seedRecords, addedHere)];
+    const raw = [...seedRecords, ...reachable(seedRecords, addedHere)].map(forMethodology);
     if (!raw.some((r) => r.inherits?.length)) return raw;
     const rawById = new Map(raw.map((r) => [r.id, r]));
     return raw.map((r) => resolveInherited(r, (id) => (id ? rawById.get(id) : undefined)));
-  }, [seedRecords, addedHere]);
+  }, [seedRecords, addedHere, forMethodology]);
   const [artefacts, setArtefacts] = useState<SurveyArtefact[]>(seed.artefacts);
 
   const byId = useMemo(() => new Map(records.map((r) => [r.id, r])), [records]);
@@ -177,6 +182,7 @@ export function EditStoreProvider({ canEdit, role, seed, children }: { canEdit: 
         setProject(next);
       },
       records,
+      forMethodology,
       recordById,
       childrenOf,
       ancestorsOf,
@@ -216,7 +222,7 @@ export function EditStoreProvider({ canEdit, role, seed, children }: { canEdit: 
         setArtefacts((as) => [...as.filter((a) => a.recordId !== recordId), ...next]);
       },
     }),
-    [canEdit, role, seed.meta, project, records, byId, setAdded, recordById, childrenOf, ancestorsOf, subtreeOf, deleteRecord, artefacts, logEvent],
+    [canEdit, role, seed.meta, project, records, forMethodology, byId, setAdded, recordById, childrenOf, ancestorsOf, subtreeOf, deleteRecord, artefacts, logEvent],
   );
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }

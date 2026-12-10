@@ -1030,6 +1030,7 @@ function visitRecords(
       "bcmRedAlert",
       "Red alert weeds",
       bcmRows("red alert weeds", h, "Red alert weeds", [
+        ["is red alert weed", "Yes", "yesno", "Is Red Alert Weed"],
         ["in site presence", yn(w.inSite), "yesno", "In site"],
         ["in bushland", yn(w.inBushland), "yesno", "In bushland"],
         ["other parts", yn(w.other), "yesno", "Other parts of the property"],

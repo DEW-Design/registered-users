@@ -173,10 +173,10 @@ export function AddChildMenu({ parent, onPick, label = "Add inside" }: { parent:
 
 /** Starts a new record of `option` under `parent` and opens it in the edit drawer. */
 export function useAddRecord(onAdded: (id: string) => void) {
-  const { records } = useEditStore();
+  const { records, forMethodology } = useEditStore();
   const [creating, setCreating] = useState<SurveyRecord | null>(null);
   const start = (parent: SurveyRecord | null, option: ChildOption) =>
-    setCreating(createRecord({ kind: option.kind, type: option.type, parent, name: "", date: new Date().toISOString().slice(0, 10), recordedBy: "Olivia Wyatt", records }));
+    setCreating(forMethodology(createRecord({ kind: option.kind, type: option.type, parent, name: "", date: new Date().toISOString().slice(0, 10), recordedBy: "Olivia Wyatt", records })));
   const drawer = creating ? (
     <RecordDrawer
       key={creating.id}
