@@ -8,6 +8,9 @@
 # - `npm run check:contracts` runs first, so a build that breaks a contract is not published (CONTRACTS 0.6).
 #
 # One-time setup in the repository: Settings, Pages, Build and deployment, Source: GitHub Actions.
+#
+# - A private repository is somebody's working copy, never the published site, so nothing runs there. Without this, every
+#   merge on a private copy ends in a failed deploy ("Ensure GitHub Pages has been enabled").
 
 name: Deploy to GitHub Pages
 
@@ -28,6 +31,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out
