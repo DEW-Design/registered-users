@@ -162,7 +162,7 @@ export function RecordsExplorer({
   focusField?: { recordId: string; key: string; nonce: number } | null;
 }) {
   // Records come from the session store, so added, edited and deleted records show here at once.
-  const { records, recordById, ancestorsOf, project, meta, canEdit } = useEditStore();
+  const { records, recordById, ancestorsOf, project, meta, canEdit, forMethodology } = useEditStore();
   const projectTitle = project.details.shortTitle;
   const ALL_PARENT_IDS = records
     .filter((r) => records.some((c) => c.parentId === r.id))
@@ -227,7 +227,7 @@ export function RecordsExplorer({
     // Adding an occurrence under an event inherits its Temporal details, Observers and Location (the designer chose this way for the edition, 25 Nov 2026).
     const inherits = !source && option.kind === "occurrence";
     const start = inherits ? occurrenceStart(blank, recordById) : null;
-    const record = start?.record ?? blank;
+    const record = forMethodology(start?.record ?? blank);
     setAddFolds(start?.folded.length ? start.folded : undefined);
     if (origin === "panel") {
       setPanelEdit({ for: selectedId, creating: record });

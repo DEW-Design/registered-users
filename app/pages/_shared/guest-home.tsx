@@ -6,6 +6,8 @@ import type { Key } from "react-aria-components";
 import { ArrowNarrowUpRight, BookOpen01, CheckVerified01, Download02, PlayCircle, ShieldTick, UserPlus01 } from "@untitledui/icons";
 import { Button } from "@/components/base/buttons/button";
 import { GuestActionButton } from "@/app/pages/_shared/guest-action-gate";
+import { GRADIENT_CARD } from "@/app/pages/_shared/gradient-card";
+import { cx } from "@/utils/cx";
 
 // public-user's Home/Projects content, folded in from `/proto/public-user` (the "Reference" column-2
 // variant the user picked, of the three compared there - Disclosure and How it works are the other
@@ -89,11 +91,11 @@ export function GuestGradientCard({ tab, compact = false }: { tab: Key; compact?
     );
   }
   return (
-    <div className="rounded-2xl bg-gradient-to-b from-brand-900 via-brand-800 via-[63.942%] to-brand-700 p-8">
+    <div className={cx("rounded-2xl p-8", GRADIENT_CARD)}>
       <motion.div key={String(tab)} {...swap} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
         <div className="flex min-h-[84px] max-w-[640px] flex-col gap-1">
           <h1 className="text-2xl font-semibold text-balance text-white">{ask.headline}</h1>
-          <p className="text-base text-pretty text-white/80">{ask.body}</p>
+          <p className="text-base text-pretty text-white">{ask.body}</p>
         </div>
         <GuestActionButton icon={UserPlus01} label="Create a free account" color="secondary" isGuest modalTitle={ask.modalTitle} modalDescription={ask.modalDescription} />
       </motion.div>

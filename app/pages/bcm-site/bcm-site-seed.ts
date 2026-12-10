@@ -40,6 +40,7 @@ import {
   type MetaRow,
   type MetaSection,
   type SurveyRecord,
+  IS_RED_ALERT_WEED,
 } from "@/app/pages/project-detail/survey-data";
 import { COMMUNITIES } from "@/app/pages/project-detail/site-scores/vegetation-condition";
 import {
@@ -561,7 +562,7 @@ const redAlertWeeds = (
     );
     const base = observationSections({
       code: `OB0060${n}`,
-      name: `${w.scientific}, red alert weed`,
+      name: w.scientific,
       description: NP,
       comment: NP,
       type: "Population",
@@ -579,6 +580,7 @@ const redAlertWeeds = (
       "redAlertWeeds",
       "Red alert weeds",
       [
+        ["is red alert weed", "Yes", "yesno", IS_RED_ALERT_WEED],
         ["in site presence", yesNo(w.inSite), "yesno", "In site"],
         ["in bushland", yesNo(w.inBushland), "yesno", "In bushland"],
         ["other parts", yesNo(w.other), "yesno", "Other parts of the property"],
@@ -591,7 +593,7 @@ const redAlertWeeds = (
       code: `OB0060${n}`,
       kind: "observation",
       type: "Population",
-      name: `${w.scientific}, red alert weed`,
+      name: w.scientific,
       scientificName: w.scientific,
       parentId: occurrence.id,
       date,

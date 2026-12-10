@@ -46,7 +46,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function MetaField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-xs font-semibold tracking-wide text-white/70 uppercase">{label}</p>
+      <p className="text-xs font-semibold tracking-wide text-white uppercase">{label}</p>
       <div className="text-sm text-white">{children}</div>
     </div>
   );

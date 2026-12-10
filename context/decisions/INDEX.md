@@ -876,3 +876,8 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-09] Add restriction comes before Edit details in Privacy and restrictions - `2026-12-09-05-add-restriction-comes-before-edit-details-in-privacy.md`
 - [2026-12-09] The data collection chapter's columns line up - `2026-12-09-06-the-data-collection-chapter-s-columns-line-up.md`
 - [2026-12-10] On this page is spaced by section - `2026-12-10-01-on-this-page-is-spaced-by-section.md`
+- [2026-12-10] The gradient cards take the new ramp - `2026-12-10-02-the-gradient-cards-take-the-new-ramp.md`
+- [2026-12-10] Home request cards are simpler - `2026-12-10-03-home-request-cards-are-simpler.md`
+- [2026-12-10] Red alert weed is a concept and a tag - `2026-12-10-04-red-alert-weed-is-a-concept-and-a.md`
+- [2026-12-10] The weed tag sits on the title baseline - `2026-12-10-05-the-weed-tag-sits-on-the-title-baseline.md`
+- [2026-12-10] BCM observations all have Red alert weeds - `2026-12-10-06-bcm-observations-all-have-red-alert-weeds.md`
