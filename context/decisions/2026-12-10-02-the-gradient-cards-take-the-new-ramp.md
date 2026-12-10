@@ -1,0 +1,7 @@
+# 2026-12-10 - The gradient cards take the new ramp
+
+- **Dec 10 2026: The gradient cards take the new ramp.** The designer, on Home's greeting card: "the gradient card ramp colours needs to be updated. Marine Teal 700 (bottom) to Seagrass Green 600 (top)."
+- **What changed:** one constant, `GRADIENT_CARD` (`app/pages/_shared/gradient-card.ts`: `from-brand-700` at the bottom to `to-accent-600` at the top, both Figma primitives), replaces the three-stop brand 900/800/700 ramp on every card that had it: Home (both versions), the record page identity card, the signed-out Home card and the notification email's header.
+- **Text on the ramp is solid white** (was 70% or 80% white on labels, eyebrows and notes): at the lighter top a translucent white falls under 3:1. Includes the labels of the DLA, DSA, user and voucher heroes.
+- **Contrast, measured at 1440:** large headings 3.98 and 4.55; facts and notes 5.40 to 6.89. Two small lines near the top are just under 4.5: Home's "Your activity at a glance" (4.49) and the project card's "Project" eyebrow (4.12). The very top edge is 3.67. **Open, for the designer:** accept, or take the top stop darker (Seagrass Green 800 would clear 4.5 everywhere).
+- **Verified:** computed `background-image` read on Home, a project, a DLA and a nomination, zero console errors; `tsc`, `eslint`, `check:contracts` clean. Not looked at in a browser, because this edition's role does not reach them: the signed-out card, the notification email, the DSA, user and voucher heroes. Not committed.

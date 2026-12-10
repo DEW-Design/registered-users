@@ -41,6 +41,7 @@ import { fromDraft, localId, missingFor, takeSectionIntoDraft, toDraft, type Dra
 import { InheritedBody, InheritedMarker, UseParentButton } from "./inherited-section";
 import { sampleRecord, type RecordSample } from "./record-sample";
 import { RecordIcon, recordIcon } from "./record-inspector";
+import { RedAlertWeedBadge } from "./red-alert-weeds";
 import { RecordHeaderMeta } from "./record-header-meta";
 import { typeLabel } from "@/app/pages/_shared/record-shapes";
 import { RecordQuickActions } from "./record-quick-actions";
@@ -615,11 +616,14 @@ export function RecordFullView({
                   {panel && <span className="font-normal normal-case tracking-normal">, {record.code}</span>}
                 </span>
               </p>
-              <h1 className={cx("font-semibold text-balance text-primary", panel ? "text-xl" : "text-2xl", !isNew && record.scientificName === record.name && "italic")}>
-                {isNew
-                  ? `New ${(record.kind === "event" ? record.type : `${record.type} ${record.kind}`).toLowerCase()}`
-                  : record.name}
-              </h1>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <h1 className={cx("font-semibold text-balance text-primary", panel ? "text-xl" : "text-2xl", !isNew && record.scientificName === record.name && "italic")}>
+                  {isNew
+                    ? `New ${(record.kind === "event" ? record.type : `${record.type} ${record.kind}`).toLowerCase()}`
+                    : record.name}
+                </h1>
+                {!isNew && <RedAlertWeedBadge record={record} />}
+              </div>
               {!isNew && nameSubline(record) && (
                 <p className={cx("text-base text-tertiary", nameSubline(record)?.italic && "italic")}>{nameSubline(record)?.text}</p>
               )}

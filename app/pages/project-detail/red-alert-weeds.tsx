@@ -13,7 +13,8 @@
 
 import { useEditStore } from "./edit-store";
 import { EmbeddedTable } from "@/app/pages/_shared/embedded-table";
-import type { SurveyRecord } from "./survey-data";
+import { IS_RED_ALERT_WEED, type SurveyRecord } from "./survey-data";
+import { Badge } from "@/components/base/badges/badges";
 import { commonNameOf } from "./species-list";
 
 /** The section of an observation that holds the answers; the table finds its rows by it. */
@@ -27,6 +28,21 @@ const valueOf = (record: SurveyRecord, sectionId: string, label: string) =>
     ?.rows?.find((r) => r.label === label)?.value ?? "";
 const given = (v: string) =>
   v && v !== "Not provided" && v !== "None recorded" ? v : "";
+
+/** The tag beside a species' name on its occurrence and observation records (the designer, 10 Dec 2026). It is worked out, never set: it shows while an observation of the species in this project answers Yes to
+ *  "Is Red Alert Weed". */
+export function RedAlertWeedBadge({ record }: { record: SurveyRecord }) {
+  const store = useEditStore();
+  const species = record.scientificName;
+  if (!species || (record.kind !== "occurrence" && record.kind !== "observation")) return null;
+  const flagged = store.records.some((r) => r.kind === "observation" && r.scientificName === species && valueOf(r, RED_ALERT_SECTION, IS_RED_ALERT_WEED) === "Yes");
+  if (!flagged) return null;
+  return (
+    <Badge size="sm" color="error">
+      Red Alert Weed
+    </Badge>
+  );
+}
 
 interface WeedRow {
   id: string;
@@ -66,6 +82,10 @@ export function RedAlertWeedsTable({ visitId }: { visitId: string }) {
   for (const ob of store.subtreeOf(visitId)) {
     if (ob.kind !== "observation") continue;
     if (!ob.sections.some((s) => s.id === RED_ALERT_SECTION)) continue;
+    // Every observation of a BCM project has the section, so the section alone lists nothing: the answer does. One recorded before the question existed is listed where it says where the weed was found.
+    const isWeed = valueOf(ob, RED_ALERT_SECTION, IS_RED_ALERT_WEED);
+    if (isWeed === "No") continue;
+    if (isWeed !== "Yes" && !["In site", "In bushland", "Other parts of the property"].some((label) => given(valueOf(ob, RED_ALERT_SECTION, label)))) continue;
     const occ = store.recordById(ob.parentId);
     if (!occ || occ.kind !== "occurrence" || !occ.scientificName) continue;
     rows.push({

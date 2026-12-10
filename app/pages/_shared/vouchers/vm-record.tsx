@@ -95,7 +95,7 @@ export function VmRecordPage({ batch, record }: { batch: VmBatch; record: VmReco
             nameNow ? (
               <span>
                 <span className="italic">{nameNow.text}</span>
-                {nameNow.taxonId && nameNow.note && <span className="text-white/70"> {nameNow.note}</span>}
+                {nameNow.taxonId && nameNow.note && <span className="text-white"> {nameNow.note}</span>}
               </span>
             ) : (
               "Scientific name not recorded"

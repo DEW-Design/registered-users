@@ -1055,6 +1055,18 @@ export const BCM_CONCEPTS: BcmConcept[] = [
     notes: "",
   },
   {
+    // Not a row of the business's sheet: added by the designer, 10 Dec 2026.
+    category: "red alert weeds",
+    level: "population occurrence - observation",
+    field: "is red alert weed",
+    inBioData: "new",
+    scoring: false,
+    dataType: "y/n",
+    bcmVocab: "",
+    suVocab: "",
+    notes: "Added by the designer, 10 Dec 2026",
+  },
+  {
     category: "red alert weeds",
     level: "population occurrence - observation",
     field: "in site presence",

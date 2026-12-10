@@ -104,6 +104,8 @@ export interface MetaSection {
   overstorey?: OverstoreyData;
   /** A site's scores (DEW's Bushland Assessment scoresheet), its last section (site-scores-section.tsx). */
   siteScores?: SiteScoresData;
+  /** Part of the record whether or not anything is answered: drawn in view with "Not provided", and its concepts start ticked in edit (the BCM methodology's "Red alert weeds"). */
+  always?: boolean;
   /** The section has versions for a reviewer to choose between; a row's `variant` says which it belongs to. */
   reviewerChoice?: ReviewerChoiceDef;
 }
@@ -707,6 +709,29 @@ const rowsOf = (labels: (string | [string, FieldType])[], values: Record<string,
     return { label, value: values[label] ?? NP, ...(type ? { type } : {}) };
   });
 
+/** The concept that says a recorded species is a red alert weed (Yes or No), first in an observation's "Red alert weeds" section. */
+export const IS_RED_ALERT_WEED = "Is Red Alert Weed";
+const RED_ALERT_SECTIONS = ["redAlertWeeds", "bcmRedAlert"];
+
+/** An observation as the BCM methodology asks for it (the designer, 10 Dec 2026: "If methodology = BCM, then we should include this section in all observations"): its "Red alert weeds" section, after its details,
+ *  unanswered where it has none. Any other record comes back as it is. */
+export function withRedAlertWeeds(record: SurveyRecord): SurveyRecord {
+  if (record.kind !== "observation") return record;
+  if (record.sections.some((s) => RED_ALERT_SECTIONS.includes(s.id)))
+    return { ...record, sections: record.sections.map((s) => (RED_ALERT_SECTIONS.includes(s.id) ? { ...s, always: true } : s)) };
+  const blank = (label: string, type: "yesno" | "textarea" = "yesno"): MetaRow => ({ label, value: NP, type });
+  const section: MetaSection = {
+    id: "redAlertWeeds",
+    title: "Red alert weeds",
+    always: true,
+    rows: [blank(IS_RED_ALERT_WEED), blank("In site"), blank("In bushland"), blank("Other parts of the property"), blank("Comments", "textarea")],
+  };
+  // After the record's details; a record with no details section (the BCM's Landform & Soil) keeps its own sections first.
+  const details = record.sections.findIndex((s) => s.id === "details");
+  const at = details < 0 ? record.sections.length : details + 1;
+  return { ...record, sections: [...record.sections.slice(0, at), section, ...record.sections.slice(at)] };
+}
+
 /** A record saved in this browser before 1 Dec 2026 (the records a person adds are kept whole, sections and all), read in today's shape: a Population's Voucher section has the nine concepts, an occurrence's status is one of the two terms (Absent is Not detected; Present but not counted
  *  is Present, the species was there), and it has the Detection method and Evidence of presence rows after its status; an observation no longer has Collection method. Safe to run again; a record that is already current comes back as it is. */
 export function migrateRecord(record: SurveyRecord): SurveyRecord {
@@ -737,7 +762,15 @@ export function migrateRecord(record: SurveyRecord): SurveyRecord {
       const at = sections.findIndex((s) => s.id === "location");
       sections.splice(at < 0 ? sections.length : at, 0, voucherSection());
     }
-    return { ...record, sections };
+    // A "Red alert weeds" section saved before 10 Dec 2026 has no "Is Red Alert Weed" concept: it gets the unanswered one.
+    return {
+      ...record,
+      sections: sections.map((section) =>
+        RED_ALERT_SECTIONS.includes(section.id) && section.rows && !section.rows.some((r) => r.label === IS_RED_ALERT_WEED)
+          ? { ...section, rows: [{ label: IS_RED_ALERT_WEED, value: NP, type: "yesno" as const }, ...section.rows] }
+          : section,
+      ),
+    };
   }
   return record;
 }

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowNarrowLeft } from "@untitledui/icons";
 import { cx } from "@/utils/cx";
+import { GRADIENT_CARD } from "@/app/pages/_shared/gradient-card";
 
 // The top of every record page, taken from the project page (project-detail): a Back link on its own,
 // then the gradient identity card with the eyebrow, the title, the record's actions at its top right
@@ -33,7 +34,7 @@ export function RecordBackLink({ href, children, inline = false, className }: { 
 export function HeroMeta({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="m-0 text-xs font-semibold tracking-wide text-white/70 uppercase">{label}</p>
+      <p className="m-0 text-xs font-semibold tracking-wide text-white uppercase">{label}</p>
       <div className="text-sm text-white">{children}</div>
     </div>
   );
@@ -60,13 +61,13 @@ export function RecordHero({
 }) {
   return (
     <div className="shrink-0 px-6 pt-4">
-      <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-b from-brand-900 via-brand-800 via-[63.942%] to-brand-700 p-6">
+      <div className={cx("flex flex-col gap-4 rounded-2xl p-6", GRADIENT_CARD)}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
-            <p className="m-0 text-xs font-semibold tracking-wide text-white/70 uppercase">{eyebrow}</p>
+            <p className="m-0 text-xs font-semibold tracking-wide text-white uppercase">{eyebrow}</p>
             <h1 className="m-0 text-2xl font-semibold text-balance text-white">{title}</h1>
-            {subtitle && <div className="text-sm text-white/80">{subtitle}</div>}
-            {description && <p className="m-0 max-w-3xl text-sm text-balance text-white/80">{description}</p>}
+            {subtitle && <div className="text-sm text-white">{subtitle}</div>}
+            {description && <p className="m-0 max-w-3xl text-sm text-balance text-white">{description}</p>}
           </div>
           {actions}
         </div>

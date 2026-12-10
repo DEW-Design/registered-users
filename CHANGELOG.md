@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.0 (2026-12-10)
+
+### What changes
+
+- Every observation in a BCM project now has a Red alert weeds section with a new Yes/No question, Is Red Alert Weed.
+- Species flagged as red alert weeds now show a red Red Alert Weed tag beside their name on occurrence and observation records.
+- The red alert weeds table now lists only observations answered Yes, or older ones that say where the weed was found.
+- Home's task cards show steps as one simple line with ticks instead of three columns with bars.
+- Gradient cards change colour and their small white text becomes solid white, so it is easier to read.
+
+### Decided
+
+- The gradient cards take the new ramp
+- Home request cards are simpler
+- Red alert weed is a concept and a tag
+- The weed tag sits on the title baseline
+- BCM observations all have Red alert weeds
+
+### Asked for
+
+- Can we simplify this as well? Visually? /refine-prompt
+- You are generating a short conversation title. Return only the title. Do not include backticks, explanations, quotes, markdown, or `git branch -m`. If the user…
+- Error: Creating Pages deployment failed Error: HttpError: Not Found at /home/runner/work/_actions/actions/deploy-pages/v4/node_modules/@octokit/request/dist-no…
+- Can we add another concept / field for Is Red Alert Weed? Yes, No optionsets And can we also have a tag against this species to call it a "Red Alert Weed"?
+- ALignment needs to be fixed.
+- If methodology = BCM, then we should include this section in all observations.
+
 ## 0.2.0 (2026-12-09)
 
 ### What changes
