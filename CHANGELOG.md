@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.4.0 (2026-12-10)
+
+### What changes
+
+- The audit log no longer has a 'Show all changes' button; the full list of changes is always shown under the milestones.
+- Changes are now grouped by day under headings like Today and Yesterday, joined by a solid line between each person's avatar, with the dates moved into those headings.
+- Changes made by the signed-in person now carry a 'You' tag next to their name.
+- The logo in the page header now links back to Home.
+- A sample Bushland Condition Monitoring project, with sites, assessments, photopoints, scores and a coordinate entry control (latitude and longitude or easting and northing), is added, along with new map point labels and 
+
+### Decided
+
+- Names are optional, an occurrence defaults to its species, help icon on every field
+- Mark a point: a third drawing tool on every map you draw on
+- Event allowed children from the business sheet, and the parent shown when adding
+- Transect starts with sample site dimensions and no IBRA, dimensions field fixed, a Save shows what it changed
+- Adding an occurrence folds the cards the parent event answers (lab)
+- Adding an occurrence on the project page has an option 2 inherited
+- Voucher prefix is free text and Population occurrences have a Voucher section
+- An event's type can be changed after it is saved, and its type is shown as a fact in the header
+- Project Overview rethought in a lab: people made lighter, officers marked current or not active
+- Project Overview redesigned as a reflection of Add Project, three whole-page options in a lab
+- Data owners and project officers at scale: four ways in a lab, accordion kept
+- Overview on the project page: the Folded identification block, data owners as a line each
+
+### Asked for
+
+- Error: Creating Pages deployment failed Error: HttpError: Not Found at /home/runner/work/_actions/actions/deploy-pages/v4/node_modules/@octokit/request/dist-no…
+- Can we add another concept / field for Is Red Alert Weed? Yes, No optionsets And can we also have a tag against this species to call it a "Red Alert Weed"?
+- ALignment needs to be fixed.
+- If methodology = BCM, then we should include this section in all observations.
+- privacy and restriction accordion feels really weird. Can you please look into this?
+- Build failed, can you look into this?
+
 ## 0.3.0 (2026-12-10)
 
 ### What changes

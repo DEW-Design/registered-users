@@ -881,3 +881,4 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-10] Red alert weed is a concept and a tag - `2026-12-10-04-red-alert-weed-is-a-concept-and-a.md`
 - [2026-12-10] The weed tag sits on the title baseline - `2026-12-10-05-the-weed-tag-sits-on-the-title-baseline.md`
 - [2026-12-10] BCM observations all have Red alert weeds - `2026-12-10-06-bcm-observations-all-have-red-alert-weeds.md`
+- [2026-12-10] Privacy does not fold with no restrictions - `2026-12-10-07-privacy-does-not-fold-with-no-restrictions.md`
