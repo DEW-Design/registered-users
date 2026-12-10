@@ -5,11 +5,11 @@ The reasons are the agent's own account, summarised. Backstage rewrites this fil
 
 ## Recurring
 
-- Logs each design decision in a decision file and a sync table as it goes. (seen 18 times)
-- Checks its result in a real browser, including other screens that share the same component. (seen 16 times)
+- Logs each design decision in a decision file and a sync table as it goes. (seen 19 times)
+- Checks its result in a real browser, including other screens that share the same component. (seen 17 times)
 - Applies a change to every screen that shares the field so the forms stay consistent. (seen 7 times)
+- Measures pixel positions in the browser before and after a layout change. (seen 7 times)
 - Leaves out unrequested changes that would affect other screens, and says so. (seen 6 times)
-- Measures pixel positions in the browser before and after a layout change. (seen 6 times)
 - Reuses an existing design system component instead of building a new one. (seen 4 times)
 - Keeps older data and editors working rather than converting them, and flags the gap. (seen 4 times)
 - Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 2 times)
@@ -22,10 +22,10 @@ The reasons are the agent's own account, summarised. Backstage rewrites this fil
 - Screens: /pages/project-detail
 - Looked up before changing: none of design system, decision log or contracts
 - Loaded automatically: contracts-core.md, contracts-shell.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, CONTEXT.md
-- Looked for: It looked at screenshots of the open and closed accordion, then searched the project page code for the chapter, the privacy section, the Add restriction button and the open and close state.
-- Found: Opening the section showed nothing new. The same sentence just shifted about 15px and went back on close. With no restrictions, there was nothing to expand.
-- Chose: When there are no restrictions, the section becomes a plain heading with the sentence visible and no arrow. Add restriction stays on the title row. Once restrictions exist, or Add restriction is pressed, the section folds again. It tested the BCM case with no restrictions in the browser.
-- Why: An accordion that reveals nothing feels wrong. With nothing to open, it should not look pressable.
+- Looked for: Why the Privacy and restrictions accordion felt wrong. It read screenshots of the closed and open states, then searched the project tab code for the chapter, the Add restriction button, and the open and close state.
+- Found: Opening the accordion showed the same sentence, only shifted about 15px. It revealed nothing new, so the arrow had nothing to open when there were no restrictions.
+- Chose: When there are no restrictions and nobody is adding one, the section is a plain heading with the sentence and no arrow. Add restriction stays on the title row, shown on hover. Pressing it makes the section foldable and open with the form. Cancel returns it to the plain state. Once restrictions exist, it folds as before and the closed view lists them.
+- Why: With only one sentence to hold, the section had nothing to expand, so an arrow and a press target were misleading. Editors still need the Add restriction button, so it stays visible.
 
 ### 2026-12-10, Add Red alert weeds section to BCM observations
 
