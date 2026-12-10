@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { CloseButton } from "@/components/base/buttons/close-button";
 import { cx } from "@/utils/cx";
 import { ABOUT, SENSITIVITY, aboutOf, bodyText, isHtmlBody, effectiveTo, formatBytes, ntTemplate, recipientsSummary, sampleValues, variablesFor, type NtDraft, type RecipientLabel } from "@/app/pages/_shared/notifications/nt-data";
+import { GRADIENT_CARD } from "@/app/pages/_shared/gradient-card";
 
 // The email as it lands in an inbox: the envelope (From, To, Subject), then the message inside its
 // template, with the security classification marked at the top and bottom. Used on the list's preview
@@ -171,7 +172,7 @@ function HtmlBody({ html, ...rest }: { html: string } & InlineProps) {
 }
 
 const banner: Record<string, { root: string; eyebrow: string; heading: string }> = {
-  basic: { root: "bg-gradient-to-b from-brand-900 via-brand-800 to-brand-700", eyebrow: "text-white/70", heading: "text-white" },
+  basic: { root: GRADIENT_CARD, eyebrow: "text-white", heading: "text-white" },
   urgent: { root: "bg-error-solid", eyebrow: "text-white/70", heading: "text-white" },
   informational: { root: "bg-brand-secondary", eyebrow: "text-brand-tertiary", heading: "text-primary" },
   maintenance: { root: "bg-warning-secondary", eyebrow: "text-tertiary", heading: "text-primary" },

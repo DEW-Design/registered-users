@@ -5,16 +5,39 @@ The reasons are the agent's own account, summarised. Backstage rewrites this fil
 
 ## Recurring
 
-- Logs each design decision in a decision file and a sync table as it goes. (seen 13 times)
-- Checks its result in a real browser, including other screens that share the same component. (seen 11 times)
-- Leaves out unrequested changes that would affect other screens, and says so. (seen 5 times)
+- Logs each design decision in a decision file and a sync table as it goes. (seen 16 times)
+- Checks its result in a real browser, including other screens that share the same component. (seen 14 times)
+- Leaves out unrequested changes that would affect other screens, and says so. (seen 6 times)
+- Applies a change to every screen that shares the field so the forms stay consistent. (seen 6 times)
+- Measures pixel positions in the browser before and after a layout change. (seen 5 times)
 - Reuses an existing design system component instead of building a new one. (seen 4 times)
-- Measures pixel positions in the browser before and after a layout change. (seen 3 times)
-- Applies a change to every screen that shares the field so the forms stay consistent. (seen 3 times)
-- Keeps older data and editors working rather than converting them, and flags the gap. (seen 2 times)
-- Keeps tight desktop sizing but adds a larger override for touch screens. (seen 1 time)
+- Keeps older data and editors working rather than converting them, and flags the gap. (seen 3 times)
+- Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 1 time)
 
 ## By request
+
+### 2026-12-10, Add Red alert weeds to all BCM observations
+
+- Asked: If methodology = BCM, then we should include this section in all observations.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-shell.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, CONTEXT.md
+- Looked for: It searched for "methodolog" and "BCM" in the seed data, record rules and edit store. It wanted to know how a project's methodology is stored and where new and saved observations are built. It also looked for how a section with no answers gets hidden (sectionHasContent, rowHasValue, isRowShown).
+- Found: The product hides any section where nothing is answered, in both view and edit mode. Rows with no value are hidden too, and unanswered fields start unticked under "Concepts shown". New observations are built in one place. The BCM methodology id is "BCM", which matches the seed data.
+- Chose: It added an "always show" flag to the section. For BCM projects the Red alert weeds section now appears on every observation, saved and new, with "Not provided" until answered. It applies this where records are read, so stored data is not rewritten. The visit table still lists only weeds. Non-BCM projects are unchanged. It also moved the section after a record's own sections when there is no details block, because it landed at the top on Landform & Soil.
+- Why: The request said all observations, so it took that literally. Defaulting the weed answer to "No" would have invented data, so it showed "Not provided" instead. Applying it at read time kept existing records working. Listing unanswered observations in the visit table would have broken that table.
+
+### 2026-12-10, Update gradient ramp and simplify request cards
+
+- Asked: Btw, the gradient card ramp colours needs to be updated. Marine Teal 700 (bottom) to Seagrass Green 600 (top). · Can we simplify this as well? Visually? /refine-prompt
+- Screens: /pages/dashboard, /pages/dla
+- Looked up before changing: design system, contracts
+- Loaded automatically: contracts-core.md, contracts-shell.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, CONTEXT.md
+- Looked for: It searched the stylesheet for teal, seagrass, marine and brand and accent colour tokens. It also looked for every place the old gradient was used, and for where the task card component (TaskItem) was used.
+- Found: The same gradient was repeated on Home, the record page header, the signed-out Home card and the notification email header. TaskItem was used in the DLA, nomination and DSA lists, but only the Home cards used the progress bars. White text at 70 and 80 percent opacity would fall to about 2.6 to 2.95 to 1 contrast on the lighter top of the new ramp.
+- Chose: It put the ramp in one shared constant, Marine Teal 700 at the bottom to Seagrass Green 600 at the top, and applied it to every gradient card. It switched the translucent white text on those cards to solid white. For the Your requests card, it removed the icon tile, the divider and the progress bars. It put the title and status badge on one row, with the steps as one line of dates below. It dropped two repeated nomination steps and shortened a third. It checked the result in the browser at 1440 and 390 wide and logged two decisions.
+- Why: It wanted every card to share one ramp so they stay consistent. Solid white keeps the text as readable as it can be on the lighter top. The icon tile repeated the title, and the bars were the heaviest part of the card. The dates were the information worth keeping. Card height dropped from about 166px to 86px.
+- Did not check: It could not reach the signed-out Home, DSA, user management, voucher pages or the notification email header, so it did not check contrast there. Even with solid white, a few labels on the gradient came out just under 4.5 to 1, such as the project eyebrow at 4.12 and one heading at 4.49.
 
 ### 2026-12-09, Improve spacing in the ToC
 

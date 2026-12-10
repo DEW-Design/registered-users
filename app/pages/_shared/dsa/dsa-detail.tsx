@@ -71,7 +71,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function MetaField({ label, children, onDark = false }: { label: string; children: ReactNode; onDark?: boolean }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className={cx("text-xs font-semibold tracking-wide uppercase", onDark ? "text-white/70" : "text-quaternary")}>{label}</p>
+      <p className={cx("text-xs font-semibold tracking-wide uppercase", onDark ? "text-white" : "text-quaternary")}>{label}</p>
       <div className={cx("text-sm", onDark ? "text-white" : "text-primary")}>{children}</div>
     </div>
   );

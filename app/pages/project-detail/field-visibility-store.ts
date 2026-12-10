@@ -101,7 +101,7 @@ export function emptyFieldKeys(record: SurveyRecord): Set<string> {
   const out = new Set<string>();
   const startsWith = new Set(defaultsFor(record)?.startsWith);
   for (const s of record.sections) {
-    for (const r of s.rows ?? []) {
+    for (const r of s.always ? [] : (s.rows ?? [])) {
       if (r.type === "measurements" || r.label === "Custom properties")
         continue;
       if (startsWith.has(`${s.id}:${r.label}`)) continue;
@@ -194,7 +194,7 @@ export function sectionHasContent(
   section: MetaSection,
   noted: (key: string) => boolean = () => false,
 ): boolean {
-  if (section.withMap || section.siteScores) return true;
+  if (section.always || section.withMap || section.siteScores) return true;
   if (section.trapEffort) return section.trapEffort.length > 0;
   if ((section.measurements ?? []).length > 0) return true;
   if (

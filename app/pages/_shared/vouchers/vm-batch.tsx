@@ -171,7 +171,7 @@ export function VmBatchPage({ batch }: { batch: VmBatch }) {
         </HeroMeta>
         <HeroMeta label="Concepts that differ">
           <span className="tabular-nums">{summary.different}</span>
-          {summary.missing > 0 && <span className="text-white/70">, {summary.missing} missing in BioData</span>}
+          {summary.missing > 0 && <span className="text-white">, {summary.missing} missing in BioData</span>}
         </HeroMeta>
         <HeroMeta label="Records to review">
           <span className="tabular-nums">{summary.toReview}</span>
