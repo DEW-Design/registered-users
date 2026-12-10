@@ -69,8 +69,8 @@ function Route() {
         contained
         wrap
         color="warning"
-        title="That record needs a Data Licencing Agreement"
-        description="It is a sensitive record, so it is not shown publicly. Sign up, then request a Data Licencing Agreement (DLA) to see it."
+        title="That record needs restricted data access"
+        description="It is a sensitive record, so it is not shown publicly. Sign up, then make a restricted data access request (DLA) to see it."
         confirmLabel="Sign up to request access"
         onConfirm={() => router.push("/pages/auth/signup")}
       />

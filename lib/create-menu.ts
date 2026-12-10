@@ -1,5 +1,6 @@
 import { hasFeatureAccess, type FeatureKey } from "@/config/role-access.config";
 import type { UserRole } from "@/lib/user-role";
+import { DLA_SECTION_LABEL } from "@/lib/registered-user-nav";
 
 // What the header's "Add" menu offers each persona. One list, filtered by the same role-access
 // matrix everything else uses (`config/role-access.config.ts`), so adding a creatable thing for a
@@ -26,7 +27,7 @@ export const createMenuItems: CreateMenuItem[] = [
   { id: "user", label: "User", href: "/pages/user-management/users/new", feature: "userManagement" },
   { id: "project", label: "Project", href: "/pages/project-registration" },
   { id: "dataset", label: "Dataset", feature: "datasetUpload" },
-  { id: "dla", label: "Data licence request (DLA)", href: "/pages/dla/new", feature: "dlaAccess" },
+  { id: "dla", label: DLA_SECTION_LABEL, href: "/pages/dla/new", feature: "dlaAccess" },
   { id: "nomination", label: "Sensitive species nomination", href: "/pages/nominations/new", feature: "nominationAccess" },
   { id: "dsa", label: "Data sharing agreement (DSA)", href: "/pages/dsa/new", feature: "dsaManagement" },
   { id: "ctrl-vocab", label: "Controlled vocabulary", href: "/pages/ctrl-vocab/new", feature: "ctrlVocabManagement" },

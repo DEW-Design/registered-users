@@ -9,7 +9,7 @@ export type Area =
   | "Home"
   | "Projects"
   | "Explore"
-  | "Data licence (DLA)"
+  | "Restricted data access (DLA)"
   | "Data sharing (DSA)"
   | "Nominations"
   | "User management"
@@ -22,7 +22,7 @@ export type Area =
   | "Unlinked"
   | "Voucher Management";
 
-export const AREAS: Area[] = ["Start", "Sign in", "Home", "Projects", "Explore", "Data licence (DLA)", "Data sharing (DSA)", "Nominations", "User management", "Taxonomy Management", "Notification Management", "Controlled Vocabulary", "Voucher Management", "Template Finder", "Data ingestion", "Reports", "Unlinked"];
+export const AREAS: Area[] = ["Start", "Sign in", "Home", "Projects", "Explore", "Restricted data access (DLA)", "Data sharing (DSA)", "Nominations", "User management", "Taxonomy Management", "Notification Management", "Controlled Vocabulary", "Voucher Management", "Template Finder", "Data ingestion", "Reports", "Unlinked"];
 
 export interface Screen {
   path: string;
@@ -54,9 +54,9 @@ export const SCREENS: Screen[] = [
   { area: "Projects", name: "Add Project", path: "/pages/project-registration", access: "Signed in", description: "The form pattern: sections in column 2, one contacts list with roles, methodologies with notes." },
   { area: "Projects", name: "Add Project, option 2", path: "/pages/project-registration/option-2", access: "Signed in", description: "The same form with a Datasets step after the geographic extent: upload datasets while the project is made, or skip it." },
   { area: "Explore", name: "Explore", path: "/pages/observations", access: "Everyone", description: "A floating card over the map; search areas as layers." },
-  { area: "Data licence (DLA)", name: "Restricted data access requests", path: "/pages/dla", access: "Signed in", description: "All requests and My requests, every status in one table." },
-  { area: "Data licence (DLA)", name: "Request restricted data access", path: "/pages/dla/new", access: "Signed in", description: "Two steps: the request (purpose of data use, an optional proposed start, your information and a key contact), then a review." },
-  { area: "Data licence (DLA)", name: "Restricted data access request", path: "/pages/dla/DLA-2026-00502", access: "Signed in", description: "One request and its actions (DLA-2026-00502)." },
+  { area: "Restricted data access (DLA)", name: "Restricted data access requests", path: "/pages/dla", access: "Signed in", description: "All requests and My requests, every status in one table." },
+  { area: "Restricted data access (DLA)", name: "Request restricted data access", path: "/pages/dla/new", access: "Signed in", description: "Two steps: the request (purpose of data use, an optional proposed start, your information and a key contact), then a review." },
+  { area: "Restricted data access (DLA)", name: "Restricted data access request", path: "/pages/dla/DLA-2026-00502", access: "Signed in", description: "One request and its actions (DLA-2026-00502)." },
   { area: "Data sharing (DSA)", name: "Sharing agreements", path: "/pages/dsa", access: "BioData Admin", description: "Every data sharing agreement, every status in one table." },
   { area: "Data sharing (DSA)", name: "New agreement", path: "/pages/dsa/new", access: "BioData Admin", description: "Agreement, contacts, data sharing." },
   { area: "Data sharing (DSA)", name: "Sharing agreement", path: "/pages/dsa/DSA-2025-01348", access: "BioData Admin", description: "One agreement and its actions (DSA-2025-01348)." },
@@ -104,7 +104,7 @@ export const SCREENS: Screen[] = [
   { area: "Reports", name: "Flora Taxonomy Report", path: "/pages/reports/taxonomy", access: "BioData Admin", description: "The taxa BioData holds, in a tab for each sheet (the list in detail, SA regions, Aus / World, reference herb, attributes, audit log, synonym), each with its metadata above the columns. The audit log rolls up the Rename, Combine, Split and Append committed in Taxonomy Management." },
   { area: "Reports", name: "Fauna Taxonomy Report", path: "/pages/reports/fauna-taxonomy", access: "BioData Admin", description: "The fauna BioData holds, in a tab for each sheet (the list in detail, species status, Australian distribution, regional data, species reference, species attributes, audit log), each with its metadata above the columns." },
   { area: "Reports", name: "Events, Occurrences and Observations Report", path: "/pages/reports/events-occurrences-observations", access: "Signed in", description: "The survey records at each level, in three tabs." },
-  { area: "Reports", name: "Data Licence Agreement Report", path: "/pages/reports/dla-agreement", access: "Signed in", description: "Every data licence request and agreement; a registered user sees theirs, BioData Admin sees all." },
+  { area: "Reports", name: "Data Licence Agreement Report", path: "/pages/reports/dla-agreement", access: "Signed in", description: "Every restricted data access request and agreement; a registered user sees theirs, BioData Admin sees all." },
   { area: "Reports", name: "Data Sharing Agreement Report", path: "/pages/reports/dsa-agreement", access: "BioData Admin", description: "Every data sharing agreement with a partner, with approver, period and integration details." },
   { area: "Reports", name: "Project Audit Log Report", path: "/pages/reports/project-audit-log", access: "BioData Admin", description: "Every change to a project, a row per concept, with who made it and where from." },
   { area: "Reports", name: "User Detail Report", path: "/pages/reports/user-detail", access: "BioData Admin", description: "Every user account: who they are, how to reach them, their organisation, type and status." },

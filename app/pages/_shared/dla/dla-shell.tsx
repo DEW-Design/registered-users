@@ -123,7 +123,7 @@ export function DlaShell({
     main = (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-12 text-center">
         <h1 className="text-lg font-semibold text-primary">{DLA_SECTION_LABEL}</h1>
-        <p className="max-w-sm text-sm text-balance text-tertiary">Data Licencing Agreements need a free BioData SA account. Create one to request or manage your own.</p>
+        <p className="max-w-sm text-sm text-balance text-tertiary">Restricted data access requests (DLA) need a free BioData SA account. Create one to make or manage your own.</p>
         <Button color="link-color" size="sm" href={roleHref("/pages/dashboard")} iconTrailing={ArrowNarrowRight}>
           Go to Home
         </Button>

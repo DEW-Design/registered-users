@@ -869,3 +869,10 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-08] IIA contact details is hidden - `2026-12-08-03-iia-contact-details-is-hidden.md`
 - [2026-12-08] The Indigenous Information Authority field carries its short name, IIA - `2026-12-08-04-the-indigenous-information-authority-field-carries-its-short.md`
 - [2026-12-08] The BCM project is brought in and heads the projects list - `2026-12-08-05-the-bcm-project-is-brought-in-and-heads.md`
+- [2026-12-09] The nomination quick action is hidden on Home - `2026-12-09-01-the-nomination-quick-action-is-hidden-on-home.md`
+- [2026-12-09] The header logo goes Home - `2026-12-09-02-the-header-logo-goes-home.md`
+- [2026-12-09] The DLA request goes by its new name everywhere it is offered or described - `2026-12-09-03-the-dla-request-goes-by-its-new-name.md`
+- [2026-12-09] The header search finds datasets - `2026-12-09-04-the-header-search-finds-datasets.md`
+- [2026-12-09] Add restriction comes before Edit details in Privacy and restrictions - `2026-12-09-05-add-restriction-comes-before-edit-details-in-privacy.md`
+- [2026-12-09] The data collection chapter's columns line up - `2026-12-09-06-the-data-collection-chapter-s-columns-line-up.md`
+- [2026-12-10] On this page is spaced by section - `2026-12-10-01-on-this-page-is-spaced-by-section.md`

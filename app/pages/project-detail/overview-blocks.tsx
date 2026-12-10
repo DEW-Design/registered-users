@@ -105,12 +105,8 @@ export function Peek({ label, children }: { label: string; children: ReactNode }
   );
 }
 
-/** The label above the map: a row as tall as the card's edit icon, which sits at the block's top right, so the icon is beside the label and not over the map's zoom buttons. */
-const Head = ({ children }: { children: ReactNode }) => (
-  <div className="flex min-h-8 items-center">
-    <Label>{children}</Label>
-  </div>
-);
+/** The label above the map: the same label row as the other blocks, so the first label of each column of a chapter sits on one line (the card's edit is the section's "Edit details" button, so nothing sits beside the label to make this row taller). */
+const Head = ({ children }: { children: ReactNode }) => <Label>{children}</Label>;
 
 /** A short answer as a chip: the page's own (12px 500, a rounded outline). */
 export const Chip = ({ children }: { children: ReactNode }) => (
@@ -131,7 +127,7 @@ function FoldButton({ open, onToggle, show, hide }: { open: boolean; onToggle: (
 export function ExtentBlock({ c, mapClass = "h-64" }: { c: Content; mapClass?: string }) {
   const [coords, setCoords] = useState(false);
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-2">
       <Head>Geographic extent</Head>
       {c.boundary && (
         // The map draws its own frame (a border and a corner radius): it is given the height here, not wrapped in a second frame, whose corners showed round the map's (a double edge).
@@ -184,9 +180,9 @@ export function MethodologyBlock({ c }: { c: Content }) {
   const hasNotes = c.methodologies.some((m) => m.note);
   const rows = c.methodologies.map((m, i) => ({ id: String(i), ...m }));
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-2">
       <Label>Methodology</Label>
-      {c.methodKind ? <p className="text-sm font-medium text-primary">{c.methodKind}</p> : <p className="text-sm text-quaternary">Not provided</p>}
+      {c.methodKind ? <p className="text-sm text-primary">{c.methodKind}</p> : <p className="text-sm text-quaternary">Not provided</p>}
       {rows.length > 1 || hasNotes ? (
         <EmbeddedTable
           ariaLabel="Methodologies"

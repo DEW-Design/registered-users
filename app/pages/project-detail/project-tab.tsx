@@ -489,8 +489,8 @@ export function OnThisPage({ items, onBeforeGo }: { items: TocItem[]; /** Called
         // The weight never changes with the state (a heavier face is wider, so the label would reflow as the active link moved down the page): the state is the colour and the 2px bar. The focus ring is
         // drawn inside the link, because the column scrolls (`overflow-y-auto`) and clips an outline that sits outside it, and the links run flush to its edges.
         className={cx(
-          "-ml-px flex min-h-10 items-center border-l-2 outline-focus-ring transition-colors focus-visible:-outline-offset-2 focus-visible:outline-2",
-          "text-sm",
+          "-ml-px flex min-h-8 items-center border-l-2 py-1 outline-focus-ring transition-colors focus-visible:-outline-offset-2 focus-visible:outline-2",
+          "text-sm pointer-coarse:min-h-11",
           child ? "pl-6" : "pl-3",
           // One size (14px) for every link, so the type is a single step; what tells a section from the cards under it is the indent (12px against 24px) and one step of grey (gray-700 against gray-600). The section you are inside goes darker again.
           isActive
@@ -508,7 +508,8 @@ export function OnThisPage({ items, onBeforeGo }: { items: TocItem[]; /** Called
     <nav aria-label="On this page" className="sticky top-4 hidden max-h-[calc(100dvh-8rem)] w-56 shrink-0 self-start overflow-y-auto xl:block">
       {/* The section label every column and panel uses (12px, semibold, tracked, uppercase, gray-500), set to start where the link labels do (the list's 1px rule, the link's 2px bar less the 1px it overlaps it by, and its 12px of padding), not at the column's edge. */}
       <p className="mb-2 border-l-2 border-transparent pl-3 text-xs font-semibold tracking-wide text-quaternary uppercase">On this page</p>
-      <ul className="flex flex-col border-l border-secondary">
+      {/* Spaced by relationship (the designer, 10 Dec 2026: "improve the spacing for this ToC"): a section and its cards are rows of 32px that touch, and 12px stands between one section's group and the next. On a touch screen each row is 44px (CONTRACTS 2.16). */}
+      <ul className="flex flex-col gap-3 border-l border-secondary">
         {items.map((item) => (
           <li key={item.id}>
             {link(item, false)}
@@ -789,15 +790,13 @@ export function ProjectTab({
               />
             )}
           </Card>
-          <div className="flex min-w-0 flex-col gap-8">
-            <Card card="collection" onEdit={setEditing} bare hideTitle editFromSection>
-              <div className="flex min-w-0 flex-col gap-6">
-                <TaxonBlock c={oc} />
-                <MethodologyBlock c={oc} />
-                <PermitNumbersBlock c={oc} />
-              </div>
-            </Card>
-          </div>
+          <Card card="collection" onEdit={setEditing} bare hideTitle editFromSection className="min-w-0">
+            <div className="flex min-w-0 flex-col gap-6">
+              <TaxonBlock c={oc} />
+              <MethodologyBlock c={oc} />
+              <PermitNumbersBlock c={oc} />
+            </div>
+          </Card>
         </div>
         )}
       </FoldedChapter>
@@ -808,8 +807,9 @@ export function ProjectTab({
         action={
           addRestrictionButton || editChapterButton("privacy", CHAPTER_TITLES[3], privacyIds) ? (
             <>
-              {editChapterButton("privacy", CHAPTER_TITLES[3], privacyIds)}
+              {/* Add restriction first, then Edit details (the designer, 9 Dec 2026). */}
               {addRestrictionButton}
+              {editChapterButton("privacy", CHAPTER_TITLES[3], privacyIds)}
             </>
           ) : null
         }

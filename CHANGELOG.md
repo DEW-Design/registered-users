@@ -1,0 +1,35 @@
+# Changelog
+
+## 0.2.0 (2026-12-09)
+
+### What changes
+
+- The audit log's "Show all changes" button is gone, so the full list of changes now always shows under the milestones.
+- Changes in the audit log are now grouped by day under date headings, with a connected line joining each person's avatar to the next.
+- Changes made by the signed-in person now carry a "You" tag, and each entry's date moved from the right edge to the day heading.
+- A sample Bushland Condition Monitoring project with sites, assessments, photopoints, weeds, tree health and scores can now be viewed.
+- The header logo now links Home, and a new coordinate entry lets people give a place as latitude and longitude or easting and northing.
+
+### Decided
+
+- Names are optional, an occurrence defaults to its species, help icon on every field
+- Mark a point: a third drawing tool on every map you draw on
+- Event allowed children from the business sheet, and the parent shown when adding
+- Transect starts with sample site dimensions and no IBRA, dimensions field fixed, a Save shows what it changed
+- Adding an occurrence folds the cards the parent event answers (lab)
+- Adding an occurrence on the project page has an option 2 inherited
+- Voucher prefix is free text and Population occurrences have a Voucher section
+- An event's type can be changed after it is saved, and its type is shown as a fact in the header
+- Project Overview rethought in a lab: people made lighter, officers marked current or not active
+- Project Overview redesigned as a reflection of Add Project, three whole-page options in a lab
+- Data owners and project officers at scale: four ways in a lab, accordion kept
+- Overview on the project page: the Folded identification block, data owners as a line each
+
+### Asked for
+
+- Clicking this logo should take me back to home.
+- "Data licence request" text to be updated based on new name.
+- Dataset search should work too - we've got dataset uploads in. :)
+- i want add restriction button first then edit details, thanks!
+- This entire layout is a bit all over the place. can we please sort this out? /refine-prompt
+- Let's improve the spacing for this ToC bit here.

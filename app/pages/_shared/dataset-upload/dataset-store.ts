@@ -62,6 +62,12 @@ export function useDatasets(): Dataset[] {
   return useDatasetStore((s) => s.datasets);
 }
 
+/** The sample uploads and the ones uploaded in this browser, each id once: a dataset saved under an id a sample or another upload already has (a store written before ids counted the samples) would otherwise be two rows with one key. */
+export function withSampleDatasets(stored: Dataset[]): Dataset[] {
+  const seen = new Set<string>();
+  return [...SAMPLE_DATASETS, ...stored].filter((d) => !seen.has(d.id) && !!seen.add(d.id));
+}
+
 /** Who approved which datasets, so a dataset's page and its list read the same status. */
 export function useDatasetApprovals(): DatasetStoreState["approvals"] {
   return useDatasetStore((s) => s.approvals);

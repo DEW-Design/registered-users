@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Breadcrumb } from "@/components/scaffold/breadcrumb";
 import { CreateMenu } from "@/app/pages/_shared/create-menu";
 import { GlobalSearch } from "@/app/pages/_shared/global-search";
@@ -8,6 +9,7 @@ import { GuestAuthActions } from "@/app/pages/_shared/guest-auth-actions";
 import { ProfileMenu } from "@/app/pages/_shared/profile-menu";
 import { assetPath } from "@/lib/base-path";
 import { useFeatureAccess } from "@/lib/use-feature-access";
+import { useRoleHref } from "@/lib/use-role-href";
 import { useUserRole } from "@/lib/use-user-role";
 import { orgLabelForRole } from "@/lib/user-role";
 
@@ -45,6 +47,7 @@ export function AppHeader({
   activity?: ReactNode;
 }) {
   const role = useUserRole();
+  const roleHref = useRoleHref();
   const isPublicUser = role === "public-user";
   const showOrgSwitcher = useFeatureAccess("orgSwitcher");
   const orgLabel = showOrgSwitcher ? orgLabelForRole(role) : undefined;
@@ -55,8 +58,11 @@ export function AppHeader({
           header to wrap "search + actions" onto a second row. */}
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-4">
         {mobileNav}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={assetPath("/pages/dashboard/gov-sa-dew-lockup.png")} alt="Government of South Australia, Department for Environment and Water" className="h-[37px] w-auto" />
+        {/* The logo goes Home (the designer, 9 Dec 2026), as the "Home" crumb does. The image's text is not the link's name: the link says where it goes. */}
+        <Link href={roleHref("/pages/dashboard")} aria-label="BioData SA home, Government of South Australia" className="hit-area relative shrink-0 rounded-md outline-brand focus-visible:outline-2 focus-visible:outline-offset-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assetPath("/pages/dashboard/gov-sa-dew-lockup.png")} alt="" className="h-[37px] w-auto" />
+        </Link>
         <div className="h-6 w-px bg-[var(--ui-border-primary)]" />
         {/* Wordmark and breadcrumb share one text baseline (17px semibold beside 14px text sat on
             different baselines when both were centred in the row). 17px is the designer's own size for the wordmark (confirmed 30 Oct 2026, phase 1
