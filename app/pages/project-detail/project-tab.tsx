@@ -804,6 +804,8 @@ export function ProjectTab({
       <FoldedChapter
         {...chapter("privacy")}
         title={CHAPTER_TITLES[3]}
+        // With no restrictions and nothing being added, the line under the title is all there is, so there is nothing to open.
+        foldable={oc.hasRestrictions || editing === "add-restriction" || editingSection === "privacy"}
         action={
           addRestrictionButton || editChapterButton("privacy", CHAPTER_TITLES[3], privacyIds) ? (
             <>
