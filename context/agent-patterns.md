@@ -5,27 +5,38 @@ The reasons are the agent's own account, summarised. Backstage rewrites this fil
 
 ## Recurring
 
-- Logs each design decision in a decision file and a sync table as it goes. (seen 16 times)
-- Checks its result in a real browser, including other screens that share the same component. (seen 14 times)
+- Logs each design decision in a decision file and a sync table as it goes. (seen 19 times)
+- Checks its result in a real browser, including other screens that share the same component. (seen 17 times)
+- Applies a change to every screen that shares the field so the forms stay consistent. (seen 7 times)
+- Measures pixel positions in the browser before and after a layout change. (seen 7 times)
 - Leaves out unrequested changes that would affect other screens, and says so. (seen 6 times)
-- Applies a change to every screen that shares the field so the forms stay consistent. (seen 6 times)
-- Measures pixel positions in the browser before and after a layout change. (seen 5 times)
 - Reuses an existing design system component instead of building a new one. (seen 4 times)
-- Keeps older data and editors working rather than converting them, and flags the gap. (seen 3 times)
-- Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 1 time)
+- Keeps older data and editors working rather than converting them, and flags the gap. (seen 4 times)
+- Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 2 times)
 
 ## By request
 
-### 2026-12-10, Add Red alert weeds to all BCM observations
+### 2026-12-10, Fix odd Privacy and restrictions accordion
+
+- Asked: privacy and restriction accordion feels really weird. Can you please look into this?
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-shell.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, CONTEXT.md
+- Looked for: Why the Privacy and restrictions accordion felt wrong. It read screenshots of the closed and open states, then searched the project tab code for the chapter, the Add restriction button, and the open and close state.
+- Found: Opening the accordion showed the same sentence, only shifted about 15px. It revealed nothing new, so the arrow had nothing to open when there were no restrictions.
+- Chose: When there are no restrictions and nobody is adding one, the section is a plain heading with the sentence and no arrow. Add restriction stays on the title row, shown on hover. Pressing it makes the section foldable and open with the form. Cancel returns it to the plain state. Once restrictions exist, it folds as before and the closed view lists them.
+- Why: With only one sentence to hold, the section had nothing to expand, so an arrow and a press target were misleading. Editors still need the Add restriction button, so it stays visible.
+
+### 2026-12-10, Add Red alert weeds section to BCM observations
 
 - Asked: If methodology = BCM, then we should include this section in all observations.
 - Screens: /pages/project-detail
 - Looked up before changing: none of design system, decision log or contracts
 - Loaded automatically: contracts-core.md, contracts-shell.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, CONTEXT.md
-- Looked for: It searched for "methodolog" and "BCM" in the seed data, record rules and edit store. It wanted to know how a project's methodology is stored and where new and saved observations are built. It also looked for how a section with no answers gets hidden (sectionHasContent, rowHasValue, isRowShown).
-- Found: The product hides any section where nothing is answered, in both view and edit mode. Rows with no value are hidden too, and unanswered fields start unticked under "Concepts shown". New observations are built in one place. The BCM methodology id is "BCM", which matches the seed data.
-- Chose: It added an "always show" flag to the section. For BCM projects the Red alert weeds section now appears on every observation, saved and new, with "Not provided" until answered. It applies this where records are read, so stored data is not rewritten. The visit table still lists only weeds. Non-BCM projects are unchanged. It also moved the section after a record's own sections when there is no details block, because it landed at the top on Landform & Soil.
-- Why: The request said all observations, so it took that literally. Defaulting the weed answer to "No" would have invented data, so it showed "Not provided" instead. Applying it at read time kept existing records working. Listing unanswered observations in the visit table would have broken that table.
+- Looked for: Where the methodology is set (searched 'methodolog' and the id "BCM"). Also how sections and rows get hidden when nothing is answered, using terms like sectionHasContent, rowHasValue and isRowShown.
+- Found: New observations are built in one place. The product hides any section with no answers, and individual rows with no value. So a section made only of unanswered rows would vanish in view mode. In edit mode, unanswered fields start unticked, so it could vanish there too.
+- Chose: It added an always-show flag on the section, so Red alert weeds appears on every BCM observation with 'Not provided' until answered. It applies this where records are read, so saved records need no rewrite. It also covers new drafts. The visit table still lists only weeds. Non-BCM projects are unchanged. It took 'all observations' literally, so Landform & Soil and fauna observations get it too, and it asked if plants only was meant. It also fixed the section order on records with no details block, so it goes after the record's own sections.
+- Why: It wanted the section visible on every BCM observation, even when empty. Applying it at read time kept existing data untouched. It followed the wording literally and flagged the odd result instead of narrowing it on its own.
 
 ### 2026-12-10, Update gradient ramp and simplify request cards
 
