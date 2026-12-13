@@ -33,6 +33,7 @@ import { nominationStatusMeta } from "@/app/pages/_shared/nominations/nomination
 import { useDlas } from "@/app/pages/_shared/dla/dla-store";
 import { useNominations } from "@/app/pages/_shared/nominations/nomination-store";
 import { cx } from "@/utils/cx";
+import { RequestTable } from "@/app/pages/_shared/request-table";
 import { useRoleHref } from "@/lib/use-role-href";
 import { FlaggedConceptsHomeQueue } from "@/app/pages/project-detail/flagged-home-queue";
 import { useUserRole } from "@/lib/use-user-role";
@@ -659,11 +660,12 @@ export function HomeDashboardContent() {
           {/* What the person has put in and where it has got to: a request they are waiting on is not something that "needs your attention", so the heading says what it is, and there is no red count
               or filter row over two items (the 5 Oct 2026 audit). The draft they can pick up is the strip above. */}
           <h2 className="text-lg font-semibold text-primary">Your requests</h2>
-          <div className="flex flex-col gap-3">
-            {otherTasks.map((task) => (
-              <TaskItem key={task.title} {...task} icon={task.progress ? undefined : task.icon} detail={task.progress ? undefined : task.detail} actionHref={task.actionHref ? link(task.actionHref) : undefined} />
-            ))}
-          </div>
+          {/* One table, a row to a request, the status, the step it is on and the step to come in columns (request-table.tsx; the designer, 14 Dec 2026: a better layout from Mobbin). A task with no steps is not a request in motion. */}
+          <RequestTable
+            rows={otherTasks.flatMap((task) =>
+              task.progress ? [{ title: task.title, status: task.status, statusColor: task.statusColor, steps: task.progress.steps, actionLabel: task.actionLabel, actionHref: task.actionHref ? link(task.actionHref) : undefined }] : [],
+            )}
+          />
         </div>
         <FeaturedProjectsSection roleHref={roleHref} />
         <KnowledgeBaseSection />

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0 (2026-12-13)
+
+### What changes
+
+- Home's "Your requests" changed from separate cards to one table with columns for status, current step, next step and action.
+- Project descriptions no longer appear under project names in the project list.
+- On smaller screens the project list now hides Contributor, Updated and Organisation columns in turn, so they can no longer be seen there.
+- Page controls on narrow tables lose the words Previous, Next and Rows per page, and on a phone the other page numbers go.
+- On large screens the project list stops widening at a set width.
+
+### Decided
+
+- Projects table: name without a description, and it fits small and large screens
+- Your requests on Home is one table, laid out from Mobbin patterns
+
+### Asked for
+
+- Table display on smaller screens and on larger screens in general needs to be better. also, remove the description under the project name. it's an antipattern.
+- Please look at patterns on /mobbin to come up with a better layout for this one.
+
 ## 0.4.0 (2026-12-10)
 
 ### What changes
