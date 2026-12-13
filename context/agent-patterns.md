@@ -5,16 +5,28 @@ The reasons are the agent's own account, summarised. Backstage rewrites this fil
 
 ## Recurring
 
-- Logs each design decision in a decision file and a sync table as it goes. (seen 19 times)
-- Checks its result in a real browser, including other screens that share the same component. (seen 17 times)
+- Logs each design decision in a decision file and a sync table as it goes. (seen 20 times)
+- Checks its result in a real browser, including other screens that share the same component. (seen 18 times)
+- Measures pixel positions in the browser before and after a layout change. (seen 8 times)
 - Applies a change to every screen that shares the field so the forms stay consistent. (seen 7 times)
-- Measures pixel positions in the browser before and after a layout change. (seen 7 times)
-- Leaves out unrequested changes that would affect other screens, and says so. (seen 6 times)
-- Reuses an existing design system component instead of building a new one. (seen 4 times)
+- Leaves out unrequested changes that would affect other screens, and says so. (seen 7 times)
+- Reuses an existing design system component instead of building a new one. (seen 5 times)
 - Keeps older data and editors working rather than converting them, and flags the gap. (seen 4 times)
 - Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 2 times)
 
 ## By request
+
+### 2026-12-13, Redesign Home requests list using Mobbin
+
+- Asked: Please look at patterns on /mobbin to come up with a better layout for this one.
+- Screens: /pages/dla
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: Mobbin patterns for a list of requests with status and next step, searched as 'list of application requests with status badge and progress steps' and 'dashboard list of requests with status and next step'. It also looked for how the project's own table component is used.
+- Found: Approval lists from Aboard and Workable with aligned status and approver columns, and Apollo's title-plus-action rows. The current card list had ragged step trails that did not line up from card to card. The card component is shared with three other lists. The project already has a basic Table component.
+- Chose: Replace the stack of cards on Home with one bordered basic table. The columns are Request, Status, Where it has got to (current step with a quieter 'Next:' line under it), and an action link. It built a new table component and left the shared card alone. After seeing the next line wrap to three lines, it widened that column.
+- Why: Aligned columns make a list easy to scan, which is what the Mobbin examples did well. A new component kept the other screens that use the card unchanged. The project's guidance says external references inform layout, not styling, and suits a basic table for a short list.
+- Did not check: It did not run the two typography skills for the type check. It said so and relied on the existing 14px Barlow.
 
 ### 2026-12-10, Fix odd Privacy and restrictions accordion
 
