@@ -882,3 +882,5 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-10] The weed tag sits on the title baseline - `2026-12-10-05-the-weed-tag-sits-on-the-title-baseline.md`
 - [2026-12-10] BCM observations all have Red alert weeds - `2026-12-10-06-bcm-observations-all-have-red-alert-weeds.md`
 - [2026-12-10] Privacy does not fold with no restrictions - `2026-12-10-07-privacy-does-not-fold-with-no-restrictions.md`
+- [2026-12-11] Projects table: name without a description, and it fits small and large screens - `2026-12-11-01-projects-table-name-without-a-description-and-it.md`
+- [2026-12-14] Your requests on Home is one table, laid out from Mobbin patterns - `2026-12-14-01-your-requests-on-home-is-one-table-laid.md`
