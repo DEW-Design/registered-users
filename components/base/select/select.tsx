@@ -106,7 +106,7 @@ const SelectValue = ({ isOpen, isFocused, isDisabled, size, placeholder, icon, r
 const Select = ({ placeholder = "Select", icon, size = "md", truncateAtWords, children, items, label, hint, tooltip, hideRequiredIndicator, className, ...rest }: SelectProps) => {
     return (
         <SelectContext.Provider value={{ size, truncateAtWords }}>
-            <AriaSelect {...rest} className={(state) => cx("font-barlow flex flex-col gap-1.5", typeof className === "function" ? className(state) : className)}>
+            <AriaSelect {...rest} className={(state) => cx("font-body flex flex-col gap-1.5", typeof className === "function" ? className(state) : className)}>
                 {(state) => (
                     <>
                         {label && (

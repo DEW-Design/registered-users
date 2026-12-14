@@ -10,7 +10,7 @@ import { isReactComponent } from "@/utils/is-react-component";
 export const styles = sortCx({
     common: {
         root: [
-            "font-barlow hit-area group relative inline-flex h-max cursor-pointer items-center justify-center whitespace-nowrap outline-brand transition duration-100 ease-linear before:absolute focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]",
+            "font-body hit-area group relative inline-flex h-max cursor-pointer items-center justify-center whitespace-nowrap outline-brand transition duration-100 ease-linear before:absolute focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]",
             // The invisible hit area (`hit-area`, globals.css) is off beside the input it is joined to: the two touch.
             "in-data-input-wrapper:after:content-none",
             // When button is used within `InputGroup`

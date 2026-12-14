@@ -34,7 +34,7 @@ export const RadioGroupIconCard = ({ items, size = "sm", className, ...props }: 
                     value={plan.value}
                     className={({ isDisabled, isSelected, isFocusVisible }) =>
                         cx(
-                            "font-barlow relative block cursor-pointer rounded-xl bg-primary outline-focus-ring ring-inset",
+                            "font-body relative block cursor-pointer rounded-xl bg-primary outline-focus-ring ring-inset",
                             isSelected ? "ring-2 ring-brand" : "ring-1 ring-secondary",
                             isDisabled && "cursor-not-allowed opacity-50",
                             isFocusVisible && "outline-2 outline-offset-2",

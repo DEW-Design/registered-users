@@ -70,7 +70,7 @@ export const DatePicker = ({ value: valueProp, defaultValue, onChange, onApply, 
                 className={({ isEntering, isExiting }) =>
                     cx(
                         // Portaled out of the page, so it carries the typeface itself (CONTRACTS 2.2).
-                        "font-barlow origin-(--trigger-anchor-point) will-change-transform",
+                        "font-body origin-(--trigger-anchor-point) will-change-transform",
                         isEntering &&
                             "duration-150 ease-out animate-in fade-in placement-right:slide-in-from-left-0.5 placement-top:slide-in-from-bottom-0.5 placement-bottom:slide-in-from-top-0.5",
                         isExiting &&

@@ -30,7 +30,7 @@ export const RadioGroupAvatar = ({ items, size = "sm", className, ...props }: Ra
                     value={person.id}
                     className={({ isDisabled, isSelected, isFocusVisible }) =>
                         cx(
-                            "font-barlow relative flex cursor-pointer items-start gap-1 rounded-xl bg-primary p-4 outline-focus-ring ring-inset",
+                            "font-body relative flex cursor-pointer items-start gap-1 rounded-xl bg-primary p-4 outline-focus-ring ring-inset",
                             isSelected ? "ring-2 ring-brand" : "ring-1 ring-secondary",
                             isDisabled && "cursor-not-allowed opacity-50",
                             isFocusVisible && "outline-2 outline-offset-2",

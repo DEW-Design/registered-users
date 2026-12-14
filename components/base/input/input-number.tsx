@@ -164,7 +164,7 @@ export const InputNumber = ({
             {...props}
             className={(state) =>
                 cx(
-                    "font-barlow group flex h-max w-full flex-col items-start justify-start gap-1.5",
+                    "font-body group flex h-max w-full flex-col items-start justify-start gap-1.5",
                     typeof className === "function" ? className(state) : className,
                 )
             }

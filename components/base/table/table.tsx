@@ -30,7 +30,7 @@ import { cx } from "@/utils/cx";
 // this component's own base classes via `cx`, which only accepts strings.
 export function Table({ className, ...props }: TableProps) {
     return (
-        <AriaTable {...props} className={(state) => cx("font-barlow w-full text-left", typeof className === "function" ? className(state) : className)} />
+        <AriaTable {...props} className={(state) => cx("font-body w-full text-left", typeof className === "function" ? className(state) : className)} />
     );
 }
 
@@ -56,7 +56,7 @@ export function Column({ className, ...props }: ColumnProps) {
             {...props}
             className={(state) =>
                 cx(
-                    "relative px-6 py-2 text-left text-xs font-semibold whitespace-nowrap text-quaternary outline-hidden first:pl-6 last:pr-6",
+                    "font-barlow relative px-6 py-2 text-left text-xs font-semibold whitespace-nowrap text-quaternary outline-hidden first:pl-6 last:pr-6",
                     "focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset",
                     state.allowsSorting && "cursor-pointer",
                     typeof className === "function" ? className(state) : className,
@@ -92,7 +92,7 @@ export function Cell({ className, ...props }: CellProps) {
             {...props}
             className={(state) =>
                 cx(
-                    "relative px-6 py-4 align-top text-sm text-tertiary outline-hidden first:pl-6 last:pr-6 focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2",
+                    "font-body relative px-6 py-4 align-top text-sm text-tertiary outline-hidden first:pl-6 last:pr-6 focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2",
                     typeof className === "function" ? className(state) : className,
                 )
             }

@@ -30,7 +30,7 @@ export const RadioGroupCheckbox = ({ items, size = "sm", className, ...props }: 
                     value={plan.value}
                     className={({ isDisabled, isFocusVisible, isSelected }) =>
                         cx(
-                            "font-barlow relative flex cursor-pointer items-start gap-1 rounded-xl bg-primary p-4 outline-focus-ring ring-inset",
+                            "font-body relative flex cursor-pointer items-start gap-1 rounded-xl bg-primary p-4 outline-focus-ring ring-inset",
                             size === "md" ? "gap-3" : "gap-2",
                             isSelected ? "ring-2 ring-brand" : "ring-1 ring-secondary",
                             isDisabled && "cursor-not-allowed opacity-50",

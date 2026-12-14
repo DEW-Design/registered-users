@@ -25,16 +25,16 @@ export const Popover = (props: PopoverProps) => {
             {...props}
             className={(state) =>
                 cx(
-                    // font-barlow: AriaPopover portals to a container appended straight to <body>,
+                    // font-body: AriaPopover portals to a container appended straight to <body>,
                     // outside whatever font-scoping wrapper (e.g. a /pages/* page's
-                    // `font-barlow` root div) rendered the trigger - so unlike a normal child, it
+                    // `font-body` root div) rendered the trigger - so unlike a normal child, it
                     // can't inherit the font and falls back to the site default (Geist) instead.
                     // Same fix as every other real DEW component (button.tsx, badges.tsx,
-                    // checkbox.tsx, tooltip.tsx) baking font-barlow into its own root rather than
+                    // checkbox.tsx, tooltip.tsx) baking font-body into its own root rather than
                     // relying on inheritance - caught here via a screenshot of ProjectSwitcher's
                     // dropdown rendering in Geist, but the same portal applies to every Popover
                     // consumer (Select, ComboBox, MultiSelect, TagSelect, etc.), doc pages included.
-                    "font-barlow w-(--trigger-width) origin-(--trigger-anchor-point) overflow-x-hidden overflow-y-auto rounded-lg bg-primary py-1 shadow-lg ring-1 ring-secondary_alt outline-hidden will-change-transform",
+                    "font-body w-(--trigger-width) origin-(--trigger-anchor-point) overflow-x-hidden overflow-y-auto rounded-lg bg-primary py-1 shadow-lg ring-1 ring-secondary_alt outline-hidden will-change-transform",
 
                     state.isEntering &&
                         "duration-150 ease-out animate-in fade-in placement-right:slide-in-from-left-0.5 placement-top:slide-in-from-bottom-0.5 placement-bottom:slide-in-from-top-0.5",
