@@ -293,7 +293,7 @@ export function RecordInspector({
 
       {children.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Within this record ({children.length})</p>
+          <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Within this record ({children.length})</p>
           {children.map((c) => (
             <RecordLink key={c.id} record={c} onSelect={onSelect} />
           ))}
@@ -302,7 +302,7 @@ export function RecordInspector({
 
       {attachments.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Attachments ({attachments.length})</p>
+          <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Attachments ({attachments.length})</p>
           {attachments.map((a) => (
             <button key={a.id} type="button" onClick={() => onOpenArtefact(a)} className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-secondary">
               {createElement(artefactTypeMeta[a.type].icon, { className: "size-4 shrink-0 text-fg-quaternary" })}
@@ -381,7 +381,7 @@ function ProjectSummary({ onSelect, onAdd, addDrawer, fullscreenButton }: { onSe
         const types = Array.from(new Set(recs.map((r) => r.type)));
         return (
           <div key={kind} className="flex flex-col gap-1">
-            <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">
+            <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">
               {KIND_PLURAL[kind]} ({recs.length})
             </p>
             {types.map((t) => {

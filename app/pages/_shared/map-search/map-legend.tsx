@@ -35,7 +35,7 @@ export function MapLegend({ title, items, className }: { title: string; items: L
     >
       {/* The title is one column and the entries are another: where the entries wrap, the next row starts under the first entry, not under the title (CONTRACTS 2.14). The title takes the entries' 20px row height,
           so its text sits on the first row's centre line. */}
-      <p className="m-0 flex h-5 shrink-0 items-center text-xs font-semibold tracking-wide whitespace-nowrap text-quaternary uppercase">{title}</p>
+      <p className="font-barlow m-0 flex h-5 shrink-0 items-center text-xs font-semibold tracking-wide whitespace-nowrap text-quaternary uppercase">{title}</p>
       <ul role="list" className="m-0 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5 p-0 @max-[679px]:grid @max-[679px]:grid-cols-2">
         {items.map((item) => (
           <li key={item.id} className="flex h-5 items-center gap-1.5 whitespace-nowrap">

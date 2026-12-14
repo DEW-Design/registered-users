@@ -101,7 +101,7 @@ export function Timeline({ label, children }: { label: string; children: ReactNo
 export function TimelineDay({ iso, children }: { iso: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">{whenLabel(iso)}</h3>
+      <h3 className="font-barlow m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">{whenLabel(iso)}</h3>
       <ol className="m-0 flex list-none flex-col p-0">{children}</ol>
     </section>
   );

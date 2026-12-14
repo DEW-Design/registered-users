@@ -71,7 +71,7 @@ export function UploadShell({ project, children }: { project?: UploadProject; ch
   }
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -116,7 +116,7 @@ export function UploadShell({ project, children }: { project?: UploadProject; ch
             <div ref={setFormSlot} />
           ) : (
             <div className="flex flex-col gap-1">
-              <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Upload dataset</p>
+              <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Upload dataset</p>
             </div>
           )}
         </aside>

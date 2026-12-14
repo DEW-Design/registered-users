@@ -87,7 +87,7 @@ function NavTree({ node, depth = 0, defaultOpen = false }: { node: NavNode; dept
         style={indent}
         className={cx(
           "flex w-full items-center justify-between gap-2 py-2 text-left",
-          depth === 0 ? "text-xs font-semibold tracking-wide text-quaternary uppercase" : "text-sm font-medium text-primary",
+          depth === 0 ? "font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase" : "text-sm font-medium text-primary",
         )}
       >
         {node.label}
@@ -183,7 +183,7 @@ function ProjectList() {
   };
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       {/* ── Header ── */}
       <AppHeader
@@ -266,7 +266,7 @@ function ProjectList() {
               {/* ── Contextual sidebar: Home's My BioData/Flora and Fauna Dashboard tab list (nav chrome - not pixel-matched) ── */}
               <aside aria-label="Section" className="hidden w-[286px] shrink-0 flex-col justify-between overflow-y-auto border-r border-secondary bg-secondary p-4 lg:flex">
                 <div className="flex flex-col gap-1">
-                  <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{activeSectionNode.label}</p>
+                  <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{activeSectionNode.label}</p>
                   <TabList aria-label="Home views" orientation="vertical" type="button-brand" fullWidth className="w-full">
                     <Tab id="dashboard" label="My BioData" icon={User01} />
                     <Tab id="overview" label="Flora and Fauna Dashboard" icon={PieChart03} />
@@ -304,7 +304,7 @@ function ProjectList() {
             {/* ── Contextual sidebar: selected section's children (nav chrome - not pixel-matched) ── */}
             <aside aria-label="Section" className="hidden w-[286px] shrink-0 flex-col justify-between overflow-y-auto border-r border-secondary bg-secondary p-4 lg:flex">
               <div className="flex flex-col gap-1">
-                <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{activeSectionNode.label}</p>
+                <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{activeSectionNode.label}</p>
                 {activeSectionNode.items?.map((item) => <NavTree key={item.label} node={item} depth={1} />)}
               </div>
             </aside>

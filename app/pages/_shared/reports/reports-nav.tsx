@@ -51,7 +51,7 @@ export function ReportsNav() {
     <div className="flex flex-col gap-1">
       <AgreementScopeNav heading="Reports" basePath="/pages/reports" defaultScope="all" allLabel="All reports" myLabel="My reports" allIcon={AllIcon} />
       <div className="mt-4 flex flex-col gap-1 border-t border-secondary pt-4">
-        <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Actions</p>
+        <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Actions</p>
         <ActionRow icon={BarChart01} onClick={() => openCreate(true)}>
           Create a report
         </ActionRow>

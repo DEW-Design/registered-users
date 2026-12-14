@@ -20,7 +20,7 @@ interface AvatarLabelGroupProps extends AvatarProps {
 
 export const AvatarLabelGroup = ({ title, subtitle, className, rounded, avatarClassName, ...props }: AvatarLabelGroupProps) => {
     return (
-        <figure className={cx("font-barlow group flex min-w-0 flex-1 items-center gap-2", className)}>
+        <figure className={cx("font-body group flex min-w-0 flex-1 items-center gap-2", className)}>
             <Avatar border rounded={rounded} className={avatarClassName} {...props} />
             <figcaption className="min-w-0 flex-1">
                 <p className={cx("font-semibold text-primary", styles[props.size].title)}>{title}</p>

@@ -33,7 +33,7 @@ export function RecordFullscreenV3({
       <Modal className="fixed inset-0 flex flex-col bg-primary outline-hidden">
         <Dialog
           aria-label={label}
-          className="font-barlow h-full overflow-y-auto outline-hidden"
+          className="font-body h-full overflow-y-auto outline-hidden"
         >
           <div className="flex min-h-full w-full flex-col">{children}</div>
         </Dialog>

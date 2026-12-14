@@ -652,6 +652,23 @@ export function runChecks() {
     }
   }
 
+  // 2.2a a screen's root is Aptos (`font-body`): a full-height screen root or a dialog root under app/pages that sets `font-barlow` puts every heading, paragraph and cell of the screen back in Barlow (CONTRACTS.md 2.2).
+  // 2.2b an eyebrow or small uppercase label is Barlow, and says so itself: an `uppercase` class string under app/pages with no `font-barlow` would inherit the screen's Aptos.
+  for (const file of walk(join(ROOT, "app", "pages"))) {
+    const r = rel(file);
+    if (!/\.tsx$/.test(r)) continue;
+    const src = readFileSync(file, "utf8");
+    const lineOf = (index) => src.slice(0, index).split("\n").length;
+    for (const m of src.matchAll(/(["'`])((?:(?!\1)[^\n])*?\bfont-barlow\b(?:(?!\1)[^\n])*?)\1/g)) {
+      if (/\bh-screen\b/.test(m[2]) && /\bflex-col\b/.test(m[2])) violations.push({ clause: "2.2a", file: `${r}:${lineOf(m.index)}`, message: "A screen root with `font-barlow`: its headings, paragraphs and cells would be Barlow. A screen's root is `font-body` (CONTRACTS.md 2.2)." });
+    }
+    for (const m of src.matchAll(/(["'`])((?:(?!\1)[^\n])*?\buppercase\b(?:(?!\1)[^\n])*?)\1/g)) {
+      if (!/\btext-(xs|sm)\b|\btracking-/.test(m[2]) || /\bfont-barlow\b|\bfont-body\b|\bnormal-case\b/.test(m[2])) continue;
+      if (isComment(src.split("\n")[lineOf(m.index) - 1])) continue;
+      violations.push({ clause: "2.2b", file: `${r}:${lineOf(m.index)}`, message: "An uppercase label with no `font-barlow`: it would inherit the screen's Aptos. Eyebrows and small uppercase labels are Barlow (CONTRACTS.md 2.2)." });
+    }
+  }
+
   // 5.7 saved data keeps up with the code: every zustand persisted store declares its `version`, and one that has been bumped (2 or more)
   // has the `migrate` that reads what was saved under the older ones. Without it zustand throws the saved value away. Whether a store's
   // shape changed without its version moving is a judgement from the diff, so that part stays REVIEW (CONTRACTS.md 5.7).

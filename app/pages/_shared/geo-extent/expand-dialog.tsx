@@ -55,7 +55,7 @@ export function useExpandDialog({ d, workspace }: { d: Controller; workspace: (d
     <>
       <ModalOverlay isOpen={open} isDismissable={false} isKeyboardDismissDisabled className={cx("fixed inset-0 bg-overlay", TAKEOVER_Z_INDEX)}>
         <Modal className="fixed inset-0 flex flex-col bg-primary outline-hidden">
-          <Dialog aria-label="Draw the project's geographic extent" className="font-barlow flex h-full min-h-0 flex-col outline-hidden">
+          <Dialog aria-label="Draw the project's geographic extent" className="font-body flex h-full min-h-0 flex-col outline-hidden">
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-secondary px-4 py-3 sm:px-6">
               <div className="min-w-0">
                 <h2 className="m-0 text-base font-semibold text-primary">Geographic extent</h2>

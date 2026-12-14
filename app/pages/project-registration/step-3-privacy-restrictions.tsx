@@ -548,7 +548,7 @@ export function Step3PrivacyRestrictions({
                 {rows.map((row) => (
                     <div key={row.label} className="flex items-center justify-between gap-4 px-4 py-3">
                         <div className="flex min-w-0 flex-col">
-                            <p className="text-xs font-semibold text-quaternary uppercase">{row.label}</p>
+                            <p className="font-barlow text-xs font-semibold text-quaternary uppercase">{row.label}</p>
                             <p className="truncate text-sm text-secondary">{row.value || "-"}</p>
                         </div>
                         <Button color="link-gray" size="sm" iconLeading={Edit05} aria-label={`Edit ${row.label}`} onClick={() => setCardId(row.goTo)} />

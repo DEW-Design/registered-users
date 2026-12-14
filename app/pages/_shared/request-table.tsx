@@ -51,10 +51,10 @@ function Where({ steps }: { steps: RequestStep[] }) {
   const { current, next } = whereItIs(steps);
   const done = current.percent === 100 && !current.failed;
   return (
-    <div className="flex flex-col gap-0.5">
-      <p className={cx("m-0 flex items-start gap-1.5 text-sm", current.failed ? "font-semibold text-error-primary" : "font-medium text-primary")}>
-        {done && <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fg-success-primary" />}
-        {current.failed && <AlertCircle aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fg-error-primary" />}
+    <div className="font-body flex flex-col gap-0.5">
+      <p className={cx("m-0 flex items-start gap-1.5 text-body", current.failed ? "font-semibold text-error-primary" : "font-semibold text-primary")}>
+        {done && <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-fg-success-primary" />}
+        {current.failed && <AlertCircle aria-hidden className="mt-1 size-3.5 shrink-0 text-fg-error-primary" />}
         <span className="text-balance">
           {current.label}
           {current.detail ? <span className="font-normal text-tertiary tabular-nums">{`, ${lowerFirst(current.detail)}`}</span> : null}
@@ -75,18 +75,18 @@ export function RequestTable({ rows }: { rows: RequestRowData[] }) {
   return (
     <div className="overflow-hidden rounded-lg border border-secondary bg-primary">
       <div className="overflow-x-auto">
-        <Table aria-label="Your requests" className="min-w-[44rem] table-fixed">
+        <Table aria-label="Your requests" className="min-w-[50rem] table-fixed">
           <TableHeader>
-            <Column id="request" isRowHeader className="w-[30%] px-4 first:pl-4">
+            <Column id="request" isRowHeader className="w-[33%] px-4 text-tertiary first:pl-4">
               Request
             </Column>
-            <Column id="status" className="w-[14%] px-4">
+            <Column id="status" className="w-[9rem] px-4 text-tertiary">
               Status
             </Column>
-            <Column id="where" className="w-[40%] px-4">
+            <Column id="where" className="px-4 text-tertiary">
               Where it has got to
             </Column>
-            <Column id="action" className="w-[16%] px-4 last:pr-4">
+            <Column id="action" className="w-[10.5rem] px-4 text-tertiary last:pr-4">
               <span className="sr-only">Action</span>
             </Column>
           </TableHeader>
@@ -94,7 +94,7 @@ export function RequestTable({ rows }: { rows: RequestRowData[] }) {
             {(row) => (
               <Row id={row.id} className="hover:bg-transparent">
                 <Cell className="px-4 py-3 first:pl-4">
-                  <span className="text-sm font-medium text-balance text-primary">{row.title}</span>
+                  <span className="font-body text-body font-semibold text-balance text-primary">{row.title}</span>
                 </Cell>
                 <Cell className="px-4 py-3">
                   <Badge size="sm" color={row.statusColor}>

@@ -507,7 +507,7 @@ export function OnThisPage({ items, onBeforeGo }: { items: TocItem[]; /** Called
   return (
     <nav aria-label="On this page" className="sticky top-4 hidden max-h-[calc(100dvh-8rem)] w-56 shrink-0 self-start overflow-y-auto xl:block">
       {/* The section label every column and panel uses (12px, semibold, tracked, uppercase, gray-500), set to start where the link labels do (the list's 1px rule, the link's 2px bar less the 1px it overlaps it by, and its 12px of padding), not at the column's edge. */}
-      <p className="mb-2 border-l-2 border-transparent pl-3 text-xs font-semibold tracking-wide text-quaternary uppercase">On this page</p>
+      <p className="font-barlow mb-2 border-l-2 border-transparent pl-3 text-xs font-semibold tracking-wide text-quaternary uppercase">On this page</p>
       {/* Spaced by relationship (the designer, 10 Dec 2026: "improve the spacing for this ToC"): a section and its cards are rows of 32px that touch, and 12px stands between one section's group and the next. On a touch screen each row is 44px (CONTRACTS 2.16). */}
       <ul className="flex flex-col gap-3 border-l border-secondary">
         {items.map((item) => (

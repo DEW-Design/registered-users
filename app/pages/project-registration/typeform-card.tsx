@@ -90,7 +90,7 @@ export function TypeformCard({
                         className="flex flex-col gap-8"
                     >
                         <div className="flex flex-col gap-3">
-                            <span className="text-xs font-semibold tracking-wide text-brand-tertiary uppercase">
+                            <span className="font-barlow text-xs font-semibold tracking-wide text-brand-tertiary uppercase">
                                 {kicker}
                                 {showQuestionCount && `, question ${step} of ${totalSteps}`}
                             </span>

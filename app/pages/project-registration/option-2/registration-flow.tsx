@@ -181,7 +181,7 @@ export function RegistrationFlow({ datasetStep, basePath = BASE_PATH }: { datase
 
   const sidebar = isGuest ? (
     <div className="flex flex-col gap-1">
-      <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Add project</p>
+      <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Add project</p>
       <p className="px-3 text-sm text-balance text-tertiary">Adding a project needs a BioData SA account. Once you have one, each section of the form is listed here.</p>
     </div>
   ) : (

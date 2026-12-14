@@ -175,7 +175,7 @@ export const InputTagsOuter = ({
     };
 
     return (
-        <div className={cx("font-barlow flex flex-col", size === "sm" ? "gap-1.5" : "gap-2", className)}>
+        <div className={cx("font-body flex flex-col", size === "sm" ? "gap-1.5" : "gap-2", className)}>
             <div className="flex flex-col gap-1.5">
                 {label && <Label isRequired={hideRequiredIndicator ? false : isRequired}>{label}</Label>}
 

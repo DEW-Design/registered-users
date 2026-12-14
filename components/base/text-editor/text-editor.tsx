@@ -184,7 +184,7 @@ const TextEditorRoot = ({
 
     return (
         <EditorContext.Provider value={{ editor, isDisabled, limit, isInvalid, editorId }}>
-            <div className={cx("font-barlow flex w-full flex-col gap-3", className)}>{children}</div>
+            <div className={cx("font-body flex w-full flex-col gap-3", className)}>{children}</div>
         </EditorContext.Provider>
     );
 };

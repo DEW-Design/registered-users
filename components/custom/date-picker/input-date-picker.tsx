@@ -84,7 +84,7 @@ export function InputDatePicker<T extends DateValue = DateValue>(props: InputDat
 
 function DatePickerField<T extends DateValue = DateValue>({ label, hint, hideRequiredIndicator, className, ...props }: InputDatePickerProps<T>) {
     return (
-        <AriaDatePicker {...props} className={cx("font-barlow group flex h-max w-full flex-col items-start justify-start gap-1.5", className)}>
+        <AriaDatePicker {...props} className={cx("font-body group flex h-max w-full flex-col items-start justify-start gap-1.5", className)}>
             {({ isInvalid, isRequired }) => (
                 <>
                     {label && (

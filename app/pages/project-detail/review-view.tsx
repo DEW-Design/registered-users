@@ -414,7 +414,7 @@ export function ReviewScreen({
           </button>
           {kindNav}
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">
+            <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">
               Flagged concepts
             </p>
             <ProgressBarBase

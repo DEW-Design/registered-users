@@ -321,7 +321,7 @@ function ContactBlock({ orgName, contributorName, contributorInitials }: { orgNa
       </div>
       <div className="flex flex-1 flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-medium tracking-wide text-brand-tertiary uppercase">Primary Contact</p>
+          <p className="font-barlow text-xs font-medium tracking-wide text-brand-tertiary uppercase">Primary Contact</p>
           {contributorName ? (
             <div className="flex items-center gap-2">
               <Avatar size="xs" initials={contributorInitials} alt={contributorName} />
@@ -332,7 +332,7 @@ function ContactBlock({ orgName, contributorName, contributorInitials }: { orgNa
           )}
         </div>
         <div className="flex flex-col gap-1.5 border-t border-secondary pt-4">
-          <p className="text-xs font-medium tracking-wide text-brand-tertiary uppercase">Secondary Contact</p>
+          <p className="font-barlow text-xs font-medium tracking-wide text-brand-tertiary uppercase">Secondary Contact</p>
           <span className="text-sm text-tertiary">{DASH}</span>
         </div>
       </div>
@@ -733,7 +733,7 @@ export function projectFor(record: DetailRecord): SearchEvent | undefined {
 function MetaField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</p>
+      <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</p>
       <div className="text-sm text-primary">{children}</div>
     </div>
   );
@@ -744,7 +744,7 @@ function ProjectSummaryHeader({ project }: { project?: SearchEvent }) {
   return (
     <div className="mb-6 flex flex-col gap-5 border-b border-secondary pb-6">
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Project</p>
+        <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Project</p>
         <h2 className="text-xl font-semibold text-primary">{project.name}</h2>
       </div>
       <div className="flex flex-wrap items-start gap-x-8 gap-y-4">

@@ -42,7 +42,7 @@ function Statement({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center">
       <p className="text-4xl font-normal text-primary tabular-nums">{value}</p>
-      <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</p>
+      <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</p>
     </div>
   );
 }

@@ -152,12 +152,12 @@ export const SelectItem = ({
                     {stacked ? (
                         <div className="flex w-full min-w-0 flex-1 items-center gap-3">
                             <div className="flex min-w-0 flex-1 flex-col">
-                                <AriaText slot="label" className="truncate text-sm font-normal text-primary">
+                                <AriaText slot="label" className="font-body truncate text-sm font-normal text-primary">
                                     {highlightLabel(label || (typeof children === "string" ? children : ""), highlight)}
                                     {labelSuffix && <span className="ml-2 text-xs text-quaternary italic">{labelSuffix}</span>}
                                 </AriaText>
                                 {supportingText && (
-                                    <AriaText slot="description" className="truncate text-xs text-secondary">
+                                    <AriaText slot="description" className="font-body truncate text-xs text-secondary">
                                         {supportingText}
                                     </AriaText>
                                 )}

@@ -82,7 +82,7 @@ export function StepMap({
       {/* The header keeps its height whatever it says, so the map under it never moves while a shape is drawn. */}
       <div className="flex min-h-[5.5rem] shrink-0 flex-col justify-center gap-3 rounded-lg border border-secondary bg-primary p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">{eyebrow}</p>
+          <p className="font-barlow m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">{eyebrow}</p>
           <p role="status" className="m-0 text-sm font-medium text-primary">
             {line}
           </p>
