@@ -51,7 +51,7 @@ interface AlertFloatingProps {
 
 export const AlertFloating = ({ title, description, confirmLabel, onClose, onConfirm, color = "default", dismissLabel = "Dismiss" }: AlertFloatingProps) => {
     return (
-        <div className="font-barlow relative flex flex-col gap-4 rounded-xl border border-primary bg-primary_alt p-4 shadow-xs md:flex-row">
+        <div className="font-body relative flex flex-col gap-4 rounded-xl border border-primary bg-primary_alt p-4 shadow-xs md:flex-row">
             <FeaturedIcon icon={iconMap[color]} color={color === "default" ? "gray" : color} theme={color === "default" ? "modern" : "outline"} size="md" />
 
             <div className="flex flex-1 flex-col gap-3 md:w-0">
@@ -265,7 +265,7 @@ export const AlertFullWidth = ({
     // title and description side by side squeezed the description into a narrow second column.
     if (contained && inline) {
         return (
-            <div className={cx("font-barlow relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-4", tintMap[color].bg, tintMap[color].border, className)}>
+            <div className={cx("font-body relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border p-4", tintMap[color].bg, tintMap[color].border, className)}>
                 {icon}
                 <p className={cx("min-w-0 flex-1 text-sm text-balance", bodyText)}>
                     <span className={cx("font-semibold", titleText)}>{title}</span>
@@ -284,7 +284,7 @@ export const AlertFullWidth = ({
 
     if (contained) {
         return (
-            <div className={cx("font-barlow relative flex items-start gap-3 rounded-lg border p-4", tintMap[color].bg, tintMap[color].border, className)}>
+            <div className={cx("font-body relative flex items-start gap-3 rounded-lg border p-4", tintMap[color].bg, tintMap[color].border, className)}>
                 {icon}
                 {/* The title's first line centres on the icon: the outline icon is a 20px box; the default
                     colour's "modern" icon is 40px, so its text starts 10px lower. */}
@@ -301,7 +301,7 @@ export const AlertFullWidth = ({
     }
 
     return (
-        <div className={cx("font-barlow relative border-t md:border-t-0 md:border-b", tone.bg, tone.border)}>
+        <div className={cx("font-body relative border-t md:border-t-0 md:border-b", tone.bg, tone.border)}>
             <div className={cx("mx-auto flex max-w-container flex-col gap-4 p-4 md:flex-row md:items-center md:gap-3 md:px-8 md:py-3", className)}>
                 <div className="flex flex-1 flex-col gap-4 md:w-0 md:flex-row md:items-center">
                     {icon}

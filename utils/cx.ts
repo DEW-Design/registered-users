@@ -3,7 +3,8 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
     extend: {
         theme: {
-            text: ["display-xs", "display-sm", "display-md", "display-lg", "display-xl", "display-2xl"],
+            // `body` is the body text size (CONTRACTS 2.2, globals.css `--text-body`): without it here a size is read as a colour and `text-body text-primary` loses its size.
+            text: ["display-xs", "display-sm", "display-md", "display-lg", "display-xl", "display-2xl", "body"],
         },
     },
 });

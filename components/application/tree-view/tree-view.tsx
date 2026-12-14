@@ -223,7 +223,7 @@ const TreeViewRoot = <T extends object>({
                 selectedKeys={selectedKeys}
                 onSelectionChange={handleSelectionChange}
                 dragAndDropHooks={dragAndDropHooks as DragAndDropHooks}
-                className={(state) => cx("font-barlow flex flex-col", typeof className === "function" ? className(state) : className)}
+                className={(state) => cx("font-body flex flex-col", typeof className === "function" ? className(state) : className)}
             />
         </TreeViewContext.Provider>
     );

@@ -49,7 +49,7 @@ interface ToastCardProps {
 /** The visual card rendered inside every toast - same anatomy as `AlertFloating`, sized for the corner of the viewport. */
 export const ToastCard = ({ title, description, color = "default", actionLabel, onAction, onDismiss }: ToastCardProps) => {
     return (
-        <div className="font-barlow relative flex w-full max-w-sm gap-3 rounded-xl border border-primary bg-primary_alt p-4 shadow-lg">
+        <div className="font-body relative flex w-full max-w-sm gap-3 rounded-xl border border-primary bg-primary_alt p-4 shadow-lg">
             <FeaturedIcon icon={iconMap[color]} color={color === "default" ? "gray" : color} theme={color === "default" ? "modern" : "outline"} size="md" />
 
             <div className="flex flex-1 flex-col gap-1 pr-6">

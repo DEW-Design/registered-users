@@ -95,15 +95,15 @@ const addonOnlyColors = Object.fromEntries(Object.entries(filledColors).map(([ke
 
 const withPillTypes = {
     [badgeTypes.pillColor]: {
-        common: "font-barlow size-max flex items-center whitespace-nowrap rounded-full ring-1 ring-inset",
+        common: "font-body size-max flex items-center whitespace-nowrap rounded-full ring-1 ring-inset",
         styles: filledColors,
     },
     [badgeTypes.badgeColor]: {
-        common: "font-barlow size-max flex items-center whitespace-nowrap rounded-md ring-1 ring-inset",
+        common: "font-body size-max flex items-center whitespace-nowrap rounded-md ring-1 ring-inset",
         styles: filledColors,
     },
     [badgeTypes.badgeModern]: {
-        common: "font-barlow size-max flex items-center whitespace-nowrap rounded-md ring-1 ring-inset shadow-xs",
+        common: "font-body size-max flex items-center whitespace-nowrap rounded-md ring-1 ring-inset shadow-xs",
         styles: Object.fromEntries(
             Object.keys(filledColors).map((key) => [
                 key,
@@ -119,15 +119,15 @@ const withPillTypes = {
 
 const withBadgeTypes = {
     [badgeTypes.pillColor]: {
-        common: "font-barlow size-max flex items-center whitespace-nowrap rounded-full ring-1 ring-inset",
+        common: "font-body size-max flex items-center whitespace-nowrap rounded-full ring-1 ring-inset",
         styles: filledColors,
     },
     [badgeTypes.badgeColor]: {
-        common: "font-barlow size-max flex items-center whitespace-nowrap rounded-md ring-1 ring-inset",
+        common: "font-body size-max flex items-center whitespace-nowrap rounded-md ring-1 ring-inset",
         styles: filledColors,
     },
     [badgeTypes.badgeModern]: {
-        common: "font-barlow size-max flex items-center whitespace-nowrap rounded-md ring-1 ring-inset bg-primary text-secondary ring-primary shadow-xs",
+        common: "font-body size-max flex items-center whitespace-nowrap rounded-md ring-1 ring-inset bg-primary text-secondary ring-primary shadow-xs",
         styles: addonOnlyColors,
     },
 };
@@ -260,7 +260,7 @@ export const BadgeWithDot = <T extends BadgeTypes>(props: BadgeWithDotProps<T>) 
     return (
         <span
             className={cx(
-                isBackgroundless ? "font-barlow size-max flex items-center whitespace-nowrap" : colors.common,
+                isBackgroundless ? "font-body size-max flex items-center whitespace-nowrap" : colors.common,
                 sizes[type][size],
                 isBackgroundless ? backgroundlessColors.root : colors.styles[color].root,
                 className,

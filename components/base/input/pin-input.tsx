@@ -44,7 +44,7 @@ const Root = ({ className, size = "md", disabled = false, invalid = false, ...pr
 
     return (
         <PinInputContext.Provider value={{ size, disabled, id, invalid }}>
-            <div role="group" className={cx("font-barlow flex h-max flex-col gap-1.5", className)} {...props} />
+            <div role="group" className={cx("font-body flex h-max flex-col gap-1.5", className)} {...props} />
         </PinInputContext.Provider>
     );
 };

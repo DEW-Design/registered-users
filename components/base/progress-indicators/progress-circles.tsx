@@ -67,7 +67,7 @@ export const ProgressBarCircle = ({ value, min = 0, max = 100, size, label, valu
     const strokeDashoffset = 100 - percentage;
 
     return (
-        <div className="font-barlow flex flex-col items-center gap-0.5">
+        <div className="font-body flex flex-col items-center gap-0.5">
             <div role="progressbar" aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} className="relative flex w-max items-center justify-center">
                 <svg className="-rotate-90" width={width} height={height} viewBox={viewBox}>
                     {/* Background circle */}
@@ -132,7 +132,7 @@ export const ProgressBarHalfCircle = ({ value, min = 0, max = 100, size, label, 
     const strokeDashoffset = -50 - (100 - percentage) / 2;
 
     return (
-        <div className="font-barlow flex flex-col items-center gap-0.5">
+        <div className="font-body flex flex-col items-center gap-0.5">
             <div role="progressbar" aria-valuenow={value} aria-valuemin={min} aria-valuemax={max} className="relative flex w-max items-center justify-center">
                 <svg width={width} height={height} viewBox={viewBox}>
                     {/* Background half-circle */}

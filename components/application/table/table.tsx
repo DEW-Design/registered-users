@@ -62,7 +62,7 @@ const TableContext = createContext<{ size: "xs" | "sm" | "md" }>({ size: "md" })
 const TableCardRoot = ({ children, className, size = "md", ...props }: HTMLAttributes<HTMLDivElement> & { size?: "xs" | "sm" | "md" }) => {
     return (
         <TableContext.Provider value={{ size }}>
-            <div {...props} className={cx("font-barlow overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary", className)}>
+            <div {...props} className={cx("font-body overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary", className)}>
                 {children}
             </div>
         </TableContext.Provider>
@@ -197,7 +197,7 @@ const TableRoot = ({ className, size = "md", bodyScrollable, layout = "auto", so
                 overflow (a list that scrolls beside one that does not, All and My). No cost where scrollbars overlay. */}
             <div className={cx("overflow-x-auto", bodyScrollable && "min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]")}>
                 <AriaTable
-                    className={(state) => cx("font-barlow w-full overflow-x-hidden", layout === "fixed" && "table-fixed", typeof className === "function" ? className(state) : className)}
+                    className={(state) => cx("font-body w-full overflow-x-hidden", layout === "fixed" && "table-fixed", typeof className === "function" ? className(state) : className)}
                     sortDescriptor={sortDescriptor}
                     onSortChange={handleSortChange}
                     {...props}
@@ -271,7 +271,7 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
             {...props}
             className={(state) =>
                 cx(
-                    "relative p-0 py-2 outline-hidden focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset",
+                    "font-barlow relative p-0 py-2 outline-hidden focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset",
                     size === "xs" ? "px-3" : "px-6",
                     selectionBehavior === "toggle" && "nth-2:pl-3",
                     state.allowsSorting && "cursor-pointer",
@@ -374,7 +374,7 @@ const TableCell = ({ className, children, size: sizeProp, ...props }: TableCellP
             {...props}
             className={(state) =>
                 cx(
-                    "relative text-sm text-tertiary outline-focus-ring focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2",
+                    "font-body relative text-sm text-tertiary outline-focus-ring focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2",
                     size === "xs" && "px-3 py-2",
                     size === "sm" && "px-5 py-3",
                     size === "md" && "px-6 py-4",

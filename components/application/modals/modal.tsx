@@ -52,11 +52,11 @@ export const Modal = (props: AriaModalOverlayProps) => (
 export const Dialog = (props: AriaDialogProps) => (
     <AriaDialog
         {...props}
-        // font-barlow: Modal/ModalOverlay portal to a container appended straight to <body>,
+        // font-body: Modal/ModalOverlay portal to a container appended straight to <body>,
         // outside whatever font-scoping wrapper rendered the trigger - so like Popover
         // (see components/base/select/popover.tsx), it can't inherit the font and falls
         // back to the site default (Geist) instead.
-        className={cx("relative max-h-[inherit] w-full overflow-y-auto font-barlow outline-hidden", props.className)}
+        className={cx("relative max-h-[inherit] w-full overflow-y-auto font-body outline-hidden", props.className)}
     />
 );
 

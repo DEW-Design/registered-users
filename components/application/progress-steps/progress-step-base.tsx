@@ -80,7 +80,7 @@ export const IconTop = <T extends ComponentType>({
             </div>
             <div className={cx("flex w-full flex-col items-start gap-0.5 self-stretch", size === "sm" && "gap-0")}>
                 <p className={cx("w-full text-center text-balance", statuses[status].title, error && "text-error-primary", size === "sm" ? "text-sm font-semibold" : "text-base font-semibold")}>{title}</p>
-                {description && <p className={cx("w-full text-center text-balance", statuses[status].description, error && "text-error-primary", size === "sm" ? "text-sm" : "text-base")}>{description}</p>}
+                {description && <p className={cx("font-body w-full text-center text-balance", statuses[status].description, error && "text-error-primary", size === "sm" ? "text-sm" : "text-base")}>{description}</p>}
             </div>
         </div>
     );
@@ -104,7 +104,7 @@ export const IconLeft = <T extends ComponentType>({
             </div>
             <div className={cx("flex flex-col items-start", size === "sm" ? "pt-0.5 not-group-last:pb-6" : "pt-1 not-group-last:pb-8")}>
                 <p className={cx("text-balance", statuses[status].title, error && "text-error-primary", size === "sm" ? "text-sm font-semibold" : "text-base font-semibold")}>{title}</p>
-                {description && <p className={cx("text-balance", statuses[status].description, error && "text-error-primary", size === "sm" ? "text-sm" : "text-base")}>{description}</p>}
+                {description && <p className={cx("font-body text-balance", statuses[status].description, error && "text-error-primary", size === "sm" ? "text-sm" : "text-base")}>{description}</p>}
             </div>
         </div>
     );
@@ -177,7 +177,7 @@ export const IconTopNumber = <T extends ComponentType>({
             </div>
             <div className={cx("flex w-full flex-col items-start gap-0.5 self-stretch", status === "incomplete" && !error && "opacity-60", size === "sm" && "gap-0")}>
                 <p className={cx("w-full text-center text-balance", statuses[status].title, error && "text-error-primary", size === "sm" ? "text-sm font-semibold" : "text-base font-semibold")}>{title}</p>
-                {description && <p className={cx("w-full text-center text-balance", statuses[status].description, error && "text-error-primary", size === "sm" ? "text-sm" : "text-base")}>{description}</p>}
+                {description && <p className={cx("font-body w-full text-center text-balance", statuses[status].description, error && "text-error-primary", size === "sm" ? "text-sm" : "text-base")}>{description}</p>}
             </div>
         </div>
     );
@@ -258,7 +258,7 @@ export const IconLeftNumber = <T extends ComponentType>({
             </div>
             <div className={cx("flex flex-col items-start", size === "sm" ? "pt-0.5 not-group-last:pb-6" : "pt-1 not-group-last:pb-8")}>
                 <p className={cx("text-balance", statuses[status].title, error && "text-error-primary", size === "sm" ? "text-sm font-semibold" : "text-base font-semibold")}>{title}</p>
-                {description && <p className={cx("text-balance", statuses[status].description, error && "text-error-primary", size === "sm" ? "text-sm" : "text-base")}>{description}</p>}
+                {description && <p className={cx("font-body text-balance", statuses[status].description, error && "text-error-primary", size === "sm" ? "text-sm" : "text-base")}>{description}</p>}
             </div>
         </div>
     );
