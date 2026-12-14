@@ -71,7 +71,7 @@ export function downloadExcel(filename: string, headers: string[], rows: string[
 function printTheme() {
     const root = getComputedStyle(document.documentElement);
     const token = (name: string) => root.getPropertyValue(name).trim();
-    const product = document.querySelector(".font-barlow") ?? document.body;
+    const product = document.querySelector(".font-body") ?? document.body;
     const fontFaces: string[] = [];
     for (const sheet of Array.from(document.styleSheets)) {
         let rules: CSSRuleList;

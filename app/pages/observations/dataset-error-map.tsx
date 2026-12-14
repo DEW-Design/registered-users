@@ -128,7 +128,7 @@ function CardHeader({ run, action }: { run: Subject; action: ReactNode }) {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <p className="m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">Dataset</p>
+        <p className="font-barlow m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">Dataset</p>
         {action}
       </div>
       <h2 className="m-0! mt-0.5! min-w-0 text-lg! font-semibold! tracking-normal! text-primary!">{run.id}</h2>
@@ -422,7 +422,7 @@ function ErrorSummaryCard({ row, onClose }: { row: ErrorRow; onClose: () => void
       <SummaryCloseButton onClick={onClose} />
       <div className={cx("flex min-h-0 shrink flex-col gap-3 overflow-y-auto p-4", MAP_SURFACE_SCROLL)}>
         <div className="min-w-0 pr-8">
-          <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{row.category}</p>
+          <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{row.category}</p>
           <h3 className="m-0! mt-0.5! text-base! font-semibold! tracking-normal! text-primary! text-balance italic">{row.scientificName}</h3>
           <p className="text-sm text-tertiary">{row.commonName}</p>
         </div>

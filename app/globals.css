@@ -26,6 +26,12 @@
   /* Fonts */
   --font-sans: var(--font-geist, "Geist"), ui-sans-serif, system-ui, sans-serif;
   --font-barlow: var(--font-barlow, "Barlow"), ui-sans-serif, system-ui, sans-serif;
+  /* Body text (the designer, 14 Dec 2026): Aptos, Microsoft's own typeface, for running and descriptive text. It is named, not bundled (the font is licensed and this site is public), so it shows where it is installed (every
+     Microsoft 365 machine) and falls back to Barlow where it is not. Headings, eyebrows, column headers, badges and buttons stay Barlow. Used so far on the dashboard only. */
+  --font-body: "Aptos Body", var(--font-barlow, "Barlow"), ui-sans-serif, system-ui, sans-serif;
+  /* The body text size (the designer, 14 Dec 2026: "Maybe let's do 15px as the base font size"): the `text-body` utility, 15px on a 1.5 line. A role name, not a size name, so the base can move in one place. */
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
   --font-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, monospace;
 
   /* ── Neutral (Gray) palette ── */
@@ -672,11 +678,50 @@ html {
   font-synthesis: none;
 }
 
+/* Aptos, by what is installed (2.2). "Aptos Body" is this product's own name for it, so a weight the font does not ship can be given the nearest one it does: Aptos has Regular (400), SemiBold (600) and Bold (700), no Medium,
+   and with `font-synthesis: none` a 500 would draw Regular. 500 and heavier use SemiBold: this product does not draw Aptos Bold (the designer, 14 Dec 2026: "Instead of Aptos bold, can we go aptos semibold?"). `local()` only: the font is licensed and the site is public, so nothing is bundled (the stack falls back to Barlow where it is not installed). */
+@font-face {
+  font-family: "Aptos Body";
+  font-weight: 100 450;
+  src: local("Aptos"), local("Aptos-Regular"), local("Aptos Regular");
+}
+@font-face {
+  font-family: "Aptos Body";
+  font-weight: 451 900;
+  src: local("Aptos SemiBold"), local("Aptos-SemiBold");
+}
+/* Numbers are Aptos everywhere (the designer, 14 Dec 2026: "Are numbers barlow or aptos? they should be the latter"). "Aptos Digits" is the same installed Aptos, for 0 to 9 only (`unicode-range`), and it leads the Barlow stack below, so a count in a
+   badge, a figure in an eyebrow or a column header is drawn in Aptos while the letters beside it stay Barlow. Same weight mapping as above. Where Aptos is not installed the digits fall to Barlow. */
+@font-face {
+  font-family: "Aptos Digits";
+  font-weight: 100 450;
+  unicode-range: U+0030-0039;
+  src: local("Aptos"), local("Aptos-Regular"), local("Aptos Regular");
+}
+@font-face {
+  font-family: "Aptos Digits";
+  font-weight: 451 900;
+  unicode-range: U+0030-0039;
+  src: local("Aptos SemiBold"), local("Aptos-SemiBold");
+}
+
+/* Slashed zero in Aptos (the designer, 14 Dec 2026: "zeros to have slash zero enabled. I believe Aptos has that"): it does, so a phone number, an ID or a count never reads 0 as O. Set on the Aptos class by the `zero` feature, not
+   by `font-variant-numeric`: Tailwind's `tabular-nums` utility rewrites that whole property and would drop it. */
+.font-body,
+.font-barlow {
+  font-feature-settings: "zero" 1;
+}
+/* Barlow text draws its digits in Aptos (see "Aptos Digits"), so it has the slashed zero too: only Aptos glyphs take the feature. */
+.font-barlow {
+  font-family: "Aptos Digits", var(--font-barlow, "Barlow"), ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
   background-color: var(--bg-page);
   color: var(--ui-text-primary);
   font-family: var(--font-sans);
-  font-size: 14px;
+  /* The base size is 15px (2.2; the designer, 14 Dec 2026). Text with no size of its own is 15px; every component and screen sizes its own text with a class, so only unsized text moves. */
+  font-size: 15px;
   line-height: 1.5;
   /* Every number in the product is set in tabular figures (designer, 21 Oct 2026: "tabular-nums for numbers ...
      in general across all number usages. No dancing layouts"): each digit has the same width, so a count,

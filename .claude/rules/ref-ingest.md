@@ -65,7 +65,7 @@ item has caught a real shipped bug; the incidents are in the archive.
 2. `npx eslint` clean on every touched file (it catches what `tsc` doesn't: empty interfaces, unescaped quotes).
 3. Every utility class exists in `app/globals.css` (grep it). Plausible names compile to nothing; the known-dead
    ones fail `AUTO §2.1`. `styles/globals.css` is orphaned: nothing imports it.
-4. Portaled content (Modal, Popover, a Dropdown menu, a Select list) carries `font-barlow` itself (§2.2).
+4. Portaled content (Modal, Popover, a Dropdown menu, a Select list, a Tooltip) carries `font-body` itself (§2.2): it opens outside the screen's root. Only an eyebrow, a column header, a select list's group heading or an avatar's initials is `font-barlow`.
 5. The component renders the same inside and outside `.prose-doc` (§2.7): its headings and paragraphs carry `!`
    overrides where the doc globals would leak in.
 6. Copy that can wrap (title, description, label, hint) carries `text-balance` (§2.3).
@@ -116,7 +116,7 @@ A reconstruction of one Figma product frame, proving it maps onto the library (�
 - **A gap is closed when it is replaced,** in the same task the component lands: swap the marker, update the
   gap and mapping tables, and log it (§1.3). Any change to a component flows through to every `/test-*` page
   that uses it.
-- **All of the screen's own content is Barlow,** plain text included. Only the doc chrome around it is Geist.
+- **The screen's own content follows CONTRACTS 2.2** (14 Dec 2026): its text, and every component's, is Aptos at a 15px base, badges and tags included; only eyebrows and small uppercase labels, table column headers, select group headings and avatar initials are Barlow. Only the doc chrome around it is Geist.
 - **Every `/test-*` screen ships the token inspector** (`InspectorProvider` around the page, `Inspectable`
   around each element, with a trace taken from the real component source), togglable, and toggling it never
   shifts layout. Reference: `app/(docs)/test-site-details/page.tsx`.

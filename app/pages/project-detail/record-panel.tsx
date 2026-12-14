@@ -880,7 +880,7 @@ export function RecordPanel({
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
           <div className="flex flex-col gap-1">
-            <p className="flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
+            <p className="font-barlow flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
               <EventShape className="size-4" />
               Project, {store.meta.code}
             </p>
@@ -930,7 +930,7 @@ export function RecordPanel({
               />
             )}
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
+              <p className="font-barlow flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
                 <RecordIcon record={record} className="size-4 shrink-0" />
                 {/* One run of text, so the commas sit against the words and not in a flex gap. */}
                 <span>

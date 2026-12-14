@@ -337,9 +337,32 @@ Colour, spacing, radius, shadow and type come from the `--ui-*` layer in `app/gl
 
 ### §2.2 Typefaces
 
-Product UI, generated screens and every DEW component are Barlow. Doc-site chrome and Scaffold controls
-are Geist. Portaled content (Modal, Popover, Dropdown menu, Tooltip) MUST carry `font-barlow` itself. The
-biodata-home hero wordmark (Fredoka) is the one page-scoped exception.
+Product UI is set in two families (designer, 14 Dec 2026: "Contract 2.2 is approved for override. This becomes the new contract 2.2."; "Anything above body token stays Aptos, anything like "PROJECT", "DATASET" eyebrow text or column headers, we leave
+those in as Barlow."; and, for the components: "update Aptos across all components + keep Barlow the way I asked you to"). **Aptos is the text** of every screen and every component: body text, headings, buttons, tabs, navigation, menus, fields,
+tooltips. **Barlow is the eyebrow and small-label voice only.** Doc-site chrome and Scaffold controls are Geist. The biodata-home hero wordmark (Fredoka) is the one page-scoped exception.
+
+- **Barlow, and each says so itself (`font-barlow`):** eyebrows and small uppercase labels ("PROJECT", "DATASET", "ON THIS PAGE", "ACTIONS": `font-barlow` beside `uppercase`), table column headers, the group headings of a
+  select list, and the initials and count of an avatar. Nothing else. A badge or tag is Aptos (designer, 14 Dec 2026: "the tag component needs to be aptos as well"). MUST NOT put a button, tab, menu, field, navigation item or paragraph in Barlow.
+- **Aptos is the default and says so at the root.** A screen's root, and the root of a dialog, panel or drawer it opens, is `font-body`; a component carries `font-body` on its own root (a portaled one, a modal, a popover, a menu, a tooltip, must,
+  because it opens outside the screen). The header, the rail and column 2 inherit it.
+- **Aptos is `--font-body`** (`app/globals.css`; the `font-body` utility). **It is named, not bundled:** it is a licensed Microsoft typeface and the site is public, so the stack is `"Aptos Body"` (this product's own name for the installed Aptos, three
+  `@font-face` rules with `local()` only) then Barlow: Aptos where it is installed (every Microsoft 365 machine), Barlow where it is not. MUST NOT add a font file for it to the repo or the build without a licence.
+- **Weight.** Aptos ships Regular, SemiBold and Bold, no Medium. The faces map 400 and under to Regular and everything from 500 up to SemiBold (designer, 14 Dec 2026: "Instead of Aptos bold, can we go aptos semibold?"), so `font-medium`, `font-semibold` and
+  `font-bold` all draw SemiBold, Aptos Bold is never drawn, and nothing is drawn by synthesis (`font-synthesis: none`). There are two weights in Aptos text: Regular and SemiBold.
+- **Numbers are Aptos, wherever they are** (designer, 14 Dec 2026: "Are numbers barlow or aptos? they should be the latter"). The digits 0 to 9 of a Barlow label, a count in a badge, a figure in an eyebrow or a column header, are drawn in Aptos
+  (`"Aptos Digits"`, the same installed Aptos limited to 0 to 9 by `unicode-range`, first in the `font-barlow` stack, `app/globals.css`); the letters beside them stay Barlow. MUST NOT draw a digit in Barlow by naming Barlow's face alone.
+- **Zero.** Aptos draws a slashed zero (`font-feature-settings: "zero"` on `.font-body` and `.font-barlow`, since the digits of both are Aptos): a phone number, an ID or a count never reads 0 as O (designer, 14 Dec 2026). Set by the feature, not by
+  `font-variant-numeric`, because Tailwind's `tabular-nums` rewrites that property. Figures stay tabular, which Aptos draws.
+- **Size.** The base is **15px** (`text-body`, `--text-body`, line-height 1.5, a 22.5px line; the page's `body` is 15px). Captions and secondary lines are 14px, and nothing a person has to read is under 12px. MUST NOT use `text-md`: it is not a utility
+  in this build (2.1) and falls back to the page's size. `text-body` is declared to the class merge (`utils/cx.ts`): without it `cx("text-body", "text-primary")` drops it.
+- **Accessibility.** Text meets WCAG AA against what is behind it: 4.5 to 1, or 3 to 1 for text of 24px and over or 18.66px bold. The table's own header colour (`text-quaternary`, 2.66 to 1 on its shaded row) and a `text-xs` caption in
+  `text-quaternary` fail this; a screen uses `text-tertiary` for them until the component is corrected.
+- **Open (14 Dec 2026), for the designer (0.4):** the sizes of paragraphs written as `text-sm` (14px): they are Aptos and stay 14px; which are body (15px) and which are captions is a per-screen reading. The map's own tooltips (`draw-map.tsx`, inline CSS)
+  are still Barlow.
+- **Origin:** the dashboard's body text read small and in the same face as its labels; the designer asked for Aptos for body text and a larger base (16px, then 15px), approved the override as the new 2.2, asked for it on every screen, and then for every
+  component, keeping only the eyebrow and column-header voice Barlow (14 Dec 2026). A first pass kept controls, navigation and the header in Barlow and read "etc." as covering them; the designer's screenshot of column 2 (nav items still Barlow) corrected it.
+- **Enforcement:** `AUTO §2.2a` (a screen root under `app/pages` that sets `font-barlow` instead of `font-body`), `AUTO §2.2b` (an `uppercase` label under `app/pages` with no `font-barlow`), `REVIEW` for the rest (the contrast of each role, measured in a
+  live pass, 0.6 item 8).
 
 ### §2.3 Copy and punctuation
 

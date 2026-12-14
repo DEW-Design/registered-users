@@ -87,7 +87,7 @@ export const artefactTypeMeta: Record<ArtefactType, { icon: FC<{ className?: str
 function MetaField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</p>
+      <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</p>
       <div className="text-sm text-primary">{children}</div>
     </div>
   );

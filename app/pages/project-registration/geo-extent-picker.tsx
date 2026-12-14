@@ -102,10 +102,10 @@ function MapFullscreenOverlay({
             }
         >
             <Modal className="fixed inset-0 z-[9999] flex flex-col bg-primary outline-hidden">
-                {/* font-barlow - ModalOverlay/Modal portal straight to <body>, outside any
+                {/* font-body - ModalOverlay/Modal portal straight to <body>, outside any
                     font-scoping wrapper around the trigger, same reason side-panel.tsx's own
                     Dialog carries it explicitly. */}
-                <Dialog className="font-barlow flex h-full flex-col outline-hidden">
+                <Dialog className="font-body flex h-full flex-col outline-hidden">
                     <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-secondary p-4">
                         <DrawToolButtons activeDrawTool={activeDrawTool} onDrawToolChange={onDrawToolChange} />
                         <Button color="secondary" size="sm" iconLeading={Minimize02} onClick={() => onOpenChange(false)}>

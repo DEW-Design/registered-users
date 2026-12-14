@@ -58,7 +58,7 @@ function SourceNav({ source }: { source: VmSource | "" }) {
   const badge = (n: number) => (n > 0 ? n : undefined);
   return (
     <div className="flex flex-col gap-1">
-      <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Sources</p>
+      <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Sources</p>
       <div>
         <Tabs orientation="vertical" selectedKey={source || "all"} onSelectionChange={(key) => router.push(roleHref(key === "all" ? VM_ROOT : `${VM_ROOT}?source=${String(key)}`))}>
           <TabList aria-label="Sources" orientation="vertical" type="button-brand" fullWidth className="w-full">
@@ -140,7 +140,7 @@ export function VmShell({
   const recordPage = showNav && breadcrumb.length > 0;
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -191,7 +191,7 @@ export function VmShell({
               <SourceNav source={source} />
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? VOUCHER_SECTION_LABEL}</p>
+                <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? VOUCHER_SECTION_LABEL}</p>
                 {otherSection?.items?.map((item) => (
                   <p key={item.label} className="px-2 py-2 text-sm text-tertiary">
                     {item.label}

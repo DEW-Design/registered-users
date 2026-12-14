@@ -44,7 +44,7 @@ export function RecordPeekCard({ record, onClose, className, compact = false }: 
 
   if (compact) {
     return (
-      <section aria-label={`${view.title}, summary`} className={cx("font-barlow relative flex w-[320px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-xl bg-primary shadow-lg", MAP_SURFACE_EDGE, className)}>
+      <section aria-label={`${view.title}, summary`} className={cx("font-body relative flex w-[320px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-xl bg-primary shadow-lg", MAP_SURFACE_EDGE, className)}>
         <SummaryCloseButton onClick={onClose} />
         <ScrollFade axis="y" fade={32} className="min-h-0 shrink overscroll-contain">
           <div className="flex flex-col gap-3 p-4">
@@ -59,7 +59,7 @@ export function RecordPeekCard({ record, onClose, className, compact = false }: 
                 )
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{view.eyebrow}</p>
+                <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{view.eyebrow}</p>
                 <h3 className="m-0! mt-0.5! text-base! font-semibold! tracking-normal! text-primary! text-balance">{view.title}</h3>
                 {view.subtitle && <p className="text-sm text-tertiary italic">{view.subtitle}</p>}
               </div>
@@ -86,7 +86,7 @@ export function RecordPeekCard({ record, onClose, className, compact = false }: 
   }
 
   return (
-    <section aria-label={`${view.title}, summary`} className={cx("font-barlow relative flex w-[320px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-xl bg-primary shadow-lg", MAP_SURFACE_EDGE, className)}>
+    <section aria-label={`${view.title}, summary`} className={cx("font-body relative flex w-[320px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-xl bg-primary shadow-lg", MAP_SURFACE_EDGE, className)}>
       <SummaryCloseButton onClick={onClose} onPhoto={!!view.photo} />
       {/* The card never scrolls. The photo is the part that gives way: square when there is room,
           shorter (cropped, never squashed, never under 120px, which the photo's `min-h-[120px]` is) when the card is height-bounded by the
@@ -109,7 +109,7 @@ export function RecordPeekCard({ record, onClose, className, compact = false }: 
           </span>
         )}
         <div className={cx("min-w-0 flex-1", !view.photo && "pr-8")}>
-          <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{view.eyebrow}</p>
+          <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{view.eyebrow}</p>
           <h3 className="m-0! mt-0.5! text-base! font-semibold! tracking-normal! text-primary! text-balance">{view.title}</h3>
           {view.subtitle && <p className="text-sm text-tertiary italic">{view.subtitle}</p>}
         </div>

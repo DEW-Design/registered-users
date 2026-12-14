@@ -97,7 +97,7 @@ function SideCard({ title, children }: { title: string; children: ReactNode }) {
       aria-label={title}
       className="flex flex-col gap-3 rounded-xl border border-secondary bg-primary p-4"
     >
-      <h3 className="text-xs font-semibold tracking-wide text-quaternary uppercase">
+      <h3 className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">
         {title}
       </h3>
       {children}
@@ -608,7 +608,7 @@ export function RecordFullView({
             )}
             <div className="flex min-w-0 flex-col gap-1">
               {/* The kind's shape at the size the tree draws it, not a large tile (designer, 23 Oct 2026). */}
-              <p className="flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
+              <p className="font-barlow flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
                 <RecordIcon record={record} className="size-4 shrink-0" />
                 {/* In the side panel the ID follows the type, as it does when the record is only viewed (there is no summary card to hold it). */}
                 <span>

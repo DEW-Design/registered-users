@@ -34,7 +34,7 @@ export function RecordBackLink({ href, children, inline = false, className }: { 
 export function HeroMeta({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="m-0 text-xs font-semibold tracking-wide text-white uppercase">{label}</p>
+      <p className="font-barlow m-0 text-xs font-semibold tracking-wide text-white uppercase">{label}</p>
       <div className="text-sm text-white">{children}</div>
     </div>
   );
@@ -64,7 +64,7 @@ export function RecordHero({
       <div className={cx("flex flex-col gap-4 rounded-2xl p-6", GRADIENT_CARD)}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
-            <p className="m-0 text-xs font-semibold tracking-wide text-white uppercase">{eyebrow}</p>
+            <p className="font-barlow m-0 text-xs font-semibold tracking-wide text-white uppercase">{eyebrow}</p>
             <h1 className="m-0 text-2xl font-semibold text-balance text-white">{title}</h1>
             {subtitle && <div className="text-sm text-white">{subtitle}</div>}
             {description && <p className="m-0 max-w-3xl text-sm text-balance text-white">{description}</p>}
