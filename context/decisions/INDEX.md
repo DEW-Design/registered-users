@@ -884,3 +884,13 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-10] Privacy does not fold with no restrictions - `2026-12-10-07-privacy-does-not-fold-with-no-restrictions.md`
 - [2026-12-11] Projects table: name without a description, and it fits small and large screens - `2026-12-11-01-projects-table-name-without-a-description-and-it.md`
 - [2026-12-14] Your requests on Home is one table, laid out from Mobbin patterns - `2026-12-14-01-your-requests-on-home-is-one-table-laid.md`
+- [2026-12-14] Body text on the dashboard is Aptos; the rest stays Barlow - `2026-12-14-02-body-text-on-the-dashboard-is-aptos-the.md`
+- [2026-12-14] Contract 2.2 is two typefaces, Aptos body text at a 16px base, made accessible - `2026-12-14-03-contract-2-2-is-two-typefaces-aptos-body.md`
+- [2026-12-14] The base font size is 15px, as a text-body role - `2026-12-14-04-the-base-font-size-is-15px-as-a.md`
+- [2026-12-14] Aptos on every screen: Barlow for labels and controls, slashed zeros, base 15px, and what to port to the... - `2026-12-14-05-aptos-on-every-screen-barlow-for-labels-and.md`
+- [2026-12-14] The header's Add button is the search field's height - `2026-12-14-06-the-header-s-add-button-is-the-search.md`
+- [2026-12-14] Body text in the search results and the ingestion popover is Aptos - `2026-12-14-07-body-text-in-the-search-results-and-the.md`
+- [2026-12-14] Aptos across all components: Barlow only for the eyebrow and small-label voice - `2026-12-14-08-aptos-across-all-components-barlow-only-for-the.md`
+- [2026-12-14] Aptos draws SemiBold wherever it was Bold - `2026-12-14-09-aptos-draws-semibold-wherever-it-was-bold.md`
+- [2026-12-14] Numbers are Aptos everywhere, inside Barlow labels too - `2026-12-14-10-numbers-are-aptos-everywhere-inside-barlow-labels-too.md`
+- [2026-12-14] Badges and tags are Aptos - `2026-12-14-11-badges-and-tags-are-aptos.md`

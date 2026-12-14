@@ -57,7 +57,7 @@ export function AgreementScopeNav({
   const scope = showAll ? requested : "mine";
   return (
     <div className="flex flex-col gap-1">
-      <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{heading}</p>
+      <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{heading}</p>
       <Tabs orientation="vertical" selectedKey={scope} onSelectionChange={(key) => router.push(roleHref(`${basePath}?scope=${key}`))}>
         <TabList aria-label={heading} orientation="vertical" type="button-brand" fullWidth className="w-full">
           {showAll && <Tab id="all" label={allLabel} icon={allIcon} />}

@@ -71,7 +71,7 @@ function CategoryNav({ category }: { category: string }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Categories</p>
+      <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Categories</p>
       {findable && (
         <div className="mb-2 shrink-0">
           <Input aria-label="Find a category" size="sm" icon={SearchMd} placeholder={`Find among ${all.length} categories`} value={find} onChange={setFind} onClear={find ? () => setFind("") : undefined} />
@@ -175,7 +175,7 @@ export function NtShell({
   const recordPage = showNav && !!breadcrumbCurrent && !formSidebar;
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -217,7 +217,7 @@ export function NtShell({
               <CategoryNav category={category} />
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? NOTIFICATION_SECTION_LABEL}</p>
+                <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? NOTIFICATION_SECTION_LABEL}</p>
                 {otherSection?.items?.map((item) => (
                   <p key={item.label} className="px-2 py-2 text-sm text-tertiary">
                     {item.label}

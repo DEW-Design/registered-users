@@ -24,7 +24,7 @@ import { officersOf, ownerLabel, ownerName, ownersOf, type DataOwner, type Proje
 import { cx } from "@/utils/cx";
 import { contactRole, roleLabel } from "./project-edit";
 
-export const SECTION_LABEL = "text-xs font-semibold tracking-wide text-quaternary uppercase";
+export const SECTION_LABEL = "font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase";
 
 export const Label = ({ children }: { children: ReactNode }) => <p className={SECTION_LABEL}>{children}</p>;
 

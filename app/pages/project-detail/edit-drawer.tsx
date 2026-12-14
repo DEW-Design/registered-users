@@ -62,7 +62,7 @@ export function EditDrawer({
             )
           }
         >
-          <Dialog aria-label={title} className="font-barlow flex h-full flex-col outline-hidden">
+          <Dialog aria-label={title} className="font-body flex h-full flex-col outline-hidden">
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-secondary px-6 py-2">
               <p className="truncate text-xs font-medium text-tertiary">{context}</p>
               <Button

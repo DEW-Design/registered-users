@@ -263,7 +263,7 @@ export function IngestionChip({
       >
         {label}
       </Button>
-      <Popover size="auto" placement="bottom end" offset={POPOVER_OFFSET} className="font-barlow w-96">
+      <Popover size="auto" placement="bottom end" offset={POPOVER_OFFSET} className="font-body w-96">
         <Dialog className="flex max-h-[80vh] flex-col gap-4 overflow-y-auto p-4 outline-hidden">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-balance text-primary">{title}</p>

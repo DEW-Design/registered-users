@@ -9,14 +9,14 @@ import { cx } from "@/utils/cx";
 // the first row below (2.16).
 export function ChunkHeading({ label, count, trailing, roomy = false }: { label: string; count?: number; trailing?: ReactNode; roomy?: boolean }) {
   return (
-    <h3 className={cx("m-0! flex items-center justify-between gap-3 px-3 pt-3 pb-1 text-xs! font-semibold! tracking-wide! text-quaternary! uppercase first:pt-1", roomy && "pb-2.5 first:pt-2.5")}>
+    <h3 className={cx("font-barlow m-0! flex items-center justify-between gap-3 px-3 pt-3 pb-1 text-xs! font-semibold! tracking-wide! text-quaternary! uppercase first:pt-1", roomy && "pb-2.5 first:pt-2.5")}>
       <span className="min-w-0 text-balance">
         {label}
         {count !== undefined && <span className="ml-1 tabular-nums">{count.toLocaleString("en-AU")}</span>}
       </span>
       {/* A control here takes the heading's own type (12/600, uppercase, quaternary), so the row reads as one layer, as drawn: the Button's label and icon, set once here and not at each call site (its line is 16px, so its ghost box is sized from 36px to stay 32px high like every ghost). */}
       {trailing && (
-        <span className={cx("shrink-0", roomy && "[&_[data-text]]:text-xs [&_[data-text]]:font-semibold [&_[data-text]]:tracking-wide [&_[data-text]]:uppercase [&_button]:[--ghost-min:36px] [&_button]:text-quaternary")}>{trailing}</span>
+        <span className={cx("shrink-0", roomy && "font-barlow [&_[data-text]]:text-xs [&_[data-text]]:font-semibold [&_[data-text]]:tracking-wide [&_[data-text]]:uppercase [&_button]:[--ghost-min:36px] [&_button]:text-quaternary")}>{trailing}</span>
       )}
     </h3>
   );

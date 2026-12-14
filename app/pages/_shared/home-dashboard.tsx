@@ -92,8 +92,8 @@ function KpiStat({
   return (
     <div className={cx("flex flex-col gap-2 pr-6", !last && (onDark ? "border-r border-white/20" : "border-r border-secondary"))}>
       <p className={cx("text-2xl font-medium tabular-nums", onDark ? "text-white" : "text-primary")}>{value}</p>
-      <p className={cx("text-md font-medium", onDark ? "text-white" : "text-primary")}>{label}</p>
-      <div className={cx("flex items-center gap-1.5 text-sm", onDark ? "text-white" : "text-tertiary")}>
+      <p className={cx("font-body text-body font-semibold", onDark ? "text-white" : "text-primary")}>{label}</p>
+      <div className={cx("font-body flex items-center gap-1.5 text-sm", onDark ? "text-white" : "text-tertiary")}>
         {trend && <TrendUp02 className="size-3.5 text-fg-success-primary" />}
         <span>{note}</span>
       </div>
@@ -244,7 +244,7 @@ export function TaskItem({
 function ContinueStrip({ title, actionLabel, actionHref }: { title: string; actionLabel: string; actionHref: string }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-brand-50 px-4 py-3">
-      <div className="flex items-center gap-2 text-sm text-primary">
+      <div className="font-body flex items-center gap-2 text-body text-primary">
         {/* text-fg-brand-primary - see KnowledgeBaseCard's comment below for why not
             text-fg-brand-secondary (a non-existent class - resolves to nothing). */}
         <FileSearch01 className="size-4 shrink-0 text-fg-brand-primary" />
@@ -302,7 +302,7 @@ function KnowledgeBaseCard({ icon: Icon, title, description }: { icon: FC<{ clas
       <div className="flex flex-col gap-1.5">
         {/* The title is plain text: none of these cards links anywhere yet, and link-coloured text promises a destination (2.10, the 5 Oct 2026 audit). */}
         <p className="text-base font-semibold text-primary">{title}</p>
-        <p className="text-sm text-tertiary">{description}</p>
+        <p className="font-body text-body text-tertiary">{description}</p>
       </div>
     </BentoCard>
   );
@@ -316,11 +316,11 @@ function FeaturedProjectCard({ project }: { project: (typeof projects)[number] }
         <Badge size="sm" color={project.statusColor}>
           {project.status}
         </Badge>
-        <span className="text-xs whitespace-nowrap text-quaternary">{project.updated}</span>
+        <span className="text-sm whitespace-nowrap text-tertiary">{project.updated}</span>
       </div>
       <div className="flex flex-col gap-1.5">
         <p className={`text-base font-semibold text-primary ${project.href ? "group-hover:text-brand-700 group-hover:underline" : ""}`}>{project.name}</p>
-        <p className="text-sm text-tertiary">{project.org}</p>
+        <p className="font-body text-sm text-tertiary">{project.org}</p>
       </div>
     </BentoCard>
   );
@@ -409,7 +409,7 @@ function AdminQueueCard({ queue }: { queue: AdminQueue }) {
             <p className="text-base font-semibold text-primary">{queue.label}</p>
             <CountBadge count={queue.count} color="brand" />
           </div>
-          <p className="text-sm text-tertiary">{queue.description}</p>
+          <p className="font-body text-body text-tertiary">{queue.description}</p>
         </div>
       </div>
       {queue.href ? (
@@ -466,7 +466,7 @@ function AdminHomeDashboardContent() {
                 "Olivia Wyatt" for registered-user (see context/decisions/2026-09-00-avatar-build-known-gaps.md, "Placeholder person convention") -
                 never the real current user's name. */}
             <h1 className="text-2xl font-semibold text-white">Hi, Jane</h1>
-            <p className="text-md text-white">Platform activity at a glance</p>
+            <p className="font-body text-body text-white">Platform activity at a glance</p>
           </div>
           <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
             <KpiStat value="3,482" label="Registered users" note="128 active projects" onDark />
@@ -491,7 +491,7 @@ function AdminHomeDashboardContent() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1">
               <p className="text-4xl font-medium text-primary tabular-nums">{USER_ACCESS_REQUESTS.toLocaleString()}</p>
-              <p className="text-base text-secondary">User access requests awaiting approval</p>
+              <p className="font-body text-body text-secondary">User access requests awaiting approval</p>
             </div>
             <Tooltip title="Coming soon - the approvals queue isn't built yet">
               <Focusable>
@@ -624,7 +624,7 @@ export function HomeDashboardContent() {
         <div className={cx("flex flex-col gap-8 rounded-2xl p-6", GRADIENT_CARD)}>
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold text-white">Hi, Olivia</h1>
-            <p className="text-md text-white">Your activity at a glance</p>
+            <p className="font-body text-body text-white">Your activity at a glance</p>
           </div>
           <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
             <KpiStat value="15" label="Species observed" note="3 up from last week" trend onDark />

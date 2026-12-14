@@ -139,7 +139,7 @@ export function NominationShell({
   const recordPage = showScopeNav && !!recordId && !formSidebar;
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -180,7 +180,7 @@ export function NominationShell({
               <ScopeNav />
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? NOMINATION_SECTION_LABEL}</p>
+                <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? NOMINATION_SECTION_LABEL}</p>
                 {otherSection?.items?.map((item) => (
                   <p key={item.label} className="px-2 py-2 text-sm text-tertiary">
                     {item.label}

@@ -71,7 +71,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function MetaField({ label, children, onDark = false }: { label: string; children: ReactNode; onDark?: boolean }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className={cx("text-xs font-semibold tracking-wide uppercase", onDark ? "text-white" : "text-quaternary")}>{label}</p>
+      <p className={cx("font-barlow text-xs font-semibold tracking-wide uppercase", onDark ? "text-white" : "text-quaternary")}>{label}</p>
       <div className={cx("text-sm", onDark ? "text-white" : "text-primary")}>{children}</div>
     </div>
   );
@@ -278,7 +278,7 @@ export function DsaDetail({
                 </span>
               </div>
               <div className="flex flex-col gap-2 p-6">
-                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Purpose of data sharing</p>
+                <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Purpose of data sharing</p>
                 <p className={cx("text-sm", dsa.purpose ? "text-secondary" : "text-quaternary")}>{dsa.purpose || "Not provided"}</p>
               </div>
             </div>
@@ -299,7 +299,7 @@ export function DsaDetail({
             </div>
             <div className="flex flex-col gap-3 p-6">
               <div className="flex items-center gap-2">
-                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Data shared via system (API)</p>
+                <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Data shared via system (API)</p>
                 {dsa.sharedViaSystem && dsa.systems.length > 0 && <CountBadge count={dsa.systems.length} color="gray" />}
               </div>
               {dsa.sharedViaSystem && dsa.systems.length > 0 ? (

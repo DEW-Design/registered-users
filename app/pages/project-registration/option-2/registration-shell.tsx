@@ -52,7 +52,7 @@ export function RegistrationShell({
   const renderSidebar = (close?: () => void) => (typeof sidebar === "function" ? sidebar(close ?? (() => {})) : sidebar);
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       {/* ── Header: full width, above the rail + sidebar + main row ── */}
       <AppHeader
@@ -85,7 +85,7 @@ export function RegistrationShell({
         <aside aria-label="Add project sections" className="hidden w-[286px] shrink-0 flex-col justify-between gap-6 overflow-y-auto border-r border-secondary bg-secondary p-4 lg:flex">
           {otherSection ? (
             <div className="flex flex-col gap-1">
-              <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection.label}</p>
+              <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection.label}</p>
               {otherSection.items?.map((item) => (
                 <p key={item.label} className="px-2 py-2 text-sm text-tertiary">
                   {item.label}

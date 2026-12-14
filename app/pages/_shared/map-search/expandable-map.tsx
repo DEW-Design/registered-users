@@ -98,7 +98,7 @@ export function ExpandableMap({
       ) : (
         <AriaModalOverlay isOpen={open} onOpenChange={setOpen} isDismissable className={cx("fixed inset-0 bg-overlay/70", layer)}>
           <AriaModal className={cx("fixed inset-0 flex flex-col bg-primary outline-hidden", layer)}>
-            <AriaDialog aria-label={title} className="font-barlow relative flex h-full flex-col outline-hidden">
+            <AriaDialog aria-label={title} className="font-body relative flex h-full flex-col outline-hidden">
               {bar}
               {close}
               <div className="min-h-0 flex-1">{drawMap()}</div>

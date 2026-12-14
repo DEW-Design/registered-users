@@ -176,7 +176,7 @@ export function GuestAboutAside({
   return (
     <aside aria-label="Section" className="hidden w-[286px] shrink-0 flex-col justify-between gap-6 overflow-y-auto border-r border-secondary bg-secondary p-4 lg:flex">
       <div className="flex flex-col gap-6">
-        <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{sectionLabel}</p>
+        <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{sectionLabel}</p>
         {about === "projects" ? (
           <>
             <section className="flex flex-col gap-3">

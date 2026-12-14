@@ -74,7 +74,7 @@ export function FormPage({
       <SectionHeader.Root className="shrink-0 px-6 pt-6">
         <SectionHeader.Group>
           <div className="flex flex-1 flex-col gap-1">
-            {eyebrow && <p className="text-xs font-semibold tracking-wide text-brand-tertiary uppercase">{eyebrow}</p>}
+            {eyebrow && <p className="font-barlow text-xs font-semibold tracking-wide text-brand-tertiary uppercase">{eyebrow}</p>}
             <div className="flex flex-wrap items-center gap-3">
               <SectionHeader.Heading>{title}</SectionHeader.Heading>
               {badge}

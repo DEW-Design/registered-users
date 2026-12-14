@@ -77,7 +77,7 @@ export function FormSectionList({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{heading}</p>
+        <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{heading}</p>
         {showProgress && (
           <div className="flex flex-col gap-2 px-1">
             <ProgressBarBase value={progress.done} max={Math.max(1, progress.total)} />
@@ -90,7 +90,7 @@ export function FormSectionList({
       {listed.map((group, i) => (
         <div key={group.step ?? i} className="flex flex-col gap-3 px-1">
           {group.title && (
-            <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">{group.title}</p>
+            <p className="font-barlow text-xs font-semibold tracking-wide text-tertiary uppercase">{group.title}</p>
           )}
           <Progress.IconsWithText items={toSteps(group.sections)} type="number" orientation="vertical" size="sm" startAt={numberedBefore(i) + 1} />
         </div>

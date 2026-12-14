@@ -126,7 +126,7 @@ export function UploadDropzone({
       onDrop={onDrop}
       className={({ isDropTarget, isFocusVisible }) =>
         cx(
-          "font-barlow flex flex-col items-center justify-center rounded-xl border border-dashed bg-primary text-center transition duration-100 ease-linear",
+          "font-body flex flex-col items-center justify-center rounded-xl border border-dashed bg-primary text-center transition duration-100 ease-linear",
           compact ? "gap-1.5 px-4 py-5" : "gap-3 px-6 py-8",
           isInvalid ? "border-error" : "border-primary",
           isDropTarget && "border-brand bg-brand-50",

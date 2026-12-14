@@ -116,7 +116,7 @@ function OverviewMetricCard({
   const content = (
     <>
       <p className="text-4xl font-normal text-primary tabular-nums">{metric.value}</p>
-      <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{metric.label}</p>
+      <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{metric.label}</p>
     </>
   );
 

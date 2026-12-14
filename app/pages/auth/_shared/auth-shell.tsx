@@ -10,7 +10,7 @@ import { cx } from "@/utils/cx";
 // uses the narrower 388px card (e.g. node 8:6183).
 export function AuthShell({ wide, children }: { wide?: boolean; children: ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-secondary p-4 font-barlow">
+    <div className="flex min-h-screen items-center justify-center bg-secondary p-4 font-body">
       <div className={cx("flex w-full flex-col items-center gap-10 p-4", wide ? "max-w-[640px]" : "max-w-[480px] min-w-[320px] sm:w-[388px]")}>
         {children}
       </div>

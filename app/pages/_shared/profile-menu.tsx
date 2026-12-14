@@ -26,7 +26,7 @@ export function ProfileMenu() {
       </AriaButton>
       <Popover size="sm" className="w-48 p-1">
         <Dialog className="outline-hidden">
-          <p className="px-3 py-2 text-xs font-semibold tracking-wide text-quaternary uppercase">Profile</p>
+          <p className="font-barlow px-3 py-2 text-xs font-semibold tracking-wide text-quaternary uppercase">Profile</p>
           {registeredUserAccountMenu.map((item) => (
             <p key={item} className="cursor-pointer rounded-md px-3 py-2 text-sm text-secondary hover:bg-secondary">
               {item}

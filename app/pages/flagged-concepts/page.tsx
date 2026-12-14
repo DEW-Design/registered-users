@@ -78,7 +78,7 @@ function FlaggedConcepts() {
   };
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -124,7 +124,7 @@ function FlaggedConcepts() {
               aria-label="Section"
               className="hidden w-[286px] shrink-0 flex-col justify-between gap-6 border-r border-secondary bg-secondary p-4 lg:flex"
             >
-              <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Flagged concepts</p>
+              <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Flagged concepts</p>
             </aside>
             <main className="flex flex-1 flex-col items-center justify-center gap-3 p-12 text-center">
               <h1 className="text-lg font-medium text-primary">Flagged concepts</h1>
