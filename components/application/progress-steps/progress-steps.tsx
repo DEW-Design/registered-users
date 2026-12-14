@@ -33,7 +33,7 @@ const IconsWithText = <T extends ComponentType>(props: ProgressIconsCenteredProp
                 gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))`,
             }}
             className={cx(
-                "font-barlow grid items-start justify-start",
+                "font-body grid items-start justify-start",
                 orientation === "horizontal" && "w-full gap-4",
                 orientation === "vertical" && "grid-cols-1!",
                 className,
@@ -62,7 +62,7 @@ const MinimalIcons = ({ items, text = false, size = "sm", className }: ProgressM
     const completed = items.filter((item) => item.status === "complete").length;
 
     return (
-        <div className={cx("font-barlow flex w-full flex-row items-center justify-center", gaps[size], className)}>
+        <div className={cx("font-body flex w-full flex-row items-center justify-center", gaps[size], className)}>
             {text && (
                 <p className="text-sm font-medium text-secondary">
                     Step {completed} of {items.length}
@@ -77,7 +77,7 @@ const MinimalIcons = ({ items, text = false, size = "sm", className }: ProgressM
 
 const MinimalIconsConnected = ({ items, size = "sm", orientation = "horizontal", className }: CommonProps) => {
     return (
-        <div className={cx("font-barlow flex w-full items-center justify-center", className)}>
+        <div className={cx("font-body flex w-full items-center justify-center", className)}>
             {items.map((item, index) => (
                 <div key={index} className="flex items-center justify-center">
                     <IconOnly {...(item as Step & { icon?: IconType })} size={size} />
@@ -102,7 +102,7 @@ const TextWithLine = ({ items, orientation = "horizontal", size = "sm", classNam
                 gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
             }}
             className={cx(
-                "font-barlow grid w-full items-start justify-start",
+                "font-body grid w-full items-start justify-start",
                 orientation === "horizontal" ? "gap-4" : "gap-5",
                 orientation === "vertical" && "grid-cols-1!",
                 className,

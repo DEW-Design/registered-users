@@ -1,0 +1,12 @@
+# 2026-12-14 - Aptos draws SemiBold wherever it was Bold
+
+- **Dec 14 2026: Aptos draws SemiBold wherever it was Bold.** A Backstage note on the Activity feed lab (`/proto/activity-feed`): "Instead of Aptos bold, can we go aptos semibold?"
+  - **Done, once, for everything.** The `"Aptos Body"` faces (`app/globals.css`, `2026-12-14-05`) mapped 700 and over to Aptos Bold. They now map **everything from 500 up to Aptos SemiBold** (two `@font-face` rules: Regular for 450 and under, SemiBold for 451 and over). So `font-medium`, `font-semibold`, `font-bold`, `font-extrabold` and `font-black` all draw SemiBold on Aptos text; Aptos Bold is never drawn; Aptos text has two weights, Regular and SemiBold. No class was changed: the 16 `font-bold` uses outside the labs (`app/**`, `components/**`) keep their class and draw SemiBold where the text is Aptos. Barlow text (eyebrows, column headers, badges, avatar initials) keeps its own weights.
+  - **Where it applies without a screen change:** the lab named in the note, every screen, every component. Labs (`app/proto`) take it too: they use the same tokens.
+  - **Contract.** CONTRACTS.md 2.2's Weight bullet now says so; `.claude/rules/contracts-*.md` regenerated.
+- **Verified:** `npx tsc --noEmit` clean; `npm run check:contracts` OK (a stylesheet and a contract text change only, no component code touched). Live (Playwright, measured text widths in the same string at 32px): Aptos Body 400 draws 420.3px; 500, 600, 700, 800 and 900 all draw 427.9px (SemiBold); only two faces load (`100 450` and `451 900`). **Not verified:** the Activity feed lab itself by eye (it was not opened: the change is the font-face, not that screen), and any text that relied on Bold being heavier than SemiBold to show a third level of emphasis (none was looked for: every `font-bold` outside labs is one of 16 uses).
+- **Open, for the designer (0.4):** with two weights, a screen that used `font-semibold` and `font-bold` to tell two levels apart now shows one; the 16 `font-bold` uses are the place to look. Not committed.
+
+## Port to the parent
+
+One change in `app/globals.css`: replace the two `"Aptos Body"` rules for 451 to 650 and 651 to 900 with a single rule, `font-weight: 451 900; src: local("Aptos SemiBold"), local("Aptos-SemiBold")`; update the Weight bullet of 2.2 and run `npm run contracts:rules`. This replaces the Bold line of step 1 of `2026-12-14-05`.

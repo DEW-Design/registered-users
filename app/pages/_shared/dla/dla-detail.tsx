@@ -46,7 +46,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function MetaField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-xs font-semibold tracking-wide text-white uppercase">{label}</p>
+      <p className="font-barlow text-xs font-semibold tracking-wide text-white uppercase">{label}</p>
       <div className="text-sm text-white">{children}</div>
     </div>
   );
@@ -289,7 +289,7 @@ export function DlaDetail({
           <TabPanel id="overview">
             <div className="flex flex-col rounded-lg border border-secondary">
               <div className="flex flex-col gap-2 border-b border-secondary p-6">
-                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Purpose of Data Use</p>
+                <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Purpose of Data Use</p>
                 <p className={cx("text-sm", dla.purpose ? "text-secondary" : "text-quaternary")}>{dla.purpose || "Not provided"}</p>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-secondary p-6">
@@ -297,7 +297,7 @@ export function DlaDetail({
                 <span className="text-sm font-medium text-primary">{dla.proposedStart ? formatShortDate(dla.proposedStart) : <NotProvided />}</span>
               </div>
               <div className="flex flex-col gap-3 border-b border-secondary p-6">
-                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Data Requestor</p>
+                <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Data Requestor</p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Name">{requestorName(dla.requestor) || <NotProvided />}</Field>
                   <Field label="Organisation">{dla.requestor.organisation || <NotProvided />}</Field>
@@ -306,7 +306,7 @@ export function DlaDetail({
                 </div>
               </div>
               <div className="flex flex-col gap-3 p-6">
-                <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">Key Contact</p>
+                <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">Key Contact</p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Name">
                     {keyContact.name ? (

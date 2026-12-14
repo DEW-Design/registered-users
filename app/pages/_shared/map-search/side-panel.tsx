@@ -79,10 +79,10 @@ export function SidePanel({
           )
         }
       >
-        {/* font-barlow - ModalOverlay/Modal portal straight to <body>, outside any font-scoping
+        {/* font-body - ModalOverlay/Modal portal straight to <body>, outside any font-scoping
             wrapper around the trigger, same reason components/application/modals/modal.tsx's own
             Dialog carries it explicitly. */}
-        <Dialog className="font-barlow flex h-full flex-col outline-hidden">
+        <Dialog className="font-body flex h-full flex-col outline-hidden">
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-secondary p-4">
             <Heading slot="title" className="flex-1 truncate text-base font-semibold text-primary">
               {title}

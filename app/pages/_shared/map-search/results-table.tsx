@@ -493,7 +493,7 @@ export function ResultsTable<T extends { id: string }>({
           <dl className="flex flex-col gap-4">
             {columns.map((col) => (
               <div key={col.id} className="flex flex-col gap-1">
-                <dt className="text-xs font-semibold tracking-wide text-quaternary uppercase">{col.label}</dt>
+                <dt className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{col.label}</dt>
                 <dd className="text-sm text-primary">{col.render(detailRow)}</dd>
               </div>
             ))}

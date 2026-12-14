@@ -81,7 +81,7 @@ export function ReportsShell({ children, current }: { children: ReactNode; curre
   const recordPage = canAccess && !otherSection && !!current;
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -110,7 +110,7 @@ export function ReportsShell({ children, current }: { children: ReactNode; curre
               <ReportsNav />
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? "Reports"}</p>
+                <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? "Reports"}</p>
                 {otherSection?.items?.map((item) => (
                   <p key={item.label} className="px-2 py-2 text-sm text-tertiary">
                     {item.label}

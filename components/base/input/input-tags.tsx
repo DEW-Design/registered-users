@@ -238,7 +238,7 @@ export const InputTags = ({
     });
 
     return (
-        <div className={cx("font-barlow flex flex-col gap-1.5", className)}>
+        <div className={cx("font-body flex flex-col gap-1.5", className)}>
             {label && <Label isRequired={hideRequiredIndicator ? false : isRequired}>{label}</Label>}
 
             <AriaGroup

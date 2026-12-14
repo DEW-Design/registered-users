@@ -1198,7 +1198,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 pt-4 pb-2">
           {/* The card's title layer is Map visualise's: the eyebrow (12/600, uppercase) over the title (18/600). */}
           <div className="min-w-0">
-            <p className="m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">Explore</p>
+            <p className="font-barlow m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">Explore</p>
             <h2 className="m-0! mt-0.5! text-lg! font-semibold! tracking-normal! whitespace-nowrap text-primary!">Search the map</h2>
           </div>
           <div className="flex items-center gap-4">
@@ -1296,7 +1296,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
             {/* What the search found and where: the heading names the results and counts every record in every area, the areas are chips (an X takes one away), and Hide list folds what is under the divider so the map can be
                 seen, as on Map visualise. A keyword with no area searches the whole state, which is the search field's to say, so it has no chip. */}
             <div className="flex items-center justify-between gap-3">
-              <h3 className="m-0! flex items-center gap-2 text-xs! font-semibold! tracking-wide! text-quaternary! uppercase">
+              <h3 className="font-barlow m-0! flex items-center gap-2 text-xs! font-semibold! tracking-wide! text-quaternary! uppercase">
                 Search results
                 {/* The count as the tabs under it draw theirs (the design system's small grey pill): two counts a few pixels apart read as one kind of thing (the designer, 11 Nov 2026:
                     "count treatment to be consistent across"). It was the bare `CountBadge`. */}
@@ -1445,7 +1445,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
     : null;
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       {/* ── Header ── */}
       <AppHeader
@@ -1470,7 +1470,7 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
           {iconRail}
           <aside aria-label="Section" className="hidden w-[286px] shrink-0 flex-col justify-between overflow-y-auto border-r border-secondary bg-secondary p-4 lg:flex">
             <div className="flex flex-col gap-1">
-              <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{activeSectionNode.label}</p>
+              <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{activeSectionNode.label}</p>
               {activeSectionNode.items?.map((item) => <NavTree key={item.label} node={item} />)}
             </div>
           </aside>

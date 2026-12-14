@@ -45,7 +45,7 @@ export function ProjectsSidebar({
           }
           className="flex flex-col gap-1"
         >
-          <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">
+          <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">
             {sectionLabel}
           </p>
           <TabList

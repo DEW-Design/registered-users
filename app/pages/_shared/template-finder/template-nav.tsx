@@ -21,7 +21,7 @@ import { TEMPLATE_FINDER_SECTION_LABEL } from "@/lib/registered-user-nav";
 type Attr = "species" | "method";
 
 const NONE = "__none__"; // matches no item: a group with nothing chosen (null would make the list pick its first item)
-const labelStyle = "mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase";
+const labelStyle = "font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase";
 
 /** The one value chosen for an attribute, or null when none or several are. */
 export function chosenFacet(filter: AttributeFilterApi<DatasetTemplate>, attr: Attr): string | null {

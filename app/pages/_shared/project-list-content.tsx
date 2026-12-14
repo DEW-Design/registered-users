@@ -93,6 +93,20 @@ const projectSortKeys: Record<string, (p: Project) => SortValue> = {
   updated: recency,
 };
 
+// The columns fit the table's own width, not the window's (the rail and column 2 take their share): as it narrows, Contributor goes first, then Updated, then Organisation, so a small screen reads the ID, the name and the
+// status without scrolling sideways (the designer, 11 Dec 2026: "Table display on smaller screens and on larger screens in general needs to be better"). Each pair below is the heading's and its cells'. On a large
+// screen the list stops widening at 1440px (`max-w-360`), so a row stays close enough to read across.
+const PAD = "@max-[1100px]:px-4 @max-[560px]:px-3";
+// Each band's shares add up to 100: a hidden column in a fixed table still holds its share unless the others take it.
+const COL = {
+  code: `w-[10%] @max-[860px]:w-[12%] @max-[700px]:w-[15%] @max-[560px]:w-[23%] ${PAD}`,
+  project: `w-[28%] @max-[860px]:w-[33%] @max-[700px]:w-[39%] @max-[560px]:w-[39%] ${PAD}`,
+  org: `w-[18%] @max-[860px]:w-[22%] @max-[700px]:w-[24%] @max-[560px]:hidden ${PAD}`,
+  status: `w-[16%] @max-[860px]:w-[19%] @max-[700px]:w-[22%] @max-[560px]:w-[38%] ${PAD}`,
+  contributor: `w-[16%] @max-[860px]:hidden ${PAD}`,
+  updated: `w-[12%] @max-[860px]:w-[14%] @max-[700px]:hidden ${PAD}`,
+};
+
 export function ProjectListContent({ scope }: { scope?: ProjectScope } = {}) {
   const roleHref = useRoleHref();
   // Search, then real, working pagination state - matching dsa-list.tsx/dla-list.tsx's own
@@ -146,7 +160,7 @@ export function ProjectListContent({ scope }: { scope?: ProjectScope } = {}) {
       {/* p-6, not px-6 pb-6 - the table sat flush against SectionHeader's own bottom
           border/padding with no breathing room above it. Flagged directly by the user off a
           screenshot: "see how close the table is to the section header?" */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 p-6">
+      <div className="flex min-h-0 w-full max-w-360 flex-1 flex-col gap-4 p-6">
         <div className="flex shrink-0 flex-wrap items-center gap-3">
           <ToolbarSearch
             label="Search projects"
@@ -175,8 +189,8 @@ export function ProjectListContent({ scope }: { scope?: ProjectScope } = {}) {
             }}
           />
         ) : (
-        <TableCard.Root className="flex min-h-48 flex-1 flex-col">
-          <Table layout="fixed" className="min-w-[880px]"
+        <TableCard.Root className="@container flex min-h-48 flex-1 flex-col">
+          <Table layout="fixed" className="min-w-[300px]"
             aria-label="Projects"
             bodyScrollable
             sortDescriptor={sort}
@@ -189,12 +203,12 @@ export function ProjectListContent({ scope }: { scope?: ProjectScope } = {}) {
               {/* `label` (not children) - Table.Head only applies the design system's header treatment
                   (text-xs, semibold, text-quaternary) through its own `label` prop, the same way the
                   Explore results tables do. Plain children rendered as unstyled bold black text. */}
-              <Table.Head id="code" label="Project ID" isRowHeader className="w-[12%]" />
-              <Table.Head id="project" label="Project" allowsSorting className="w-[28%]" />
-              <Table.Head id="org" label="Organisation" allowsSorting className="w-[15%]" />
-              <Table.Head id="status" label="Status" allowsSorting className="w-[17%]" />
-              <Table.Head id="contributor" label="Contributor" allowsSorting className="w-[14%]" />
-              <Table.Head id="updated" label="Updated" allowsSorting className="w-[14%]" />
+              <Table.Head id="code" label="Project ID" isRowHeader className={COL.code} />
+              <Table.Head id="project" label="Project" allowsSorting className={COL.project} />
+              <Table.Head id="org" label="Organisation" allowsSorting className={COL.org} />
+              <Table.Head id="status" label="Status" allowsSorting className={COL.status} />
+              <Table.Head id="contributor" label="Contributor" allowsSorting className={COL.contributor} />
+              <Table.Head id="updated" label="Updated" allowsSorting className={COL.updated} />
             </Table.Header>
             <Table.Body items={pagedProjects}>
               {(project) => (
@@ -204,32 +218,30 @@ export function ProjectListContent({ scope }: { scope?: ProjectScope } = {}) {
                   textValue={project.name}
                   className="group data-[href]:cursor-pointer"
                 >
-                  <Table.Cell>
+                  <Table.Cell className={COL.code}>
                     <span className="text-sm whitespace-nowrap text-tertiary">{project.code}</span>
                   </Table.Cell>
-                  <Table.Cell>
-                    <div className="flex flex-col gap-0.5">
-                      <p className={`text-sm font-medium text-primary ${project.href ? "group-hover:text-brand-700 group-hover:underline" : ""}`}>
-                        {project.name}
-                      </p>
-                      <p className="max-w-md truncate text-xs text-tertiary">{project.description}</p>
-                    </div>
+                  <Table.Cell className={COL.project}>
+                    {/* The name alone: a description under it is an antipattern (the designer, 11 Dec 2026). It is on the project's own page. */}
+                    <p className={`text-sm font-medium text-primary ${project.href ? "group-hover:text-brand-700 group-hover:underline" : ""}`}>
+                      {project.name}
+                    </p>
                   </Table.Cell>
-                  <Table.Cell>
+                  <Table.Cell className={COL.org}>
                     <span className="text-sm text-secondary">{project.org}</span>
                   </Table.Cell>
-                  <Table.Cell>
+                  <Table.Cell className={COL.status}>
                     <Badge size="sm" color={project.statusColor}>
                       {project.status}
                     </Badge>
                   </Table.Cell>
-                  <Table.Cell>
+                  <Table.Cell className={COL.contributor}>
                     <div className="flex items-center gap-2">
                       <Avatar size="xs" initials={project.contributorInitials} alt={project.contributorName} />
                       <span className="text-sm text-secondary">{project.contributorName}</span>
                     </div>
                   </Table.Cell>
-                  <Table.Cell>
+                  <Table.Cell className={COL.updated}>
                     <span className="text-sm whitespace-nowrap text-tertiary">{project.updated}</span>
                   </Table.Cell>
                 </Table.Row>

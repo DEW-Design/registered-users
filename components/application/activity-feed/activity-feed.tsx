@@ -56,7 +56,7 @@ interface FeedItemProps extends FeedItemType {
 
 export const FeedItem = ({ user, date, action, attachment, comment, labels, message, unseen, connector, size = "md" }: FeedItemProps) => {
     return (
-        <article className="font-barlow relative flex gap-3">
+        <article className="font-body relative flex gap-3">
             {unseen && (
                 <>
                     <Dot size="md" aria-hidden="true" className="absolute top-0 right-0 text-fg-success-secondary" />

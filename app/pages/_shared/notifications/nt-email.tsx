@@ -226,7 +226,7 @@ export function EmailPreview({
       <div className="overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary">
         <Marking label={marking} />
         <div className={cx("flex flex-col gap-1 px-8 py-7", look.root)}>
-          <p className={cx("m-0 text-xs font-semibold tracking-wide uppercase", look.eyebrow)}>BioData SA</p>
+          <p className={cx("font-barlow m-0 text-xs font-semibold tracking-wide uppercase", look.eyebrow)}>BioData SA</p>
           <h2 className={cx("m-0 text-2xl font-semibold text-balance", look.heading)}>{draft.heading.trim() || draft.subject.trim() ? <Inline text={draft.heading.trim() || draft.subject} {...rest} /> : ntTemplate(draft.template).name}</h2>
         </div>
         <div className="flex flex-col gap-4 px-8 py-7 text-sm text-secondary">

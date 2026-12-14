@@ -57,7 +57,7 @@ function NavList({ heading, items, current }: { heading: string; items: { id: st
   const roleHref = useRoleHref();
   return (
     <div className="flex flex-col gap-1">
-      <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{heading}</p>
+      <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{heading}</p>
       <Tabs orientation="vertical" selectedKey={current} onSelectionChange={(key) => router.push(roleHref(items.find((i) => i.id === key)?.href ?? TX_ROOT))}>
         <TabList aria-label={heading} orientation="vertical" type="button-brand" fullWidth className="w-full" items={items}>
           {(item) => <Tab id={item.id} label={item.label} icon={item.icon} badge={item.badge} />}
@@ -153,7 +153,7 @@ export function TxShell({
   const recordPage = showNav && !!breadcrumbCurrent && !formSidebar && !formOnePage;
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -194,7 +194,7 @@ export function TxShell({
               column2
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? TAXONOMY_SECTION_LABEL}</p>
+                <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? TAXONOMY_SECTION_LABEL}</p>
                 {otherSection?.items?.map((item) => (
                   <p key={item.label} className="px-2 py-2 text-sm text-tertiary">
                     {item.label}

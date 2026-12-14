@@ -56,7 +56,7 @@ export function ExplainerCard({
     <section aria-label={title} className="relative shrink-0 rounded-lg border border-secondary p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <p className="m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">{title}</p>
+          <p className="font-barlow m-0 text-xs font-semibold tracking-wide text-quaternary uppercase">{title}</p>
           {lead && <p className="m-0 max-w-2xl text-sm text-balance text-tertiary">{lead}</p>}
         </div>
         <div className="-mt-1.5 -mr-1.5 flex shrink-0 items-center gap-1">

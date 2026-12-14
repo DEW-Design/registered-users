@@ -131,7 +131,7 @@ export const BadgeGroup = ({
     const sizes = getSizeClasses(theme, !!children, !!IconTrailing)[align][size];
 
     const rootClasses = cx(
-        "font-barlow inline-flex w-max cursor-pointer items-center transition duration-100 ease-linear",
+        "font-body inline-flex w-max cursor-pointer items-center transition duration-100 ease-linear",
         baseClasses[theme].root,
         sizes.root,
         colors.root,

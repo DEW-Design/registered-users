@@ -70,7 +70,7 @@ export function TemplateFinderShell({ localNav, children }: { /** Column 2's loc
     );
 
   return (
-    <div className="font-barlow relative flex h-screen flex-col overflow-hidden">
+    <div className="font-body relative flex h-screen flex-col overflow-hidden">
       <PrototypeTools />
       <AppHeader
         mobileNav={
@@ -92,7 +92,7 @@ export function TemplateFinderShell({ localNav, children }: { /** Column 2's loc
 
         <aside aria-label="Section" className="hidden w-[286px] shrink-0 flex-col justify-between gap-6 overflow-y-auto border-r border-secondary bg-secondary p-4 lg:flex">
           <div className="flex flex-col gap-1">
-            <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? TEMPLATE_FINDER_SECTION_LABEL}</p>
+            <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">{otherSection?.label ?? TEMPLATE_FINDER_SECTION_LABEL}</p>
             {otherSection?.items?.map((item) => (
               <p key={item.label} className="px-2 py-2 text-sm text-tertiary">
                 {item.label}

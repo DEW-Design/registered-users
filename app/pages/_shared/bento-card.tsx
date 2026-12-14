@@ -43,7 +43,7 @@ export function MetricCard({ value, label, size = "md" }: { value: string; label
   return (
     <BentoCard className="flex-1 items-center justify-center gap-3 text-center">
       <p className="text-4xl font-normal text-primary tabular-nums">{value}</p>
-      <p className="text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</p>
+      <p className="font-barlow text-xs font-semibold tracking-wide text-quaternary uppercase">{label}</p>
     </BentoCard>
   );
 }

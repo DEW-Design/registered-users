@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef } from "react";
 import { cx } from "@/utils/cx";
 
 const SectionHeaderRoot = (props: ComponentPropsWithRef<"div">) => (
-    <div {...props} className={cx("font-barlow flex flex-col gap-5 border-b border-secondary pb-5", props.className)}>
+    <div {...props} className={cx("font-body flex flex-col gap-5 border-b border-secondary pb-5", props.className)}>
         {props.children}
     </div>
 );

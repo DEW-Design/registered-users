@@ -62,7 +62,7 @@ const TableContext = createContext<{ size: "xs" | "sm" | "md" }>({ size: "md" })
 const TableCardRoot = ({ children, className, size = "md", ...props }: HTMLAttributes<HTMLDivElement> & { size?: "xs" | "sm" | "md" }) => {
     return (
         <TableContext.Provider value={{ size }}>
-            <div {...props} className={cx("font-barlow overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary", className)}>
+            <div {...props} className={cx("font-body overflow-hidden rounded-xl bg-primary shadow-xs ring-1 ring-secondary", className)}>
                 {children}
             </div>
         </TableContext.Provider>
@@ -197,7 +197,7 @@ const TableRoot = ({ className, size = "md", bodyScrollable, layout = "auto", so
                 overflow (a list that scrolls beside one that does not, All and My). No cost where scrollbars overlay. */}
             <div className={cx("overflow-x-auto", bodyScrollable && "min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]")}>
                 <AriaTable
-                    className={(state) => cx("font-barlow w-full overflow-x-hidden", layout === "fixed" && "table-fixed", typeof className === "function" ? className(state) : className)}
+                    className={(state) => cx("font-body w-full overflow-x-hidden", layout === "fixed" && "table-fixed", typeof className === "function" ? className(state) : className)}
                     sortDescriptor={sortDescriptor}
                     onSortChange={handleSortChange}
                     {...props}
@@ -271,7 +271,7 @@ const TableHead = ({ className, tooltip, label, children, ...props }: TableHeadP
             {...props}
             className={(state) =>
                 cx(
-                    "relative p-0 py-2 outline-hidden focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset",
+                    "font-barlow relative p-0 py-2 outline-hidden focus-visible:z-1 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset",
                     size === "xs" ? "px-3" : "px-6",
                     selectionBehavior === "toggle" && "nth-2:pl-3",
                     state.allowsSorting && "cursor-pointer",
@@ -374,7 +374,7 @@ const TableCell = ({ className, children, size: sizeProp, ...props }: TableCellP
             {...props}
             className={(state) =>
                 cx(
-                    "relative text-sm text-tertiary outline-focus-ring focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2",
+                    "font-body relative text-sm text-tertiary outline-focus-ring focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-2",
                     size === "xs" && "px-3 py-2",
                     size === "sm" && "px-5 py-3",
                     size === "md" && "px-6 py-4",
@@ -475,10 +475,12 @@ const TableCardPaginationNumbered = ({ page, pageCount, onPageChange, pageSize, 
         // Three columns, the middle one the page numbers: `1fr auto 1fr` keeps them centred whatever the two sides hold, where
         // flexible spacers of unequal neighbours slid them sideways as the range text changed ("1 - 4 of 4", "51 - 100 of 1,234").
         // Every figure is tabular (`tabular-nums`), so a digit is the same width whichever digit it is.
-        <div className={cx("grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-t border-secondary px-6 py-3", className)}>
+        // It fits the table's own width (the designer, 11 Dec 2026: tables on smaller screens): narrow, Previous and Next keep their arrows and lose their words (still read out); on a phone "Rows per page" and the other page numbers go.
+        <div className="@container shrink-0">
+        <div className={cx("grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-t border-secondary px-6 py-3 @max-[480px]:gap-2 @max-[480px]:px-3", className)}>
             <div className="flex items-center gap-3">
-                <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-sm font-medium text-secondary whitespace-nowrap">Rows per page</span>
+                <div className="flex shrink-0 items-center gap-2 @max-[480px]:hidden">
+                    <span className="text-sm font-medium text-secondary whitespace-nowrap @max-[640px]:hidden">Rows per page</span>
                     <NativeSelect
                         size="sm"
                         aria-label="Rows per page"
@@ -489,14 +491,14 @@ const TableCardPaginationNumbered = ({ page, pageCount, onPageChange, pageSize, 
                     />
                 </div>
                 <Button color="secondary" size="md" iconLeading={ArrowLeft} isDisabled={page <= 1} onPress={() => onPageChange(page - 1)}>
-                    Previous
+                    <span className="@max-[760px]:sr-only">Previous</span>
                 </Button>
             </div>
 
             <div className="flex shrink-0 items-center gap-0.5">
                 {range.map((item, i) =>
                     item === "ellipsis" ? (
-                        <span key={`ellipsis-${i}`} className="flex size-10 shrink-0 items-center justify-center text-sm font-medium text-quaternary">
+                        <span key={`ellipsis-${i}`} className="flex size-10 shrink-0 items-center justify-center text-sm font-medium text-quaternary @max-[480px]:hidden">
                             …
                         </span>
                     ) : (
@@ -507,7 +509,7 @@ const TableCardPaginationNumbered = ({ page, pageCount, onPageChange, pageSize, 
                             aria-current={item === page ? "page" : undefined}
                             className={cx(
                                 "hit-area flex size-10 shrink-0 items-center justify-center rounded-md text-sm font-medium tabular-nums outline-focus-ring",
-                                item === page ? "bg-primary_hover text-secondary" : "text-quaternary hover:bg-primary_hover",
+                                item === page ? "bg-primary_hover text-secondary" : "text-quaternary hover:bg-primary_hover @max-[480px]:hidden",
                             )}
                         >
                             {item}
@@ -518,13 +520,14 @@ const TableCardPaginationNumbered = ({ page, pageCount, onPageChange, pageSize, 
 
             <div className="flex items-center justify-end gap-3">
                 <Button color="secondary" size="md" iconTrailing={ArrowRight} isDisabled={page >= pageCount} onPress={() => onPageChange(page + 1)}>
-                    Next
+                    <span className="@max-[760px]:sr-only">Next</span>
                 </Button>
                 {/* A fixed minimum width, right-aligned, so Next does not move as the range grows from "1 - 4 of 4" to "51 - 100 of 1,234". */}
-                <span className="min-w-32 text-right text-sm font-medium whitespace-nowrap text-secondary tabular-nums">
+                <span className="min-w-32 text-right text-sm font-medium whitespace-nowrap text-secondary tabular-nums @max-[760px]:min-w-0">
                     {rangeStart} - {rangeEnd} of {totalCount}
                 </span>
             </div>
+        </div>
         </div>
     );
 };

@@ -129,7 +129,7 @@ export const TabList = <T extends Orientation>({
                 {...otherProps}
                 className={(state) =>
                     cx(
-                        "group flex",
+                        "font-body group flex",
 
                         getHorizontalStyles({
                             size,
@@ -191,7 +191,7 @@ export const Tab = ({ label, children, badge, icon: Icon, iconOnly = false, clas
             {...(iconOnly && typeof label === "string" ? { "aria-label": label } : {})}
             className={(prop) =>
                 cx(
-                    "hit-area relative z-10 flex h-max cursor-pointer items-center justify-center gap-2 rounded-md whitespace-nowrap text-quaternary transition duration-100 ease-linear",
+                    "font-body hit-area relative z-10 flex h-max cursor-pointer items-center justify-center gap-2 rounded-md whitespace-nowrap text-quaternary transition duration-100 ease-linear",
                     // Tabs stacked in column 2 are close together: their hit area is as drawn (`hit-area`, globals.css).
                     "group-data-[orientation=vertical]:justify-start group-data-[orientation=vertical]:after:content-none",
                     fullWidth && "w-full flex-1",
@@ -254,7 +254,7 @@ export const Tabs = ({ className, ...props }: ComponentPropsWithRef<typeof AriaT
         <AriaTabs
             keyboardActivation="manual"
             {...props}
-            className={(state) => cx("font-barlow flex w-full flex-col", typeof className === "function" ? className(state) : className)}
+            className={(state) => cx("flex w-full flex-col", typeof className === "function" ? className(state) : className)}
         />
     );
 };

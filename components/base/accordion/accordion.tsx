@@ -129,7 +129,7 @@ export const Accordion = ({ items, defaultOpenKeys = [], openKeys: controlledOpe
 
     if (variant === "compact") {
         return (
-            <div className={cx("font-barlow flex flex-col", className)}>
+            <div className={cx("font-body flex flex-col", className)}>
                 {items.map((item, index) => {
                     const isOpen = openKeys.has(item.id);
                     return (
@@ -178,7 +178,7 @@ export const Accordion = ({ items, defaultOpenKeys = [], openKeys: controlledOpe
 
     if (variant === "boxed") {
         return (
-            <div className={cx("font-barlow flex flex-col gap-4", className)}>
+            <div className={cx("font-body flex flex-col gap-4", className)}>
                 {items.map((item) => {
                     const isOpen = openKeys.has(item.id);
                     return (
@@ -214,7 +214,7 @@ export const Accordion = ({ items, defaultOpenKeys = [], openKeys: controlledOpe
     }
 
     return (
-        <div className={cx("font-barlow flex flex-col gap-8", className)}>
+        <div className={cx("font-body flex flex-col gap-8", className)}>
             {items.map((item, index) => {
                 const isOpen = openKeys.has(item.id);
 

@@ -67,7 +67,7 @@ function CreateReportButton({ onClick }: { onClick?: () => void }) {
 export function ActionsGroup({ onExportCsv, onCreateReport, children, showCreateReport = true, withTopRule = true }: { onExportCsv: () => void; /** Replaces Create report's default "not wired up" toast (a guest's sign-up invite, for example). */ onCreateReport?: () => void; /** Off when the group is the first thing in the column. */ withTopRule?: boolean; /** Extra rows shown first, e.g. the Projects page's "Upload dataset". */ children?: ReactNode; showCreateReport?: boolean }) {
   return (
     <div className={cx("flex flex-col gap-1", withTopRule && "mt-4 border-t border-secondary pt-4")}>
-      <p className="mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Actions</p>
+      <p className="font-barlow mb-3 text-xs font-semibold tracking-wide text-quaternary uppercase">Actions</p>
       {children}
       <ActionRow icon={Download01} onClick={onExportCsv}>
         Export CSV

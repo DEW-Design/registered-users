@@ -5,16 +5,120 @@ The reasons are the agent's own account, summarised. Backstage rewrites this fil
 
 ## Recurring
 
-- Logs each design decision in a decision file and a sync table as it goes. (seen 19 times)
-- Checks its result in a real browser, including other screens that share the same component. (seen 17 times)
-- Applies a change to every screen that shares the field so the forms stay consistent. (seen 7 times)
-- Measures pixel positions in the browser before and after a layout change. (seen 7 times)
-- Leaves out unrequested changes that would affect other screens, and says so. (seen 6 times)
-- Reuses an existing design system component instead of building a new one. (seen 4 times)
+- Logs each design decision in a decision file and a sync table as it goes. (seen 29 times)
+- Checks its result in a real browser, including other screens that share the same component. (seen 28 times)
+- Measures pixel positions in the browser before and after a layout change. (seen 12 times)
+- Leaves out unrequested changes that would affect other screens, and says so. (seen 12 times)
+- Applies a change to every screen that shares the field so the forms stay consistent. (seen 8 times)
+- Reuses an existing design system component instead of building a new one. (seen 7 times)
 - Keeps older data and editors working rather than converting them, and flags the gap. (seen 4 times)
-- Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 2 times)
+- Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 3 times)
 
 ## By request
+
+### 2026-12-14, Switch tag and badge fonts to Aptos
+
+- Asked: the tag component needs to be aptos as well, btw.
+- Screens: /pages/dla
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: Where the "ACTIVE" tag was styled. It searched for the Barlow font class (font-barlow) in the badge and tag components, and checked tags.tsx for the chip styles.
+- Found: The "ACTIVE" pill is the Badge component, and badge groups also used Barlow. Chips in tags.tsx already used the body font. The remaining Barlow uses were table headers, avatar initials and the select group header.
+- Chose: It changed the Badge and badge groups from Barlow to the body font, Aptos. Size, weight and uppercase stayed the same. It then updated the font rule, the reference notes and the decision log to match.
+- Why: It read the designer's note about the tag as meaning the ACTIVE pill should be Aptos too. That went against its earlier rule that badges use Barlow, so it changed the rule instead of leaving the two in conflict.
+
+### 2026-12-14, Switch Aptos bold to semibold
+
+- Asked: Instead of Aptos bold, can we go aptos semibold?
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: Every place Aptos Bold could be drawn, including the font-bold class and the font-face rules. It also looked for where font-bold is used outside the prototype.
+- Found: Only two Aptos faces are needed, Regular and SemiBold. There are 16 font-bold uses outside the prototype. Those on Barlow elements like badges keep Barlow Bold.
+- Chose: It changed the font-face rules so weights from 500 up all draw Aptos SemiBold, and it removed the Bold face. It updated the weight rule in the contracts files, logged the decision and added a sync row.
+- Why: One change in the font-face rules covers every screen and component without touching any class. It said Aptos will no longer draw Bold anywhere.
+- Did not check: It did not open the Activity feed lab itself. It treated the global change as enough. It also did not look at the 16 font-bold spots directly.
+
+### 2026-12-14, Apply Aptos across all components
+
+- Asked: Alright, now let's update Aptos across all components + keep barlow the way I asked you to!
+- Screens: /pages/project-list, /pages/auth/setup-profile, /pages/dashboard, /pages/biodata-home
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: Every use of font-barlow in the component files and pages, to see which should move to Aptos. It also looked at a screenshot of column 2 to check the eyebrow labels like PROJECTS and ACTIONS.
+- Found: Buttons, tabs, menus, inputs, selects, the header and the rail were still set in Barlow because it had read the earlier 'etc.' too widely. The screenshot showed the eyebrows were correctly Barlow. The PDF export looked up the product font from the first Barlow element, which would now be an eyebrow. Lint showed 25 errors, and the same 25 were there before its changes.
+- Chose: It switched 57 places across 48 component files to Aptos. Barlow stays only on eyebrows and small uppercase labels, table column headers, badges, select group headings and avatar initials. It also pointed the PDF export at the screen's root font and rewrote the typeface rule in the contracts file. It logged the decision and marked the older all-pages row as replaced.
+- Why: Your wording pointed to components generally, so the earlier Barlow on controls was its own over-reading. Barlow is kept for the eyebrow and small-label voice, as you asked. Aptos is wider than Barlow, so it checked for clipped buttons and fields.
+- Did not check: It did not confirm that the PDF export picks up the local Aptos font rules. It marked that as unverified. It also left the map tooltip text in Barlow without checking whether that should change.
+
+### 2026-12-14, Switch body text to Barlow
+
+- Asked: Let's make sure all body text instances are changed to Barlow.
+- Screens: /pages/auth/setup-profile
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: Where body text still used a different font than the designer asked for. It searched for font classes, text sizes, popovers and the stacked select rows used by global search.
+- Found: The note asked for Barlow, but the search results in the screenshot were already Barlow. The earlier hour of work had been moving body text to Aptos. Global search results (name and description) and the ingestion progress popover were body text still in Barlow, because they render in popovers the earlier pass skipped. Global search was the only user of the stacked select rows.
+- Chose: It read the note as a slip for Aptos and changed the search result names, descriptions and scientific names, plus the ingestion progress popover text, to Aptos. Group headings, the 'Show 10 more results' link, menus and other controls stayed Barlow. It told the designer to say so if Barlow was really meant, and it would revert.
+- Why: Doing what the note literally said would change nothing, since the text was already Barlow, and it would undo the Aptos work. The stacked row is opt-in, so the change reached only global search. Menus and controls count as controls, not body text.
+- Did not check: It had planned to check the profile and create menus, tooltips, date picker, tree labels, and the audit and activity feed text, which it called body-like. The record does not show it checking them before it finished. It did not ask the designer which font they meant before editing.
+- Corrected afterwards: The previous pass kept buttons, tabs, menus, fields, header, rail and column 2 in Barlow. That read the word 'etc.' too widely. Those now use Aptos, and only eyebrows and small labels stay Barlow.
+
+### 2026-12-14, Align header Add button with search
+
+- Asked: Add button and the global search field aren't aligned, can you please fix? Thanks!
+- Screens: /pages/dashboard
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: It looked at a screenshot of the header and measured the search field and the Add button against the guide lines. It also looked at how the Add button gets its size, searching the button component for size values like sm and md.
+- Found: The search field is 40px tall (12 to 52). The Add button was 36px (14 to 50). They shared a centre line but not top and bottom edges. The Add button was using the default small size.
+- Chose: It set the Add button to size md, which makes it 40px. It then checked the result at 1440 and 900 wide and looked at a new screenshot. It also ran type checks, lint and the contract check, wrote a decision file and added a row to the parent sync notes.
+- Why: The centres already matched, so the mismatch was only height. The md size gives 40px, the same as the search field. The header is one shared component, so one change fixes every screen and role.
+- Did not check: It did not test the signed-out Log in and Sign up buttons, so their alignment with the search field is unconfirmed. It also chose not to look at other add-style buttons elsewhere.
+
+### 2026-12-14, Change dashboard base font to 15px
+
+- Asked: Maybe let's do 15px as the base font size.
+- Screens: /pages/dla, /pages/auth/setup-profile
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: It looked at the earlier screenshot and checked how Tailwind makes a custom size from a theme variable. It also looked for any dashboard body text still showing the wrong size, and why one line stayed small.
+- Found: The dashboard body text used the 16px base-size class. After the change, the "Approved by DEW" step line still measured 14px. The class merge helper treated the new text-body size as a text colour and dropped it.
+- Chose: It added a 15px text-body size with a 1.5 line height and used it on the dashboard's Aptos body text. It registered text-body as a font size in the class merge helper. It kept captions at 14px and left the heading titles alone. It updated the contract and rule files to 15px and wrote a new decision file instead of rewriting the old 16px one. It added a sync note.
+- Why: You asked only for the base size change, so it kept captions and headings as they were. It noted that the gap between body and caption is now smaller, and said captions now differ mostly by their lighter colour. It treated the old 16px decision as superseded and logged a new one.
+
+### 2026-12-14, Raise body font to 16px Aptos, accessibly
+
+- Asked: Contract 2.2 is approved for override. This becomes the new contract 2.2. Document this change in context. Also thinking of making component level changes to this as well. It feels like the base font,
+- Screens: /pages/dla
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: It checked the current base font size, the type scale tokens, which Aptos weights are installed, and font-synthesis settings. It then measured text contrast against the dashboard gradient in a browser. It also searched the contract and rule files for Barlow references that conflicted with the new rule.
+- Found: The base was 14px, as the designer thought. Some lines used a text-md class that does not exist in this build, so they fell back to 14px. Aptos has no real Medium weight, so font-medium showed as Regular. Most text passed contrast. The white subtitle on the light top of the gradient measured 4.48:1, just under the 4.5:1 needed. Table headers and the Today caption also failed.
+- Chose: It rewrote contract 2.2 as the approved rule and regenerated the rule files. It moved the dashboard body text to 16px Aptos and used real SemiBold for emphasis. It darkened the table headers and Today caption with the tertiary text colour. It left the root font at 14px, left the gradient alone, and flagged the 4.48 subtitle with the exact figure. It logged the decision and the sync note, and wrote down the component-level plan.
+- Why: The font guidance it loaded called for a 16px body, a line height near 1.5 to 1.6, and no faked weights. It judged a site-wide bump risky for other pages. It would not change the gradient because the designer owns it and other screens share it. It rejected text shadows and overlays as workarounds.
+
+### 2026-12-14, Switch dashboard body text to Aptos
+
+- Asked: This is going to be a pretty big change - We need to change body text from Barlow to Aptos. For small Eyebrow text like "Home" and column headers, etc.leave them as Barlow. Mostly body text needs to b
+- Screens: /pages/dla
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: It searched the repo for 'aptos' and for font files (woff2, woff, ttf) to see if Aptos was already in the project. It then searched the Mac's font folders, and read the dashboard file for paragraph, span, heading and list elements to find body text.
+- Found: Aptos is installed on the Mac but not in the repo. It is a proprietary Microsoft font and the site is public. Components set Barlow on their root elements, including table cells. Some dashboard parts, like the task item, are shared with other pages.
+- Chose: It added a font-body token with Aptos first and Barlow as fallback, and applied it only to descriptive text on the dashboard: subtitles, KPI labels and notes, card descriptions, org lines and request title text. Headings, eyebrows, column headers, badges, buttons and big numbers stay Barlow. The font is named, not bundled. After Aptos made some request titles wrap, it adjusted the request table column widths several times and checked at 1440, 1280 and 1100 pixels.
+- Why: It did not want to copy a proprietary font into a public repo, so it relied on machines that already have Aptos and kept Barlow as the fallback so other machines look the same. It kept the change scoped to the dashboard, as the designer asked, and left the shared task item alone so other pages do not change. It said the explicit request overrides the contract rule that product UI uses Barlow, and logged that.
+
+### 2026-12-13, Redesign Home requests list using Mobbin
+
+- Asked: Please look at patterns on /mobbin to come up with a better layout for this one.
+- Screens: /pages/dla
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: Mobbin patterns for a list of requests with status badges, progress steps and a next step, searched as 'list of application requests with status badge and progress steps' and 'dashboard list of requests with status and next step'.
+- Found: Approval lists from Aboard and Workable with aligned status and approver columns, and Apollo's title-plus-action rows. The project contracts say outside references inform interaction and structure, not styling. They also say a short list suits a basic bordered table. The existing request card was shared with other lists (DLA, nomination, DSA).
+- Chose: It replaced the stack of cards with one bordered basic table in a new shared component. The columns are Request, Status, Where it has got to (current step with a 'Next:' line under it), and an action link. The old card stays untouched for the other lists.
+- Why: Aligned columns stop the uneven step trails from drifting between cards. Aboard and Workable showed that works for approvals. A table fits the project's own rule for short lists. Leaving the shared card alone protected the other screens.
+- Did not check: It did not run the two typography skills for the type check. It said so and relied on the existing 14px Barlow. It also did not offer the designer alternative layouts, and went with one design.
 
 ### 2026-12-10, Fix odd Privacy and restrictions accordion
 

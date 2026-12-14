@@ -302,12 +302,12 @@ const DropdownPopover = (props: DropdownPopoverProps) => {
             {...props}
             className={(state) =>
                 cx(
-                    // font-barlow: this Popover portals to <body>, outside any font-scoping
+                    // font-body: this Popover portals to <body>, outside any font-scoping
                     // wrapper around the trigger - see components/base/select/popover.tsx.
                     // min-h-fit: a menu keeps its full height, so when there isn't room below the
                     // trigger react-aria flips it above (or beside) instead of shrinking it into a
                     // tiny scrolling box (CONTRACTS 1.9: behaviour fixed once, in the component).
-                    "font-barlow min-h-fit w-62 origin-(--trigger-anchor-point) overflow-auto rounded-lg bg-primary shadow-lg ring-1 ring-secondary_alt will-change-transform",
+                    "font-body min-h-fit w-62 origin-(--trigger-anchor-point) overflow-auto rounded-lg bg-primary shadow-lg ring-1 ring-secondary_alt will-change-transform",
                     state.isEntering &&
                         "duration-150 ease-out animate-in fade-in placement-right:slide-in-from-left-0.5 placement-top:slide-in-from-bottom-0.5 placement-bottom:slide-in-from-top-0.5",
                     state.isExiting &&

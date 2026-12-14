@@ -44,7 +44,7 @@ export const ProgressBarBase = ({ value, min = 0, max = 100, className, progress
             aria-valuenow={value}
             aria-valuemin={min}
             aria-valuemax={max}
-            className={cx("font-barlow h-2 w-full overflow-hidden rounded-md bg-tertiary", className)}
+            className={cx("font-body h-2 w-full overflow-hidden rounded-md bg-tertiary", className)}
         >
             <div
                 // Use transform instead of width to avoid layout thrashing (and for smoother animation)
@@ -80,21 +80,21 @@ export const ProgressBar = ({ value, min = 0, max = 100, valueFormatter, labelPo
     switch (labelPosition) {
         case "right":
             return (
-                <div className="font-barlow flex items-center gap-3">
+                <div className="font-body flex items-center gap-3">
                     {baseProgressBar}
                     <span className="shrink-0 text-sm font-medium text-secondary tabular-nums">{formattedValue}</span>
                 </div>
             );
         case "bottom":
             return (
-                <div className="font-barlow flex flex-col items-end gap-2">
+                <div className="font-body flex flex-col items-end gap-2">
                     {baseProgressBar}
                     <span className="text-sm font-medium text-secondary tabular-nums">{formattedValue}</span>
                 </div>
             );
         case "top-floating":
             return (
-                <div className="font-barlow relative flex flex-col items-end gap-2">
+                <div className="font-body relative flex flex-col items-end gap-2">
                     {baseProgressBar}
                     <div
                         style={{ left: `${percentage}%` }}
@@ -106,7 +106,7 @@ export const ProgressBar = ({ value, min = 0, max = 100, valueFormatter, labelPo
             );
         case "bottom-floating":
             return (
-                <div className="font-barlow relative flex flex-col items-end gap-2">
+                <div className="font-body relative flex flex-col items-end gap-2">
                     {baseProgressBar}
                     <div
                         style={{ left: `${percentage}%` }}
