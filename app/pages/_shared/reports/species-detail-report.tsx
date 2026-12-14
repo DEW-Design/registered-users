@@ -10,7 +10,7 @@ import { optionsFromValues } from "@/app/pages/_shared/list-filter";
 import { countKinds, reportBundlesFor, sumCounts } from "@/app/pages/_shared/reports/report-records";
 import { ALL_PROJECTS, activeScope, scopeParameters } from "@/app/pages/_shared/reports/report-scope-select";
 import { speciesRowsFor, type SpeciesRow } from "@/app/pages/_shared/reports/species-detail-report-data";
-import { DataReport, ReportTiles, SpeciesCell } from "@/app/pages/_shared/reports/report-table";
+import { DataReport, ReportTiles, SpeciesCell, TextCell } from "@/app/pages/_shared/reports/report-table";
 import { REPORT_WIDTH as W, emptyColumn, idColumn, numberColumn, textColumn, type ViewColumn } from "@/app/pages/_shared/reports/report-columns";
 import { dayAttribute, dayColumn, optionsAttribute } from "@/app/pages/_shared/reports/admin-report-helpers";
 import { useUserRole } from "@/lib/use-user-role";
@@ -32,7 +32,7 @@ import { useUserRole } from "@/lib/use-user-role";
 export const speciesDetailColumns: ViewColumn<SpeciesRow>[] = [
   numberColumn("seq", "Species seq #", W.sm, (r) => r.seq, { sticky: true }),
   textColumn("project", "Projects", W.lg, (r) => r.project),
-  textColumn("common", "Species", W.lg, (r) => r.common, { strong: true }),
+  { ...textColumn("common", "Species", W.lg, (r) => r.common, { strong: true }), cell: (r) => <TextCell strong italic={!!r.scientific && r.common === r.scientific}>{r.common}</TextCell> },
   textColumn("group", "Class", W.sm, (r) => r.group),
   textColumn("status", "Species status", W.md, (r) => r.status),
   idColumn("nsx", "NSX code", W.sm, (r) => r.nsx),

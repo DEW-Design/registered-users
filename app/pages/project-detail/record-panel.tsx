@@ -604,7 +604,7 @@ export function Path({
           <span
             aria-current="page"
             title={current.name}
-            className="truncate px-1 py-0.5 font-medium text-primary"
+            className={cx("truncate px-1 py-0.5 font-medium text-primary", current.scientificName && current.name === current.scientificName && "italic")}
           >
             {current.name}
           </span>

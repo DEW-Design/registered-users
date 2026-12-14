@@ -8,7 +8,7 @@ import { optionsFromValues } from "@/app/pages/_shared/list-filter";
 import { consolidatedRowsFor, type ConsolidatedRow } from "@/app/pages/_shared/reports/consolidated-report-data";
 import { REPORT_WIDTH as W, emptyColumn, idColumn, numberColumn, textColumn, type ViewColumn } from "@/app/pages/_shared/reports/report-columns";
 import { reportBundlesFor } from "@/app/pages/_shared/reports/report-records";
-import { DataReport, NumberCell, SpeciesCell } from "@/app/pages/_shared/reports/report-table";
+import { DataReport, NumberCell, SpeciesCell, TextCell } from "@/app/pages/_shared/reports/report-table";
 import { useSheetTab, type FilterSpec } from "@/app/pages/_shared/reports/taxonomy-sheet-tab";
 import { useUserRole } from "@/lib/use-user-role";
 
@@ -70,7 +70,7 @@ const columns: ViewColumn<ConsolidatedRow>[] = [
     cell: (r) => <SpeciesCell scientific={r.scientific} />,
     text: (r) => r.scientific,
   },
-  textColumn("common", "Common name", W.lg, (r) => r.common, { strong: true }),
+  { ...textColumn("common", "Common name", W.lg, (r) => r.common, { strong: true }), cell: (r) => <TextCell strong italic={!!r.scientific && r.common === r.scientific}>{r.common}</TextCell> },
   textColumn("released", "Released/planted", W.md, (r) => r.released),
   textColumn("accuracy", "Accuracy/reliability", W.md, (r) => r.accuracy),
   textColumn("sighting", "Sighting #", W.md, (r) => r.sighting),

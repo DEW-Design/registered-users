@@ -923,6 +923,19 @@ export function FieldHelp({
   );
 }
 
+/** An NSX code and its species ("A00215 - Crinia signifera"): the code as it is, the scientific name in italics (the designer, 14 Dec 2026). */
+function NsxSpecies({ value }: { value: string }) {
+  const m = value.match(/^([A-Z]\d{3,}\s*-\s*)(.+)$/);
+  return m ? (
+    <>
+      {m[1]}
+      <span className="italic">{m[2]}</span>
+    </>
+  ) : (
+    <span className="italic">{value}</span>
+  );
+}
+
 /**
  * One field, when viewing: label, value and note indicators. A field with notes is one button: click
  * it to show or hide its notes. On hover, an editor sees the edit icon and the "..." menu, so notes can
@@ -1002,7 +1015,14 @@ export function FieldRow({
           empty ? "text-quaternary" : "text-primary",
         )}
       >
-        {empty ? "Not provided" : value}
+        {empty ? "Not provided" : label === "NSX code & species" && typeof value === "string" ? (
+            <NsxSpecies value={value} />
+          ) : /^(Occurrence|Observation) name$/.test(label) && typeof value === "string" && /^[A-Z][a-z]+ [a-z-]{3,}( [a-z.-]+)*$/.test(value) ? (
+            // An occurrence is named by its scientific name until it is given another (names are optional): a binomial is italic.
+            <span className="italic">{value}</span>
+          ) : (
+            value
+          )}
       </span>
     </>
   );
