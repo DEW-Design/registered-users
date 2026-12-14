@@ -690,6 +690,19 @@ html {
   font-weight: 451 900;
   src: local("Aptos SemiBold"), local("Aptos-SemiBold");
 }
+/* Italic (the designer, 14 Dec 2026: "All scientific names across the entire webapp should be properly italicised to Aptos Italics"): the real Aptos Italic and SemiBold Italic, so `italic` is drawn by the font and never slanted by the browser (`font-synthesis: none`). */
+@font-face {
+  font-family: "Aptos Body";
+  font-style: italic;
+  font-weight: 100 450;
+  src: local("Aptos Italic"), local("Aptos-Italic");
+}
+@font-face {
+  font-family: "Aptos Body";
+  font-style: italic;
+  font-weight: 451 900;
+  src: local("Aptos SemiBold Italic"), local("Aptos-SemiBold-Italic");
+}
 /* Numbers are Aptos everywhere (the designer, 14 Dec 2026: "Are numbers barlow or aptos? they should be the latter"). "Aptos Digits" is the same installed Aptos, for 0 to 9 only (`unicode-range`), and it leads the Barlow stack below, so a count in a
    badge, a figure in an eyebrow or a column header is drawn in Aptos while the letters beside it stay Barlow. Same weight mapping as above. Where Aptos is not installed the digits fall to Barlow. */
 @font-face {
