@@ -18,7 +18,7 @@ import {
 } from "@/app/pages/_shared/reports/records-report-data";
 import { datasetCountsByProject, reportBundlesFor } from "@/app/pages/_shared/reports/report-records";
 import { ALL_PROJECTS, activeScope, scopeParameters } from "@/app/pages/_shared/reports/report-scope-select";
-import { DataReport, IdCell, TextCell } from "@/app/pages/_shared/reports/report-table";
+import { DataReport, IdCell, NsxSpeciesText, TextCell } from "@/app/pages/_shared/reports/report-table";
 import { REPORT_WIDTH as W, emptyColumn, numberColumn, textColumn, type ViewColumn } from "@/app/pages/_shared/reports/report-columns";
 import { useUserRole } from "@/lib/use-user-role";
 
@@ -118,7 +118,7 @@ const occurrenceColumns: ViewColumn<OccurrenceRow>[] = [
   emptyColumn("sourceId", "Source ID", W.sm),
   textColumn("description", "Occurrence description", W.xl, (r) => r.description, { clamp: true }),
   textColumn("observers", "Physical observers", W.lg, (r) => people(r.observers)),
-  textColumn("species", "NSX code and species", W.xl, (r) => r.species),
+  { ...textColumn("species", "NSX code and species", W.xl, (r) => r.species), cell: (r) => <NsxSpeciesText text={r.species} /> },
   textColumn("legacy", "Legacy sighting #", W.lg, (r) => r.legacy),
   textColumn("released", "Released/planted", W.md, (r) => r.released),
   textColumn("voucherSeries", "Voucher series", W.md, (r) => r.voucherSeries),

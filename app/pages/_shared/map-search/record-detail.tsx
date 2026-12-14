@@ -28,6 +28,7 @@ import {
   type SpeciesGroup,
 } from "./search-data";
 import { LIFE_FORM_COLOR, lifeFormOf } from "./species-group-icons";
+import { cx } from "@/utils/cx";
 
 // The record-detail sidebar shown when a user clicks a Project/Event/Occurrence/Observation row
 // on the map search results page - built directly from the Figma "Details Container" frames
@@ -91,7 +92,8 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 sm:flex-row sm:gap-6">
       <span className="shrink-0 text-sm text-secondary sm:w-44">{label}</span>
-      <span className="min-w-0 flex-1 text-sm font-medium text-primary">{value}</span>
+      {/* A species is a scientific name: in italics (the designer, 14 Dec 2026). */}
+      <span className={cx("min-w-0 flex-1 text-sm font-medium text-primary", /^NSX Code & Species$/i.test(label) && "italic")}>{value}</span>
     </div>
   );
 }
