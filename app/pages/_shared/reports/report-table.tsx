@@ -80,12 +80,12 @@ export interface ReportColumn<R> {
 // ── Cells ──
 // The roles the first report's cells set, as components, so every report reads the same: a plain value, a value
 // that is the row's subject, an identifier, a number, a scientific name, a long value that clamps to one line.
-export function TextCell({ children, strong }: { children?: ReactNode; strong?: boolean }) {
+export function TextCell({ children, strong, italic }: { children?: ReactNode; strong?: boolean; italic?: boolean }) {
   if (children === undefined || children === null || children === "") return null;
   // One line in a fixed-width column: a value longer than its column is cut with an ellipsis, and the whole of it is the
   // tooltip. (Each column's width is fixed, so a long value can never widen it.)
   return (
-    <span className={cx("block truncate text-sm", strong ? "text-primary" : "text-secondary")} title={typeof children === "string" ? children : undefined}>
+    <span className={cx("block truncate text-sm", strong ? "text-primary" : "text-secondary", italic && "italic")} title={typeof children === "string" ? children : undefined}>
       {children}
     </span>
   );
@@ -109,6 +109,20 @@ export function SpeciesCell({ scientific, common }: { scientific?: string; commo
     <span className="flex flex-col">
       {scientific ? <span className="text-sm text-primary italic">{scientific}</span> : null}
       {common ? <span className={cx("text-xs", scientific ? "text-tertiary" : "text-sm text-primary")}>{common}</span> : null}
+    </span>
+  );
+}
+
+/** An NSX code and a species ("M03050 - Malurus cyaneus", or just a name): the code as it is, the scientific name in italics (the designer, 14 Dec 2026). */
+export function NsxSpeciesText({ text }: { text?: string }) {
+  if (!text) return null;
+  const at = text.match(/^(\S+(?: -| ) ?)(.+)$/);
+  const code = at && /^[A-Z]\d{3,}/.test(at[1].trim()) ? at[1] : "";
+  const name = code ? text.slice(code.length) : text;
+  return (
+    <span className="block truncate text-sm text-secondary" title={text}>
+      {code}
+      <span className="italic">{name}</span>
     </span>
   );
 }

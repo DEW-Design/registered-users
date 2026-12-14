@@ -895,3 +895,4 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-14] Numbers are Aptos everywhere, inside Barlow labels too - `2026-12-14-10-numbers-are-aptos-everywhere-inside-barlow-labels-too.md`
 - [2026-12-14] Badges and tags are Aptos - `2026-12-14-11-badges-and-tags-are-aptos.md`
 - [2026-12-14] Parent sync: the type pass is in Biodata main, and the Ported column is stale - `2026-12-14-12-parent-sync-the-type-pass-is-in-biodata-main.md`
+- [2026-12-14] Scientific names are italic, in Aptos Italic, across the webapp - `2026-12-14-13-scientific-names-are-italic-in-aptos-italic-across.md`
