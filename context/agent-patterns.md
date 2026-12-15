@@ -5,16 +5,53 @@ The reasons are the agent's own account, summarised. Backstage rewrites this fil
 
 ## Recurring
 
-- Logs each design decision in a decision file and a sync table as it goes. (seen 29 times)
+- Logs each design decision in a decision file and a sync table as it goes. (seen 31 times)
 - Checks its result in a real browser, including other screens that share the same component. (seen 28 times)
-- Measures pixel positions in the browser before and after a layout change. (seen 12 times)
-- Leaves out unrequested changes that would affect other screens, and says so. (seen 12 times)
+- Measures pixel positions in the browser before and after a layout change. (seen 14 times)
+- Leaves out unrequested changes that would affect other screens, and says so. (seen 13 times)
 - Applies a change to every screen that shares the field so the forms stay consistent. (seen 8 times)
 - Reuses an existing design system component instead of building a new one. (seen 7 times)
 - Keeps older data and editors working rather than converting them, and flags the gap. (seen 4 times)
 - Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 3 times)
 
 ## By request
+
+### 2026-12-15, List field concept mappings for all record types
+
+- Asked: Can you create a list of fields and it's relevant concept mappings for all event types, all occurrence types and all observation types? (from the form) Can we also get the same for BCM as well, please
+- Screens: /pages/tmpmapping
+- Looked up before changing: decision log
+- Loaded automatically: contracts-core.md, contracts-shell.md, contracts-prototyping.md, contracts-build.md, CONTEXT.md
+- Looked for: It read the reference docx first to see what a field to concept mapping looks like. Then it searched the code for the data model schema, the BDBSA crosswalk, Darwin Core terms, BCM_CONCEPTS, and the section builders and createRecord that build a blank form.
+- Found: Concept mappings are spread across three places: Darwin Core terms on the form rows, a crosswalk to legacy BDBSA columns, and a BCM concept sheet. The crosswalk only covers Site, Visit and the observation types. Event types and occurrences have no legacy column. It found 16 record types and 161 BCM concepts.
+- Chose: It wrote a throwaway page that reads the form's own blank records. It exported that data and built an Excel workbook and a Word document laid out like the reference. It then deleted the throwaway page.
+- Why: Generating the lists from the live form keeps them matching what the form shows. The schema it first looked at comes from the wireframes and may not match the live form.
+- Did not check: It could not open the Word file in Word or LibreOffice, so it only confirmed the XML is valid and the text reads correctly. It also skipped the domain reference file that a hook pointed to, since it judged the work was not in that area.
+
+### 2026-12-14, Align search button with search field
+
+- Asked: Button and search box not aligned, please fix.
+- Screens: /pages/biodata-home
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: It measured the pixel edges of the button and the search field, using guide lines at y=524.9 and y=570.4. It checked the field's outer ring as well as its box.
+- Found: The boxes were already level. The white field has a 1px ring drawn outside its box, so it looks 46px tall while the button was 44px. The button ended about 1.4px below the guide.
+- Chose: It made the button grow 1px at each edge beside the field, and set it to 46px tall when the two stack on a phone. The button now spans y=524 to 570, matching the field's outer ring and the guides.
+- Why: The ring made the field look taller than its box, so matching the boxes was not enough. The button had to match the visible edges.
+- Did not check: It did not look at the 1024 and 390 layouts in a screenshot. It only checked them by measurements. It said so in its summary.
+
+### 2026-12-14, Align search button with search box
+
+- Asked: Button (1) isn't aligned to Search box (2). Please fix.
+- Screens: /pages/biodata-home
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, CONTEXT.md
+- Looked for: The 'Search in BioData SA' button and the search box beside it on the guest home page, to see why their heights differed.
+- Found: The button was 42.5px tall because it would not stretch to fill the row. The search box was 44px. The Button component's large size set a height that blocked stretching.
+- Chose: Added a class so the button fills the row height, plus a 44px minimum so it also matches when the two stack on a phone. Then logged it as a decision file and a sync row. Nothing was committed or pushed.
+- Why: It wanted the button to be the same 44px height as the search box. At 1440 and 1024 wide they now share top and bottom (525 to 569). At 390 wide the button is also 44px.
+- Did not check: The parent's guest home is a different page. The record shows the agent noting this, but it did not check whether the same class change is needed there.
+- Corrected afterwards: The earlier fix matched the button to the field's box height, with a 44px minimum. That left the button 2px short of the field's visible edges, because the field's 1px outer ring was not counted.
 
 ### 2026-12-14, Switch tag and badge fonts to Aptos
 

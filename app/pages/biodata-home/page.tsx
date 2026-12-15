@@ -595,7 +595,8 @@ export default function BiodataHomePage() {
                   clearLabel="Clear search"
                 />
               </div>
-              <Button type="submit" color="primary" size="lg" iconTrailing={ArrowNarrowUpRight}>
+              {/* The button fills the row and reaches the search box's ring: the box is 44px but its 1px ring draws outside it, so the white field shows 46px (the designer, 15 Dec 2026, twice). -my-px lets the stretched button grow by that 1px at each edge; stacked on a phone it is 46px. */}
+              <Button type="submit" color="primary" size="lg" iconTrailing={ArrowNarrowUpRight} className="h-auto min-h-[46px] sm:-my-px sm:min-h-0">
                 Search in BioData SA
               </Button>
             </form>

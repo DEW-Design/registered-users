@@ -896,3 +896,4 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-14] Badges and tags are Aptos - `2026-12-14-11-badges-and-tags-are-aptos.md`
 - [2026-12-14] Parent sync: the type pass is in Biodata main, and the Ported column is stale - `2026-12-14-12-parent-sync-the-type-pass-is-in-biodata-main.md`
 - [2026-12-14] Scientific names are italic, in Aptos Italic, across the webapp - `2026-12-14-13-scientific-names-are-italic-in-aptos-italic-across.md`
+- [2026-12-15] The guest home's search button is the search box's height - `2026-12-15-01-the-guest-home-s-search-button-is-the.md`
