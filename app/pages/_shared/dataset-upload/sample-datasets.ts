@@ -7,6 +7,10 @@ import type { Dataset } from "@/app/pages/_shared/dataset-upload/dataset-data";
 // The project the sample uploads belong to. Every other project shows only its own uploads.
 export const SAMPLE_PROJECT = { id: "adelaide-hills", code: "BD-5039" };
 
+// Each file is tagged to a methodology of the project, as the upload asks (30 Nov 2026), and the project's registration holds one, the Bush Assessment Method
+// (project-detail/project-registration-data.ts), so each sample file is tagged to it. The name is the vocabulary entry's, as the upload stores it.
+const BAM = "Bush Assessment Method (BAM)";
+
 // SAMPLE: three earlier uploads to BD-5039, one per way a run can end (added, partly added, not
 // ingested), uploaded by the placeholder people. Illustrative, like the project records themselves.
 export const SAMPLE_DATASETS: Dataset[] = [
@@ -14,7 +18,7 @@ export const SAMPLE_DATASETS: Dataset[] = [
     id: "DS-2025-00012",
     projectId: SAMPLE_PROJECT.id,
     projectCode: SAMPLE_PROJECT.code,
-    files: [{ name: "AHL_spring_survey_2025.xlsx", size: 421_888 }],
+    files: [{ name: "AHL_spring_survey_2025.xlsx", size: 421_888, methodology: BAM }],
     // The permit number the project's registration held (project-registration-data.ts) is now on the dataset it was collected under.
     permitNumber: "SA-2025-0142",
     licence: "ccby",
@@ -35,7 +39,7 @@ export const SAMPLE_DATASETS: Dataset[] = [
     id: "DS-2025-00018",
     projectId: SAMPLE_PROJECT.id,
     projectCode: SAMPLE_PROJECT.code,
-    files: [{ name: "AHL_bandicoot_trapping_Nov2025.xlsx", size: 98_304 }],
+    files: [{ name: "AHL_bandicoot_trapping_Nov2025.xlsx", size: 98_304, methodology: BAM }],
     licence: "ccby",
     firstNations: "none",
     status: "under_review",
@@ -53,7 +57,7 @@ export const SAMPLE_DATASETS: Dataset[] = [
     id: "DS-2026-00003",
     projectId: SAMPLE_PROJECT.id,
     projectCode: SAMPLE_PROJECT.code,
-    files: [{ name: "AHL_summer_vegetation_2026.xlsx", size: 161_792 }],
+    files: [{ name: "AHL_summer_vegetation_2026.xlsx", size: 161_792, methodology: BAM }],
     licence: "cc0",
     firstNations: "none",
     status: "validation_failed",

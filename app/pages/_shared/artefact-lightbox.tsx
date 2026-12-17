@@ -8,6 +8,7 @@ import { CloseButton } from "@/components/base/buttons/close-button";
 import { ModalOverlay, Modal, Dialog as ModalDialog } from "@/components/application/modals/modal";
 import { ScrollFade } from "@/app/pages/_shared/map-search/scroll-fade";
 import { cx } from "@/utils/cx";
+import { assetPath } from "@/lib/base-path";
 
 // The real artefact preview/download modal - first built at /proto/project-detail, rolled into
 // project-detail per direct request, and now extracted here so the map search results
@@ -45,6 +46,8 @@ export interface Artefact {
   creator: string;
   /** Figma's "Artefact/Object Id" row. */
   objectId: string;
+  /** An image artefact's picture (a path under public/). Absent: the file-type icon stands in. */
+  previewSrc?: string;
   description: string;
   format: string;
   /** Figma's "Identifier" row - a real, working link to the source record. */
@@ -101,16 +104,25 @@ function MetaLink({ href }: { href: string }) {
   );
 }
 
-export function ArtefactTile({ artefact, onOpen }: { artefact: Artefact; onOpen: () => void }) {
+/** `fluid`: the tile fills its grid cell, has no border of its own (the cell draws it, with the record link under it) and its name keeps its extension when it is cut. */
+export function ArtefactTile({ artefact, onOpen, fluid = false }: { artefact: Artefact; onOpen: () => void; fluid?: boolean }) {
   const meta = artefactTypeMeta[artefact.type];
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="group flex w-44 shrink-0 flex-col gap-2 rounded-lg border border-secondary bg-primary p-2 text-left outline-brand transition-colors duration-100 ease-linear hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2"
+      className={cx(
+        "group flex flex-col gap-2 p-2 text-left outline-brand transition-colors duration-100 ease-linear focus-visible:outline-2 focus-visible:outline-offset-2",
+        fluid ? "w-full rounded-t-lg" : "w-44 shrink-0 rounded-lg border border-secondary bg-primary hover:border-primary",
+      )}
     >
-      <div className="relative flex h-28 items-center justify-center rounded-md bg-secondary">
-        <meta.icon className={cx("size-8 text-quaternary", artefact.review && "opacity-50")} />
+      <div className="relative flex h-28 items-center justify-center overflow-hidden rounded-md bg-secondary">
+        {artefact.previewSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={assetPath(artefact.previewSrc)} alt="" className={cx("size-full object-cover", artefact.review && "opacity-50")} />
+        ) : (
+          <meta.icon className={cx("size-8 text-quaternary", artefact.review && "opacity-50")} />
+        )}
         {artefact.review && (
           <span className="absolute top-1.5 left-1.5">
             <ReviewTag review={artefact.review} />
@@ -118,8 +130,17 @@ export function ArtefactTile({ artefact, onOpen }: { artefact: Artefact; onOpen:
         )}
       </div>
       <div className={cx("flex flex-col gap-1 px-0.5 pb-0.5", artefact.review && "opacity-50")}>
-        <p className="truncate text-xs font-medium text-primary">{artefact.title}</p>
-        <p className="truncate text-xs text-tertiary">{artefact.recordLabel}</p>
+        {fluid ? (
+          <p className="flex min-w-0 text-sm font-medium text-primary" title={artefact.title}>
+            <span className="truncate">{artefact.title.replace(/\.[A-Za-z0-9]{1,5}$/, "")}</span>
+            <span className="shrink-0">{/\.[A-Za-z0-9]{1,5}$/.exec(artefact.title)?.[0] ?? ""}</span>
+          </p>
+        ) : (
+          <p className="truncate text-xs font-medium text-primary">{artefact.title}</p>
+        )}
+        <p className={cx("truncate text-tertiary", fluid ? "text-sm" : "text-xs")} title={fluid ? artefact.recordLabel : undefined}>
+          {artefact.recordLabel}
+        </p>
         <div className="flex items-center gap-1.5">
           <Badge size="sm" color={meta.badgeColor}>
             {artefact.type}
@@ -183,8 +204,13 @@ export function ArtefactLightbox({
           </div>
           <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_320px]">
             <div className="flex flex-col gap-4">
-              <div className="relative flex h-80 items-center justify-center rounded-lg bg-secondary">
-                <meta.icon className="size-16 text-quaternary" />
+              <div className="relative flex h-80 items-center justify-center overflow-hidden rounded-lg bg-secondary">
+                {artefact.previewSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={assetPath(artefact.previewSrc)} alt={artefact.metaTitle} className="size-full object-contain" />
+                ) : (
+                  <meta.icon className="size-16 text-quaternary" />
+                )}
                 <button
                   type="button"
                   aria-label="Previous artefact"

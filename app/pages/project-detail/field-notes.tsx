@@ -973,6 +973,8 @@ export function FieldRow({
   const current = notes ?? EMPTY_FIELD_NOTES;
   const empty = typeof value === "string" && EMPTY.has(value);
   const noted = hasNotes(notes);
+  // A row is a toggle while it has notes or an open composer: a field being given its first comment has no notes yet, and the row must still close it (the designer, 15 Dec 2026: "can't collapse accordion when clicking accordion").
+  const toggleable = noted || !!composer;
   const annotate = !!onEdit && takesNotes(label);
   const save = (next: FieldNotes) =>
     fieldNotesActions.setFieldNotes(recordId, fieldKey, next);
@@ -997,13 +999,15 @@ export function FieldRow({
             className={cx("group-hover/field:opacity-100", !noted && "-mr-3")}
           />
         )}
-        {noted && (
+        {toggleable && (
           <span className="flex shrink-0 items-center gap-1">
-            <NoteIndicators notes={current} />
+            {noted && <NoteIndicators notes={current} />}
+            {/* pointer-events-none: once it is rotated the chevron has a transform of its own, which paints it above the row-wide toggle button behind it, so a click on it (the obvious place to click to close) hit the icon and did nothing. */}
             <ChevronDown
+              aria-hidden
               className={cx(
-                "size-3.5 text-fg-quaternary transition-transform duration-150",
-                open && "rotate-180",
+                "pointer-events-none size-3.5 text-fg-quaternary transition-transform duration-150",
+                (open || composer) && "rotate-180",
               )}
             />
           </span>
@@ -1042,10 +1046,10 @@ export function FieldRow({
       <div
         className={cx(
           "group/field flex items-start gap-1 rounded-md transition-colors",
-          (noted || onEdit) && !(open || composer) && "hover:bg-primary_hover",
+          (toggleable || onEdit) && !(open || composer) && "hover:bg-primary_hover",
         )}
       >
-        {noted ? (
+        {toggleable ? (
           // The toggle covers the row from behind its text, so a control in the row (the help icon, a link in the value)
           // sits above it and is not a button inside a button.
           <div
@@ -1055,9 +1059,14 @@ export function FieldRow({
             <button
               type="button"
               data-row-toggle
-              aria-expanded={open}
-              aria-label={`${label}: ${open ? "hide" : "show"} notes`}
-              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open || !!composer}
+              aria-label={`${label}: ${open || composer ? "hide" : "show"} notes`}
+              onClick={() => {
+                if (open || composer) {
+                  setOpen(false);
+                  setComposer(null);
+                } else setOpen(true);
+              }}
               className="absolute inset-0 cursor-pointer rounded-md outline-focus-ring focus-visible:outline-2"
             />
             {body}

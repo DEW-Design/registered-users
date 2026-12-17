@@ -1,0 +1,6 @@
+# 2026-12-17 - A long record name no longer breaks the header
+
+- **Dec 17 2026: A long record name no longer breaks the header.** Backstage note (REQ-39), a picture of the panel header for "Chrysanthemoides monilifera ssp. monilifera" with Add, Edit and "..." dropped onto a line of their own under the name: "Layout breaks, please fix." Principle: 7 (design every state: a long name, which "we can't control", `2026-12-17-08`).
+  - **Cause.** The title row wrapped (`flex-wrap`), so a name plus the red alert weed badge left no room beside it and the actions fell under it; the kind's shape, in the same wrapping row, could sit alone above a wrapped name.
+  - **What changed.** The row no longer wraps: the name block takes the space (`flex-1 min-w-0`) and wraps inside it, the actions keep their size (`shrink-0`) at the top right. The shape sits on the name's first line, and the badge wraps beneath the name. Project and record headers, panel and full view: `record-panel.tsx`, `record-full-view.tsx`.
+  - **Verified.** `tsc`, `eslint` clean; live at 1440 wide, 0 console errors: the Chrysanthemoides observation in the panel (name on two lines, badge under it, actions top right, strip under) and an occurrence in the full view. Not exercised: the project header with a very long name, narrow widths, a record with a photo and a long name.

@@ -571,8 +571,11 @@ behaves the same way, on every card and every page.
      card being edited, inside its own border, and stays at the bottom of the window while the card runs past it (a card with a
      map is taller than a short window). "Unsaved changes" appears beside it once there are any; the card's own title is not
      repeated ("Editing <title>").
-   - **A page that edits every card at once (a record, "Edit record"):** the pair sits in one sticky footer across the bottom of
-     the page, reading "Editing <cards>, unsaved changes", and covers every card in edit mode.
+   - **A page that edits every card at once (a record, "Edit record"):** the pair sits in one sticky footer at the bottom of
+     what scrolls (the page in the full view, the panel's own body in the side panel, never fixed to the window, so it cannot run past the panel's
+     corners), and covers every card in edit mode. It says only "Unsaved changes", once there are any, as the one-card edit does
+     (designer, 17 Dec 2026: "of course you're editing the entire section, UX copy is poor"): the cards in edit mode already say what is being
+     edited, and the buttons say what they do.
    - MUST NOT draw both on one page, or put a one-card edit's pair in a page footer, where a person has to look for it.
 5. **Leaving:** Cancel or Exit with unsaved changes asks first. Save and Cancel return to the view the edit was
    started from (a side panel stays a side panel, a full view stays a full view). **Save shows what it changed (designer,

@@ -1,0 +1,6 @@
+# 2026-12-17 - A tree row's type text says what the type means on hover
+
+- **Dec 17 2026: A tree row's type text says what the type means on hover.** Backstage note (REQ-37), a picture of the tree's quiet type text ("Population", "Non-biotic"): "how would I know what is population / individual etc.?". Principles: 5 (make it obvious), 4 (every word from its source). Follows `2026-12-17-24`.
+  - **What changed.** The quiet type text on an occurrence or observation row has a hover note: its full type and the meaning in the business's own words, from `TYPE_DESCRIPTIONS` (`survey-data.ts`, via `typeDescription`): "Observation-Population: Counts and structure of a group of one species", "Occurrence-Individual: One organism, recorded on its own", "Observation-Non-biotic: Soil, ground cover and other physical conditions". Nothing is written new (0.3). `record-type-tag.tsx`.
+  - **Verified.** `tsc`, `eslint` clean; live: the title attribute reads right on each of the five types in the tree, 0 console errors. Not exercised: seeing it on screen (a native title note), touch, keyboard.
+  - **Open.** A native hover note is findable only by hovering, and is not there on touch or keyboard. A visible way in would be the key explaining each type in a "?" popover (a Tooltip or popover on the key, which would show all five definitions at once); proposed, not built.

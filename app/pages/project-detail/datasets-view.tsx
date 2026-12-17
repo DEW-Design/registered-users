@@ -121,6 +121,11 @@ function recordsAdded(view: RunView | null): string {
   return view.failed ? "None" : String(placedRows(view));
 }
 
+/** The methodologies a dataset's files are tagged to (each file has its own, chosen in the upload from the project's), each named once, in the order the files are. */
+function methodologiesOf(d: { files: { methodology?: string }[] }): string[] {
+  return [...new Set(d.files.map((f) => f.methodology).filter((m): m is string => !!m))];
+}
+
 function retry(id: string) {
   // A fault on our side is transient: the second attempt succeeds.
   restartIngestion(id, "success");
@@ -170,7 +175,7 @@ export function DatasetsTab({ datasetHref }: { datasetHref: (id: string) => stri
 
   const query = search.trim().toLowerCase();
   const matches = query
-    ? rows.filter((r) => [r.dataset.id, r.dataset.uploadedBy, ...r.dataset.files.map((f) => f.name)].some((v) => v.toLowerCase().includes(query)))
+    ? rows.filter((r) => [r.dataset.id, r.dataset.uploadedBy, ...r.dataset.files.map((f) => f.name), ...methodologiesOf(r.dataset)].some((v) => v.toLowerCase().includes(query)))
     : rows;
   const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
   const currentPage = Math.min(page, pageCount);
@@ -190,7 +195,7 @@ export function DatasetsTab({ datasetHref }: { datasetHref: (id: string) => stri
           <div className="flex flex-wrap items-center gap-3">
             <ToolbarSearch
               label="Search datasets"
-              placeholder="Search ID, file or uploader"
+              placeholder="Search ID, file, methodology or uploader"
               value={search}
               onChange={(value) => {
                 setSearch(value);
@@ -217,13 +222,14 @@ export function DatasetsTab({ datasetHref }: { datasetHref: (id: string) => stri
             <TableCard.Root className="flex max-h-[calc(100dvh-16rem)] min-h-48 flex-col">
               <Table layout="fixed" className="min-w-[1200px]" bodyScrollable aria-label="Datasets">
                 <Table.Header sticky>
-                  <Table.Head id="id" label="Dataset" isRowHeader className="w-[11%]" />
-                  <Table.Head id="file" label="File" className="w-[20%]" />
-                  <Table.Head id="by" label="Uploaded by" className="w-[12%]" />
-                  <Table.Head id="at" label="Uploaded" className="w-[10%]" />
-                  <Table.Head id="added" label="Records added" className="w-[11%]" />
-                  <Table.Head id="status" label="Status" className="w-[16%]" />
-                  <Table.Head id="restrictions" label="Restrictions" className="w-[20%]" />
+                  <Table.Head id="id" label="Dataset" isRowHeader className="w-[10%]" />
+                  <Table.Head id="file" label="File" className="w-[22%]" />
+                  <Table.Head id="methodology" label="Methodology" className="w-[14%]" />
+                  <Table.Head id="by" label="Uploaded by" className="w-[11%]" />
+                  <Table.Head id="at" label="Uploaded" className="w-[9%]" />
+                  <Table.Head id="added" label="Records added" className="w-[10%]" />
+                  <Table.Head id="status" label="Status" className="w-[12%]" />
+                  <Table.Head id="restrictions" label="Restrictions" className="w-[12%]" />
                 </Table.Header>
                 <Table.Body items={paged.map((r) => ({ ...r, id: r.dataset.id }))}>
                   {(r) => (
@@ -232,10 +238,25 @@ export function DatasetsTab({ datasetHref }: { datasetHref: (id: string) => stri
                         <span className="text-sm font-medium whitespace-nowrap text-primary group-hover:text-brand-700 group-hover:underline">{r.id}</span>
                       </Table.Cell>
                       <Table.Cell>
-                        <span className="text-sm text-secondary">
-                          {r.dataset.files[0]?.name ?? "Not provided"}
-                          {r.dataset.files.length > 1 && <span className="text-tertiary"> and {r.dataset.files.length - 1} more</span>}
-                        </span>
+                        {/* A file name is cut at the end with an ellipsis, never renamed (designer, 17 Dec 2026: "It should truncate not rename"); the whole name, and any further files, are the tooltip. */}
+                        {(() => {
+                          const files = r.dataset.files;
+                          const name = files[0]?.name ?? "Not provided";
+                          const more = files.length > 1 ? ` and ${files.length - 1} more` : "";
+                          return (
+                            <span className="flex min-w-0 text-sm text-secondary" title={name + more}>
+                              <span className="truncate">{name.replace(/\.[A-Za-z0-9]{1,5}$/, "")}</span>
+                              <span className="shrink-0 whitespace-pre">{(/\.[A-Za-z0-9]{1,5}$/.exec(name)?.[0] ?? "") + more}</span>
+                            </span>
+                          );
+                        })()}
+                      </Table.Cell>
+                      <Table.Cell>
+                        {/* What the dataset's files are tagged to in the upload; a project can have several methodologies, each dataset names its own. */}
+                        {(() => {
+                          const names = methodologiesOf(r.dataset);
+                          return <span className={names.length ? "text-sm text-secondary" : "text-sm text-tertiary"}>{names.length ? names.join(", ") : "Not provided"}</span>;
+                        })()}
                       </Table.Cell>
                       <Table.Cell>
                         <span className="text-sm text-secondary">{r.dataset.uploadedBy}</span>
@@ -375,6 +396,7 @@ function DatasetDetail({ row, datasetId, backHref, recordsHref, projectRestricti
       <RecordHero eyebrow="Dataset" title={d.id} actions={<RecordActionBar onDark primary={approve ?? fix} menu={menu} />}>
         <HeroMeta label="File">{d.files.length === 0 ? "Not provided" : d.files.length === 1 ? d.files[0].name : `${d.files.length} files`}</HeroMeta>
         <HeroMeta label="Project">{d.projectCode}</HeroMeta>
+        {methodologiesOf(d).length > 0 && <HeroMeta label="Methodology">{methodologiesOf(d).join(", ")}</HeroMeta>}
         <HeroMeta label="Uploaded by">{d.uploadedBy}</HeroMeta>
         <HeroMeta label="Uploaded">{formatShortDate(d.uploadedAt)}</HeroMeta>
         <HeroMeta label="Status">

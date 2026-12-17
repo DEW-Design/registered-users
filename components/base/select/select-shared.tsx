@@ -16,6 +16,8 @@ export type SelectItemType = {
     /** The end of the label that is never cut: where the label is too long for its line the middle gives way and this stays (a file's version and extension, "01.xlsx"). Opt-in; without it a long label is cut at its end. */
     labelEnd?: string;
     /** Secondary text displayed alongside the label. */
+    /** Short text before the label, in the supporting colour (an ID before a name). Searchable. Opt-in: a list without it is unchanged. */
+    labelPrefix?: string;
     supportingText?: string;
     /** A pill at the far right of the row (a limit that goes with the choice: "Max 2 years"). Opt-in; the row is as it was without it. */
     pill?: string;

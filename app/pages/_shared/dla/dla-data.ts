@@ -306,8 +306,8 @@ export function validateDla(draft: DlaDraft, mode: "draft" | "submit" = "submit"
   if (!draft.requestor.organisation.trim()) errors["requestor.organisation"] = "Enter your organisation";
 
   if (!draft.keyContact.isRequestor) {
-    if (!draft.keyContact.name.trim()) errors["keyContact.name"] = "Enter the key contact's name";
-    if (!draft.keyContact.email.trim()) errors["keyContact.email"] = "Enter the key contact's email address";
+    // One field: a person is chosen, which sets both their name and their email (the form's key contact combo box), so one message covers both. An address already saved that is not valid is still refused.
+    if (!draft.keyContact.name.trim() || !draft.keyContact.email.trim()) errors["keyContact.name"] = "Choose the key contact";
     else if (!EMAIL.test(draft.keyContact.email.trim())) errors["keyContact.email"] = "Enter a valid email address";
   }
   return errors;

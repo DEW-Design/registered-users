@@ -3,6 +3,7 @@
 import { Inter } from "next/font/google";
 import { Screens } from "./screens";
 import { recordFrames } from "./record-screens";
+import { dlaFrames } from "./dla-screens";
 
 // The wireframe is set in Inter (the designer, 3 Dec 2026: "Change font to inter"). Loaded here, for this lab only: the app's own faces (Barlow for the product, Geist for the docs) are not touched.
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
@@ -42,7 +43,7 @@ const AUDIT = [
   { group: "Project audit log", id: "audit-edited-open", title: "Project audit log: A change opened" },
   { group: "Project audit log", id: "audit-life", title: "Project audit log: A project with a history" },
 ];
-const INDEX = [...GROUPED, ...recordFrames(), ...AUDIT];
+const INDEX = [...GROUPED, ...recordFrames(), ...AUDIT, ...dlaFrames()];
 
 export default function LoFiScreens() {
   return (
@@ -52,7 +53,7 @@ export default function LoFiScreens() {
           <p className="m-0 text-xs font-semibold tracking-wide text-gray-600 uppercase">Lab, not product</p>
           <h1 className="m-0 text-2xl font-semibold text-gray-950">Project flow, low fidelity</h1>
           <p className="m-0 max-w-[760px] text-sm text-gray-700">
-            The registered user&apos;s flow from Add Project, through the dataset upload, to the validation of the file (running, successful, partly successful, failed), drawn in the low fidelity style, for the BRD. Wording is the live flow&apos;s as of 3 Dec 2026. Seventy-five screens: Add Project, the dataset upload and its validation in four states, every kind and type of record (ten events, two occurrences, four observations) viewed, edited and with Manage concepts open, and the project&apos;s Audit Log; each frame can be screenshotted on its own.
+            The registered user&apos;s flow from Add Project, through the dataset upload, to the validation of the file (running, successful, partly successful, failed), drawn in the low fidelity style, for the BRD. Wording is the live flow&apos;s as of 3 Dec 2026. One hundred and four screens: Add Project, the dataset upload and its validation in four states, every kind and type of record (ten events, two occurrences, four observations) viewed, edited and with Manage concepts open, the project&apos;s Audit Log, and the Restricted data access request (DLA) from its list and two-step form to the record in each status and the reviewer&apos;s decisions; each frame can be screenshotted on its own.
           </p>
           <div className="grid grid-cols-3 gap-x-10 gap-y-6">
             {[...new Set(INDEX.map((s) => s.group))].map((g) => (

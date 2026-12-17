@@ -1,0 +1,7 @@
+# 2026-12-17 - Location in hierarchy is the tree component
+
+- **Dec 17 2026: Location in hierarchy is the tree component.** Backstage note (REQ-32), a picture of the hierarchy card (hand-drawn rows, indented): "Let's please bring the tree component here." Follows REQ-29 point 2 ("the same component as the one we're using in the tree"). Principle: 3 (one system).
+  - **What changed.** The card's hand-built list is the design system's `TreeView` with the records tree's own row (shape, name cut with an ellipsis and a tooltip, `RecordTypeTag` at the right, the project as a gray "Project" badge), connectors and chevrons, open down to the record, which is highlighted as the selected row is in the tree. Steps open their record; while editing, or on the current row, a press does nothing. `Hierarchy`, `record-full-view.tsx`.
+  - **Verified.** `tsc`, `eslint` clean; live at 1440 wide, 0 console errors: an occurrence, three steps down. A first try dimmed the current row (disabled) and overflowed the 20rem card with the longest tag; the current row now has no tag (the header says it) and is not disabled.
+  - **Not exercised:** pressing a step, folding a step, editing mode, a long project name beyond the ellipsis, the side panel (it has no side card).
+  - **Open.** The nested indent plus tags makes the card tight at 20rem; if names are often long, the card could be wider or the tags dropped here.

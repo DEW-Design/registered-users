@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { parseDate } from "@internationalized/date";
 import { ArrowLeft, Trash01 } from "@untitledui/icons";
@@ -22,10 +22,12 @@ import { fullName } from "@/app/pages/_shared/user-management/um-data";
 import { useUsers } from "@/app/pages/_shared/user-management/um-store";
 import { useRoleHref } from "@/lib/use-role-href";
 import { cx } from "@/utils/cx";
-import { DLA_ROOT, emptyDlaDraft, errorGroup, keyContactOf, validateDla, type Dla, type DlaDraft, type DlaErrors, type DlaGroup } from "@/app/pages/_shared/dla/dla-data";
+import { DLA_ROOT, emptyDlaDraft, errorGroup, keyContactOf, requestorName, validateDla, type Dla, type DlaDraft, type DlaErrors, type DlaGroup } from "@/app/pages/_shared/dla/dla-data";
 import { formatShortDate } from "@/app/pages/_shared/dsa/dsa-data";
 import { StepCard, SummaryRow } from "@/app/pages/project-registration/option-2/review-section";
 import { sampleDla } from "@/app/pages/_shared/dla/dla-sample";
+import { sameOrganisation, useKeyContactOptions } from "@/app/pages/_shared/dla/dla-contacts";
+import { useDlas } from "@/app/pages/_shared/dla/dla-store";
 
 // The Restricted data access request form, one page (it was three steps until 7 Dec 2026). Step 1 (the locations
 // and their access levels) and step 3 (the review and the terms) are gone; what is left is step 2, with less asked of the requester (the designer, 7 Dec 2026):
@@ -102,6 +104,24 @@ export function DlaForm({
   });
   const [attempt, setAttempt] = useState<Attempt>(null);
   const [dirty, setDirty] = useState(false);
+
+  // A new request opens with the person's organisation already chosen (REQ-10, 16 Dec 2026). The app holds no organisation on a registered user's account, so it is the one on the person's own
+  // latest request (the same placeholder person as the list's "My requests"). It is read once the requests have loaded from this browser, only into an empty organisation, and is not an edit:
+  // closing the form straight away does not ask whether to discard.
+  const allDlas = useDlas();
+  const ownOrganisation = useMemo(
+    () =>
+      allDlas
+        .filter((d) => requestorName(d.requestor) === CURRENT_USER_NAME && d.requestor.organisation.trim())
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.requestor.organisation ?? "",
+    [allDlas],
+  );
+  const organisationPrefilled = useRef(false);
+  useEffect(() => {
+    if (initial || renewFrom || organisationPrefilled.current || !ownOrganisation) return;
+    organisationPrefilled.current = true;
+    setDraft((d) => (d.requestor.organisation.trim() ? d : { ...d, requestor: { ...d.requestor, organisation: ownOrganisation } }));
+  }, [initial, renewFrom, ownOrganisation]);
   const [confirmBack, setConfirmBack] = useState(false);
   const [step, setStep] = useState<Step>("request");
   const [visited, setVisited] = useState<Set<Step>>(new Set());
@@ -151,11 +171,37 @@ export function DlaForm({
   const updateRequestor = (patch: Partial<DlaDraft["requestor"]>) => update({ requestor: { ...draft.requestor, ...patch } });
   const updateKeyContact = (patch: Partial<DlaDraft["keyContact"]>) => update({ keyContact: { ...draft.keyContact, ...patch } });
 
+  // The key contact is one field: a person chosen from those at the organisation above (REQ-9, 16 Dec 2026). What is typed in it only searches; the name and email are set by choosing. A contact chosen
+  // at one organisation is cleared when the organisation becomes another one, so a request never names someone from a different organisation than its own.
+  const [contactText, setContactText] = useState(() => (initial ?? renewFrom)?.keyContact.name ?? "");
+  const [contactOrg, setContactOrg] = useState(() => (initial ?? renewFrom)?.requestor.organisation ?? "");
+  const setOrganisation = (organisation: string) => {
+    const clears = !draft.keyContact.isRequestor && !!draft.keyContact.email && !sameOrganisation(organisation, contactOrg);
+    update({ requestor: { ...draft.requestor, organisation }, ...(clears ? { keyContact: { ...draft.keyContact, name: "", email: "" } } : {}) });
+    if (clears) setContactText("");
+  };
+  const keyContactOptions = useKeyContactOptions({
+    organisation: draft.requestor.organisation,
+    requestorName: `${draft.requestor.firstName} ${draft.requestor.lastName}`,
+    saved: draft.keyContact.isRequestor ? { name: "", email: "" } : draft.keyContact,
+  });
+  const chosenContact = draft.keyContact.isRequestor ? undefined : keyContactOptions.find((o) => o.email === draft.keyContact.email);
+  const contactQuery = contactText.trim().toLowerCase();
+  // Typing narrows the list; a person already chosen shows the whole list again when the field is opened (as the organisation field does).
+  // The items are made once per change to the list, not on every render: the organisation field's blur re-renders the form as the person clicks into this one, and a new array of items at that moment makes the
+  // combo box close the list it has just opened.
+  const contactItems = useMemo(() => {
+    const listed = chosenContact || !contactQuery ? keyContactOptions : keyContactOptions.filter((o) => (o.name + " " + o.email).toLowerCase().includes(contactQuery));
+    return listed.map((o) => ({ id: o.id, label: o.name, supportingText: o.email }));
+  }, [keyContactOptions, chosenContact, contactQuery]);
+
   // The Pre-fill sample content switch (Prototype tools bar, CONTRACTS 3.14): every question, with the key contact as someone else so their fields are asked. Only a new request has it.
   const sampleKey = useSampleContent({
     value: { draft },
     onChange: (s) => {
       setDraft(s.draft);
+      setContactText(s.draft.keyContact.name);
+      setContactOrg(s.draft.requestor.organisation);
       setDirty(true);
     },
     sample: sampleDla,
@@ -300,8 +346,8 @@ export function DlaForm({
                   className="sm:col-span-2"
                   items={listedOrganisations.map((name) => ({ id: name, label: name }))}
                   inputValue={draft.requestor.organisation}
-                  onInputChange={(v) => updateRequestor({ organisation: v })}
-                  onSelectionChange={(k) => k != null && updateRequestor({ organisation: String(k) })}
+                  onInputChange={setOrganisation}
+                  onSelectionChange={(k) => k != null && setOrganisation(String(k))}
                   isInvalid={!!errors["requestor.organisation"]}
                   hint={errors["requestor.organisation"]}
                 >
@@ -321,23 +367,36 @@ export function DlaForm({
                   <RadioButton value="other" label="Someone else at my organisation" />
                   {!draft.keyContact.isRequestor && (
                     <div className={NESTED_FIELDS}>
-                      <Input
-                        label="Key contact name"
+                      <Select.ComboBox
+                        label="Key contact"
+                        hideRequiredIndicator
                         isRequired
-                        value={draft.keyContact.name}
-                        onChange={(v) => updateKeyContact({ name: v })}
-                        isInvalid={!!errors["keyContact.name"]}
-                        hint={errors["keyContact.name"]}
-                      />
-                      <Input
-                        label="Key contact email"
-                        isRequired
-                        type="email"
-                        value={draft.keyContact.email}
-                        onChange={(v) => updateKeyContact({ email: v })}
-                        isInvalid={!!errors["keyContact.email"]}
-                        hint={errors["keyContact.email"]}
-                      />
+                        placeholder={draft.requestor.organisation.trim() ? "Search by name or email" : "Choose your organisation first"}
+                        isDisabled={!draft.requestor.organisation.trim()}
+                        validationBehavior="aria"
+                        items={contactItems}
+                        selectedKey={chosenContact?.id ?? null}
+                        inputValue={contactText}
+                        onInputChange={(v) => {
+                          setContactText(v);
+                          if (!v && draft.keyContact.email) updateKeyContact({ name: "", email: "" });
+                        }}
+                        onSelectionChange={(k) => {
+                          const picked = keyContactOptions.find((o) => o.id === k);
+                          if (!picked) return;
+                          setContactText(picked.name);
+                          setContactOrg(draft.requestor.organisation);
+                          updateKeyContact({ name: picked.name, email: picked.email });
+                        }}
+                        isInvalid={!!(errors["keyContact.name"] || errors["keyContact.email"])}
+                        hint={
+                          errors["keyContact.name"] ||
+                          errors["keyContact.email"] ||
+                          (draft.requestor.organisation.trim() && keyContactOptions.length === 0 ? `No one from ${draft.requestor.organisation.trim()} is registered on BioData SA yet.` : chosenContact?.email)
+                        }
+                      >
+                        {(item) => <Select.Item id={item.id} label={item.label} stacked trailingText={item.supportingText} />}
+                      </Select.ComboBox>
                     </div>
                   )}
                 </RadioGroup>

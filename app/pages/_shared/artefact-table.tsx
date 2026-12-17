@@ -32,6 +32,7 @@ const createdTime = (a: Artefact) => {
 };
 
 const sortKeys: Record<string, (a: Artefact) => SortValue> = {
+  objectId: (a) => a.objectId,
   title: (a) => a.title,
   type: (a) => artefactTypeLabel[a.type],
   record: (a) => a.recordLabel,
@@ -54,7 +55,7 @@ export function ArtefactTable({ artefacts, onOpen }: { artefacts: Artefact[]; on
   const query = search.trim().toLowerCase();
   const matching = artefacts
     .filter(filter.matches)
-    .filter((a) => !query || [a.title, a.recordLabel, a.creator, a.format, artefactTypeLabel[a.type]].some((v) => v.toLowerCase().includes(query)));
+    .filter((a) => !query || [a.objectId, a.title, a.recordLabel, a.creator, a.format, artefactTypeLabel[a.type]].some((v) => v.toLowerCase().includes(query)));
   const rows = sortRows(matching, sort, sortKeys);
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pageCount);
@@ -110,12 +111,13 @@ export function ArtefactTable({ artefacts, onOpen }: { artefacts: Artefact[]; on
             onRowAction={(key) => onOpen(artefacts.findIndex((a) => a.id === key))}
           >
             <Table.Header sticky>
-              <Table.Head id="title" label="Attached resource" isRowHeader allowsSorting className="w-[30%]" />
-              <Table.Head id="type" label="Type" allowsSorting className="w-[11%]" />
-              <Table.Head id="record" label="Attached to" allowsSorting className="w-[20%]" />
-              <Table.Head id="creator" label="Creator" allowsSorting className="w-[15%]" />
-              <Table.Head id="created" label="Created" allowsSorting className="w-[13%]" />
-              <Table.Head id="size" label="Size" className="w-[11%]" />
+              <Table.Head id="objectId" label="Artefact/Object ID" isRowHeader allowsSorting className="w-[19%]" />
+              <Table.Head id="title" label="Attached resource" allowsSorting className="w-[24%]" />
+              <Table.Head id="type" label="Type" allowsSorting className="w-[10%]" />
+              <Table.Head id="record" label="Attached to" allowsSorting className="w-[17%]" />
+              <Table.Head id="creator" label="Creator" allowsSorting className="w-[11%]" />
+              <Table.Head id="created" label="Created" allowsSorting className="w-[10%]" />
+              <Table.Head id="size" label="Size" className="w-[9%]" />
             </Table.Header>
             <Table.Body items={paged}>
               {(a) => {
@@ -123,16 +125,27 @@ export function ArtefactTable({ artefacts, onOpen }: { artefacts: Artefact[]; on
                 return (
                   <Table.Row id={a.id} textValue={a.title} className="group cursor-pointer">
                     <Table.Cell>
-                      <div className="flex items-center gap-2">
+                      <span className="block truncate text-sm font-medium text-primary group-hover:text-brand-700 group-hover:underline" title={a.objectId}>
+                        {a.objectId}
+                      </span>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <div className="flex min-w-0 items-center gap-2">
                         <Icon className="size-4 shrink-0 text-quaternary" />
-                        <span className="text-sm font-medium text-primary group-hover:text-brand-700 group-hover:underline">{a.title}</span>
+                        <span className="flex min-w-0 text-sm text-secondary" title={a.title}>
+                          {/* Cut at the end of the base name, the extension kept so the file type stays visible. */}
+                          <span className="truncate">{a.title.replace(/\.[A-Za-z0-9]{1,5}$/, "")}</span>
+                          <span className="shrink-0">{/\.[A-Za-z0-9]{1,5}$/.exec(a.title)?.[0] ?? ""}</span>
+                        </span>
                       </div>
                     </Table.Cell>
                     <Table.Cell>
                       <span className="text-sm whitespace-nowrap text-tertiary">{artefactTypeLabel[a.type]}</span>
                     </Table.Cell>
                     <Table.Cell>
-                      <span className="text-sm text-tertiary">{a.recordLabel}</span>
+                      <span className="block truncate text-sm text-tertiary" title={a.recordLabel}>
+                        {a.recordLabel}
+                      </span>
                     </Table.Cell>
                     <Table.Cell>
                       <span className="text-sm whitespace-nowrap text-tertiary">{a.creator}</span>

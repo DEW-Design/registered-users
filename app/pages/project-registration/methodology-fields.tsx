@@ -17,6 +17,10 @@ import type { SurveyType } from "./types";
 const SURVEY_METHOD_CV_ID = "BIODATA-102";
 const SURVEY_METHODOLOGY_CV_ID = "BIODATA-117";
 
+/** The Bushland Condition Monitoring methodology. It is a project of its own (designer, 17 Dec 2026: "BCM is treated separately ... a stand alone
+ *  project"): a project that has it has no other methodology, and one that has another cannot add it. */
+export const BCM_METHODOLOGY = "BCM";
+
 /** The entry that asks what the methodology is, when none in the list fits. */
 export const OTHER_METHODOLOGY = "Other";
 

@@ -20,7 +20,7 @@ import { BentoCard } from "@/app/pages/_shared/bento-card";
 import { ANALYSIS_REPORTING_OPTIONS, COLLECTION_METHOD_OPTIONS, COLLECTION_METHOD_OPTIONS_V2, REGISTRATION_SPECIES, ROLE_IN_PROJECT_OPTIONS, ROLE_OF_WORK_OPTIONS } from "../data";
 import { GeoExtentMapFirst } from "@/app/pages/_shared/geo-extent/geo-extent-map-first";
 import { ProjectAccessSelect } from "../project-access";
-import { OTHER_METHODOLOGY, useMethodologyOptions } from "../methodology-fields";
+import { BCM_METHODOLOGY, OTHER_METHODOLOGY, useMethodologyOptions } from "../methodology-fields";
 import { ManagerCard } from "../step-1-project-details";
 import { OFFERED_RESTRICTION_TYPES, RESTRICTION_TYPE_META, RestrictionTypeFields } from "../step-3-privacy-restrictions";
 import { SpeciesOfConcern, StatewideRestrictedSpeciesDialog } from "../species-restriction";
@@ -631,7 +631,11 @@ function MethodologyList({ state, onChange, showErrors, kind }: SectionProps & {
   const set = (list: MethodologyChoice[]) => patchCollection(analysis ? { analyses: list } : { methodologies: list });
   const update = (rid: number, patch: Partial<MethodologyChoice>) => set(chosen.map((m) => (m.rid === rid ? { ...m, ...patch } : m)));
   const add = (id: string) => set([...chosen, { rid: Math.max(0, ...chosen.map((m) => m.rid ?? 0)) + 1, id, note: "" }]);
-  const addable = options.filter((name) => name === OTHER_METHODOLOGY || !chosen.some((m) => m.id === name));
+  // BCM stands alone (designer, 17 Dec 2026): once it is chosen nothing more is added, and it is offered only while nothing else is chosen.
+  const hasBcm = !analysis && chosen.some((m) => m.id === BCM_METHODOLOGY);
+  const addable = options.filter(
+    (name) => (name === OTHER_METHODOLOGY || !chosen.some((m) => m.id === name)) && (analysis || name !== BCM_METHODOLOGY || chosen.length === 0),
+  );
   // The picker is out of the way behind "Add a methodology" (or "Add another ..." once one is added) and opens when it is pressed, so the group opens as one quiet action,
   // not a field to fill (the designer, 30 Nov 2026: "that systematic bit should just be a '+ Add a methodology', no?").
   const [adding, setAdding] = useState(false);
@@ -677,7 +681,16 @@ function MethodologyList({ state, onChange, showErrors, kind }: SectionProps & {
           </div>
         );
       })}
-      {adding ? (
+      {hasBcm ? (
+        <AlertFullWidth
+          color="brand"
+          title="BCM is a project of its own"
+          description="No other methodology can be added to this project. To use another methodology, remove BCM first."
+          confirmLabel=""
+          contained
+          wrap
+        />
+      ) : adding ? (
         <MultiSelect
           aria-label={`Add a ${noun}`}
           selectionMode="single"

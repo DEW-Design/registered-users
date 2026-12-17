@@ -22,10 +22,12 @@
 // button, or a double-click on a tree item or a table row).
 
 import {
+  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
   type MouseEvent,
 } from "react";
@@ -42,7 +44,10 @@ import {
   Table as TableIcon,
   Tag01,
 } from "@untitledui/icons";
+import { FittedText } from "@/app/pages/_shared/fitted-text";
 import { Badge } from "@/components/base/badges/badges";
+import { MethodologyBadge, useMethodologyLabel } from "./methodology-badge";
+import { RecordTypeTag } from "./record-type-tag";
 import { ToolbarSearch } from "@/app/pages/_shared/toolbar-search";
 import { Table, TableCard } from "@/components/application/table/table";
 import { TreeView } from "@/components/application/tree-view/tree-view";
@@ -61,14 +66,27 @@ import { UploadDatasetButton } from "@/app/pages/_shared/upload-dataset-button";
 import { hasDateField } from "./field-schema";
 import { RecordFullView, type EditTarget } from "./record-full-view";
 import { RecordFullscreenV3 } from "./record-fullscreen";
-import { EventShape, KindShapeLegend, typeLabel } from "@/app/pages/_shared/record-shapes";
+import { EventShape, KindShapeLegend } from "@/app/pages/_shared/record-shapes";
 import { formatDate, type RecordKind, type SurveyRecord } from "./survey-data";
 import { useEditStore } from "./edit-store";
 import { useFlagCounts } from "./review-view";
-import { type FilterSection, type FilterSelection, useSelectionFilter } from "@/app/pages/_shared/list-filter";
+import {
+  type FilterSection,
+  type FilterSelection,
+  useSelectionFilter,
+} from "@/app/pages/_shared/list-filter";
 import { AttributeFilterChips } from "@/app/pages/_shared/attribute-filter";
 import { FilterMenu } from "@/app/pages/_shared/filter-menu";
-import { SAMPLING_TYPES, childOptions, commonNameOf, createRecord, duplicateRecord, nameSubline, occurrenceStart, type ChildOption } from "./record-rules";
+import {
+  SAMPLING_TYPES,
+  childOptions,
+  commonNameOf,
+  createRecord,
+  duplicateRecord,
+  nameSubline,
+  occurrenceStart,
+  type ChildOption,
+} from "./record-rules";
 
 export type KindFilter = "all" | RecordKind;
 
@@ -150,6 +168,7 @@ export function RecordsExplorer({
   view,
   onViewChange,
   focusField,
+  onEditProject,
 }: {
   ref?: Ref<RecordsExplorerHandle>;
   selectedId: string | null;
@@ -160,10 +179,21 @@ export function RecordsExplorer({
   onViewChange: (next: RecordsView) => void;
   /** A field to scroll to and highlight in the details panel (from an artefact's "Open record"). */
   focusField?: { recordId: string; key: string; nonce: number } | null;
+  /** The project's own Edit, in the project's header here: the page opens the Overview's editor (the project's details live there, not in this panel). */
+  onEditProject?: () => void;
 }) {
   // Records come from the session store, so added, edited and deleted records show here at once.
-  const { records, recordById, ancestorsOf, project, meta, canEdit, forMethodology } = useEditStore();
+  const {
+    records,
+    recordById,
+    ancestorsOf,
+    project,
+    meta,
+    canEdit,
+    forMethodology,
+  } = useEditStore();
   const projectTitle = project.details.shortTitle;
+  const methodologyLabel = useMethodologyLabel();
   const ALL_PARENT_IDS = records
     .filter((r) => records.some((c) => c.parentId === r.id))
     .map((r) => r.id);
@@ -186,10 +216,18 @@ export function RecordsExplorer({
     | { for: string | null; creating: SurveyRecord; target?: undefined }
   >(null);
   const topRef = useRef<HTMLDivElement>(null);
-  const bringToTop = () => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const openEdit = (sectionId?: string, fieldKey?: string, addSection?: boolean) => {
+  const bringToTop = () =>
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const openEdit = (
+    sectionId?: string,
+    fieldKey?: string,
+    addSection?: boolean,
+  ) => {
     if (!recordById(selectedId)) return;
-    setPanelEdit({ for: selectedId, target: { sectionId: sectionId ?? "*", fieldKey, addSection } });
+    setPanelEdit({
+      for: selectedId,
+      target: { sectionId: sectionId ?? "*", fieldKey, addSection },
+    });
     bringToTop();
   };
   if (panelEdit && panelEdit.for !== selectedId) setPanelEdit(null);
@@ -212,7 +250,9 @@ export function RecordsExplorer({
     origin: "panel" | "full" | "empty" = "panel",
   ) => {
     // A record's "Duplicate" starts from a copy of that record (`copyOf` sets `duplicateOf`); any other option starts blank.
-    const source = option.duplicateOf ? records.find((r) => r.id === option.duplicateOf) : undefined;
+    const source = option.duplicateOf
+      ? records.find((r) => r.id === option.duplicateOf)
+      : undefined;
     const blank = source
       ? duplicateRecord({ source, parent, recordedBy: "Olivia Wyatt", records })
       : createRecord({
@@ -238,7 +278,9 @@ export function RecordsExplorer({
     fromPanel.current = origin === "empty";
     setFullscreen("edit");
   };
-  useImperativeHandle(ref, () => ({ add: (option) => startAdd(null, option, "empty") }));
+  useImperativeHandle(ref, () => ({
+    add: (option) => startAdd(null, option, "empty"),
+  }));
   const closeFullscreen = () => {
     fromPanel.current = false;
     wasEditing.current = false;
@@ -268,7 +310,8 @@ export function RecordsExplorer({
     const box = rowRef.current?.getBoundingClientRect();
     const left = box?.left ?? 0;
     const right = box?.right ?? window.innerWidth;
-    if (view === "tree") setTreePct(clampPct(((x - left - 8) / rowTotal()) * 100));
+    if (view === "tree")
+      setTreePct(clampPct(((x - left - 8) / rowTotal()) * 100));
     else setPanelWidth(clampWidth(right - x - 8));
   };
   const onHandleStep = (step: -1 | 1) => {
@@ -300,17 +343,20 @@ export function RecordsExplorer({
     }),
     [flagCounts],
   );
-  const filterApi = useSelectionFilter(RECORD_FILTERS, getters, filter, (next) => {
-    onFilterChange(next);
-    setPage(1);
-  });
+  const filterApi = useSelectionFilter(
+    RECORD_FILTERS,
+    getters,
+    filter,
+    (next) => {
+      onFilterChange(next);
+      setPage(1);
+    },
+  );
   const filterOn = filterApi.count > 0 || query.trim() !== "";
   const matches = useMemo(
     () =>
       records.filter(
-        (r) =>
-          filterApi.matches(r) &&
-          matchesSearch(r, query.trim(), r.name),
+        (r) => filterApi.matches(r) && matchesSearch(r, query.trim(), r.name),
       ),
     [records, filterApi, query],
   );
@@ -391,7 +437,65 @@ export function RecordsExplorer({
   );
 
   const selected = selectedRecord;
-  const treeSelectedKey = selectedId ?? PROJECT_NODE;
+  // A record being added in the side panel shows in the tree already, under the record it will sit under, selected (designer, 17 Dec 2026: "If I'm
+  // adding a new record ... I need to see a preview of where it's sitting under ... WYSIWYG"). It is not saved: the row is a preview, and goes with the form.
+  const pending = panelEdit?.creating ?? null;
+  const treeSelectedKey = pending?.id ?? selectedId ?? PROJECT_NODE;
+  // The preview row can be far down a long tree: bring it into view once, when the add starts (the tree's own scroller, not the page).
+  const pendingId = pending?.id;
+  useEffect(() => {
+    if (!pendingId) return;
+    const t = setTimeout(() => {
+      const row = document.querySelector<HTMLElement>(
+        `[data-key="${CSS.escape(pendingId)}"]`,
+      );
+      let box = row?.parentElement ?? null;
+      while (box && getComputedStyle(box).overflowY !== "auto")
+        box = box.parentElement;
+      if (!row || !box) return;
+      box.scrollTop +=
+        row.getBoundingClientRect().top -
+        box.getBoundingClientRect().top -
+        box.clientHeight / 2;
+    }, 150);
+    return () => clearTimeout(t);
+  }, [pendingId]);
+
+  // A row is the name, cut with an ellipsis when it is long, then its tag, which is never cut (designer, 17 Dec 2026: "What if the names were really
+  // long? We can't control that."); the full name is the tooltip. The ID is not on the row: it is the first fact of the panel's header, a column of the
+  // table and found by the search, so the tree keeps the room for the name ("the ids on the right ... weigh whether it is important enough to be there").
+  const rowLabel = (name: string, nameClass: string) => (
+    <FittedText text={name} className={nameClass} />
+  );
+  // The tag and the flag marker sit at the far right, where the ID was (designer, 17 Dec 2026: "why not move the tags to the far right now?"):
+  // every tag lines up in one column whatever the name's length, and the name takes the rest of the row.
+  const rowAction = (tag: ReactNode, flags?: ReactNode) => (
+    <span className="flex shrink-0 items-center gap-2">
+      {flags}
+      {tag}
+    </span>
+  );
+
+  const previewNode = pending ? (
+    <TreeView.Item
+      key={pending.id}
+      id={pending.id}
+      textValue={`New ${pending.type}`}
+    >
+      <TreeView.ItemContent
+        icon={recordIcon(pending)}
+        className="bg-brand-50 hover:bg-brand-50"
+        action={rowAction(<RecordTypeTag record={pending} quiet />)}
+      >
+        {rowLabel(
+          pending.kind === "event"
+            ? `New ${pending.type.toLowerCase()}`
+            : `New ${pending.type.toLowerCase()} ${pending.kind}`,
+          "text-brand-secondary",
+        )}
+      </TreeView.ItemContent>
+    </TreeView.Item>
+  ) : null;
 
   const renderNode = (r: SurveyRecord) => {
     const kids = records.filter(
@@ -406,30 +510,23 @@ export function RecordsExplorer({
             r.id === treeSelectedKey && "bg-brand-50 hover:bg-brand-50",
             !isMatch && "cursor-default! hover:bg-transparent!",
           )}
-          action={
-            <span className="flex shrink-0 items-center gap-2">
-              <FlagMarker count={flagCounts.get(r.id) ?? 0} />
-              <span className="text-xs font-normal text-tertiary tabular-nums">
-                {r.code}
-              </span>
-            </span>
-          }
+          action={rowAction(
+            <RecordTypeTag record={r} quiet />,
+            <FlagMarker count={flagCounts.get(r.id) ?? 0} />,
+          )}
         >
-          <span
-            className={cx(
+          {rowLabel(
+            r.name,
+            cx(
               r.id === treeSelectedKey
                 ? "text-brand-secondary"
                 : "text-secondary",
               r.scientificName === r.name && "italic",
-            )}
-          >
-            {r.name}
-          </span>
-          <span className="ml-2 text-xs font-normal text-tertiary">
-            {typeLabel(r)}
-          </span>
+            ),
+          )}
         </TreeView.ItemContent>
         {kids.map(renderNode)}
+        {pending && pending.parentId === r.id && previewNode}
       </TreeView.Item>
     );
   };
@@ -438,60 +535,61 @@ export function RecordsExplorer({
 
   // The full screen record view: viewing a record wide, or a new record being added (also from the empty state).
   const fullscreenView = (
-  <RecordFullscreenV3
-    isOpen={fullscreen !== null}
-    isEditing={fullscreen === "edit" || cardEditing}
-    onClose={closeFullscreen}
-    label={`${creating ? "New record" : (selected?.name ?? projectTitle)}, full screen`}
-  >
-    {fullscreen === "edit" && creating ? (
-      <RecordFullView
-        key={creating.id}
-        record={creating}
-        isNew
-        foldedInEdit={addFolds}
-        onSelect={() => {}}
-        onAdd={() => {}}
-        onExit={closeFullscreen}
-        onEditingChange={setCardEditing}
-        onCreated={(r) => {
-          setCreating(null);
-          onSelect(r.id);
-          setEditTarget(undefined);
-          if (fromPanel.current) closeFullscreen();
-          else setFullscreen("view");
-        }}
-        onDiscardNew={() => {
-          setCreating(null);
-          if (fromPanel.current) closeFullscreen();
-          else setFullscreen("view");
-        }}
-      />
-    ) : selected ? (
-      <RecordFullView
-        key={`${selected.id}-${editTarget ? `${editTarget.sectionId}-${editTarget.fieldKey ?? ""}` : "view"}`}
-        record={selected}
-        onSelect={(id) => {
-          setEditTarget(undefined);
-          onSelect(id);
-        }}
-        onAdd={(parent, o) => startAdd(parent, o, "full")}
-        onExit={closeFullscreen}
-        initialEdit={editTarget}
-        onEditingChange={onCardEditingChange}
-      />
-    ) : (
-      <div className="mx-auto w-full max-w-3xl py-8">
-        <RecordPanel
-          record={undefined}
-          onSelect={onSelect}
-          onEdit={openEdit}
-          onAdd={startAdd}
-          onFullscreen={closeFullscreen}
+    <RecordFullscreenV3
+      isOpen={fullscreen !== null}
+      isEditing={fullscreen === "edit" || cardEditing}
+      onClose={closeFullscreen}
+      label={`${creating ? "New record" : (selected?.name ?? projectTitle)}, full screen`}
+    >
+      {fullscreen === "edit" && creating ? (
+        <RecordFullView
+          key={creating.id}
+          record={creating}
+          isNew
+          foldedInEdit={addFolds}
+          onSelect={() => {}}
+          onAdd={() => {}}
+          onExit={closeFullscreen}
+          onEditingChange={setCardEditing}
+          onCreated={(r) => {
+            setCreating(null);
+            onSelect(r.id);
+            setEditTarget(undefined);
+            if (fromPanel.current) closeFullscreen();
+            else setFullscreen("view");
+          }}
+          onDiscardNew={() => {
+            setCreating(null);
+            if (fromPanel.current) closeFullscreen();
+            else setFullscreen("view");
+          }}
         />
-      </div>
-    )}
-  </RecordFullscreenV3>
+      ) : selected ? (
+        <RecordFullView
+          key={`${selected.id}-${editTarget ? `${editTarget.sectionId}-${editTarget.fieldKey ?? ""}` : "view"}`}
+          record={selected}
+          onSelect={(id) => {
+            setEditTarget(undefined);
+            onSelect(id);
+          }}
+          onAdd={(parent, o) => startAdd(parent, o, "full")}
+          onExit={closeFullscreen}
+          initialEdit={editTarget}
+          onEditingChange={onCardEditingChange}
+        />
+      ) : (
+        <div className="mx-auto w-full max-w-3xl py-8">
+          <RecordPanel
+            record={undefined}
+            onSelect={onSelect}
+            onEdit={openEdit}
+            onEditProject={onEditProject}
+            onAdd={startAdd}
+            onFullscreen={closeFullscreen}
+          />
+        </div>
+      )}
+    </RecordFullscreenV3>
   );
 
   // A project with no records yet (a project just created): one empty state in place of the toolbar, the tree and the
@@ -509,7 +607,12 @@ export function RecordsExplorer({
               : "Records appear here once a dataset is uploaded to this project."
           }
         >
-          <UploadDatasetButton projectId={meta.id} label="Upload a dataset" color="primary" size="md" />
+          <UploadDatasetButton
+            projectId={meta.id}
+            label="Upload a dataset"
+            color="primary"
+            size="md"
+          />
           {canEdit && (
             <AddRecordMenu
               options={childOptions(null, [])}
@@ -594,7 +697,16 @@ export function RecordsExplorer({
                     ? `${matches.length} of ${records.length} records match`
                     : `${records.length} records`}
                 </p>
-                <KindShapeLegend className="ml-auto" />
+                <KindShapeLegend
+                  className="ml-auto"
+                  counts={{
+                    event: matches.filter((r) => r.kind === "event").length,
+                    occurrence: matches.filter((r) => r.kind === "occurrence")
+                      .length,
+                    observation: matches.filter((r) => r.kind === "observation")
+                      .length,
+                  }}
+                />
                 {!filterOn && (
                   <ExpandAllToggle
                     allOpen={allOpen}
@@ -619,7 +731,21 @@ export function RecordsExplorer({
                   size="md"
                   selectionMode="none"
                   expandedKeys={
-                    filterOn ? new Set([PROJECT_NODE, ...treeIds]) : openKeys
+                    filterOn
+                      ? new Set([PROJECT_NODE, ...treeIds])
+                      : pending
+                        ? new Set([
+                            ...openKeys,
+                            ...(pending.parentId
+                              ? [
+                                  pending.parentId,
+                                  ...ancestorsOf(
+                                    recordById(pending.parentId)!,
+                                  ).map((a) => a.id),
+                                ]
+                              : []),
+                          ])
+                        : openKeys
                   }
                   // While a filter or search is on, rows shown only as context (parents of a match)
                   // are disabled: they read as context, and only the matches can be picked.
@@ -632,37 +758,37 @@ export function RecordsExplorer({
                       : []
                   }
                   onExpandedChange={(keys) => setExpanded(new Set(keys))}
-                  onAction={(key) =>
-                    onSelect(key === PROJECT_NODE ? null : String(key))
-                  }
+                  onAction={(key) => {
+                    if (pending && key === pending.id) return;
+                    onSelect(key === PROJECT_NODE ? null : String(key));
+                  }}
                 >
                   <TreeView.Item id={PROJECT_NODE} textValue={projectTitle}>
                     <TreeView.ItemContent
                       icon={EventShape}
                       className={cx(
-                                    treeSelectedKey === PROJECT_NODE &&
+                        treeSelectedKey === PROJECT_NODE &&
                           "bg-brand-50 hover:bg-brand-50",
                       )}
-                      action={
-                        <span className="shrink-0 text-xs font-normal text-tertiary">
-                          {meta.code}
-                        </span>
-                      }
+                      action={rowAction(
+                        methodologyLabel ? (
+                          <MethodologyBadge />
+                        ) : (
+                          <Badge size="sm" color="gray">
+                            Project
+                          </Badge>
+                        ),
+                      )}
                     >
-                      <span
-                        className={
-                          treeSelectedKey === PROJECT_NODE
-                            ? "text-brand-secondary"
-                            : "text-secondary"
-                        }
-                      >
-                        {projectTitle}
-                      </span>
-                      <span className="ml-2 text-xs font-normal text-tertiary">
-                        Project
-                      </span>
+                      {rowLabel(
+                        projectTitle,
+                        treeSelectedKey === PROJECT_NODE
+                          ? "text-brand-secondary"
+                          : "text-secondary",
+                      )}
                     </TreeView.ItemContent>
                     {roots.map(renderNode)}
+                    {pending && pending.parentId === null && previewNode}
                   </TreeView.Item>
                 </TreeView>
               </div>
@@ -672,7 +798,9 @@ export function RecordsExplorer({
               className="flex min-h-0 flex-1 flex-col rounded-none shadow-none ring-0"
               onDoubleClick={openFullscreenFrom}
             >
-              <Table layout="fixed" className="min-w-[1100px]"
+              <Table
+                layout="fixed"
+                className="min-w-[1100px]"
                 aria-label="Project records"
                 bodyScrollable
                 sortDescriptor={sort}
@@ -682,12 +810,42 @@ export function RecordsExplorer({
                 }}
               >
                 <Table.Header sticky>
-                  <Table.Head id="code" label="ID" isRowHeader allowsSorting className="w-[12%]" />
-                  <Table.Head id="name" label="Name" allowsSorting className="w-[30%]" />
-                  <Table.Head id="kind" label="Record" allowsSorting className="w-[12%]" />
-                  <Table.Head id="type" label="Type" allowsSorting className="w-[14%]" />
-                  <Table.Head id="date" label="Date" allowsSorting className="w-[12%]" />
-                  <Table.Head id="parentId" label="Within" className="w-[20%]" />
+                  <Table.Head
+                    id="code"
+                    label="ID"
+                    isRowHeader
+                    allowsSorting
+                    className="w-[12%]"
+                  />
+                  <Table.Head
+                    id="name"
+                    label="Name"
+                    allowsSorting
+                    className="w-[30%]"
+                  />
+                  <Table.Head
+                    id="kind"
+                    label="Record"
+                    allowsSorting
+                    className="w-[12%]"
+                  />
+                  <Table.Head
+                    id="type"
+                    label="Type"
+                    allowsSorting
+                    className="w-[14%]"
+                  />
+                  <Table.Head
+                    id="date"
+                    label="Date"
+                    allowsSorting
+                    className="w-[12%]"
+                  />
+                  <Table.Head
+                    id="parentId"
+                    label="Within"
+                    className="w-[20%]"
+                  />
                 </Table.Header>
                 <Table.Body items={paged}>
                   {(r) => {
@@ -714,11 +872,25 @@ export function RecordsExplorer({
                         </Table.Cell>
                         <Table.Cell>
                           <div className="flex min-w-0 flex-col">
-                            <span className={cx("flex items-center gap-2 text-sm font-medium text-primary", r.scientificName === r.name && "italic")}>
+                            <span
+                              className={cx(
+                                "flex items-center gap-2 text-sm font-medium text-primary",
+                                r.scientificName === r.name && "italic",
+                              )}
+                            >
                               {r.name}
                               <FlagMarker count={flagCounts.get(r.id) ?? 0} />
                             </span>
-                            {nameSubline(r) && <span className={cx("text-xs text-tertiary", nameSubline(r)?.italic && "italic")}>{nameSubline(r)?.text}</span>}
+                            {nameSubline(r) && (
+                              <span
+                                className={cx(
+                                  "text-xs text-tertiary",
+                                  nameSubline(r)?.italic && "italic",
+                                )}
+                              >
+                                {nameSubline(r)?.text}
+                              </span>
+                            )}
                           </div>
                         </Table.Cell>
                         <Table.Cell>
@@ -776,7 +948,9 @@ export function RecordsExplorer({
           value={view === "tree" ? treePct : panelWidth}
           onMove={onHandleMove}
           onStep={onHandleStep}
-          onReset={() => (view === "tree" ? setTreePct(TREE_PCT) : setPanelWidth(440))}
+          onReset={() =>
+            view === "tree" ? setTreePct(TREE_PCT) : setPanelWidth(440)
+          }
         />
 
         <aside
@@ -809,21 +983,22 @@ export function RecordsExplorer({
               />
             </div>
           ) : (
-          <RecordPanel
-            record={selected}
-            focusField={
-              focusField && focusField.recordId === selected?.id
-                ? focusField
-                : null
-            }
-            onSelect={onSelect}
-            onEdit={openEdit}
-            onAdd={startAdd}
-            onFullscreen={() => {
-              setEditTarget(undefined);
-              setFullscreen("view");
-            }}
-          />
+            <RecordPanel
+              record={selected}
+              focusField={
+                focusField && focusField.recordId === selected?.id
+                  ? focusField
+                  : null
+              }
+              onSelect={onSelect}
+              onEdit={openEdit}
+              onEditProject={onEditProject}
+              onAdd={startAdd}
+              onFullscreen={() => {
+                setEditTarget(undefined);
+                setFullscreen("view");
+              }}
+            />
           )}
         </aside>
         {fullscreenView}

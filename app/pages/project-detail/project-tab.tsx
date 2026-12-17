@@ -540,6 +540,8 @@ export function hasRestrictionToAdd(restrictions: { hasRestrictions: boolean; en
 export interface ProjectTabHandle {
   /** Opens "Add restriction", as the section's own button does. */
   addRestriction: () => void;
+  /** Opens the Overview chapter's editor (Project details and Data owner), as its own "Edit details" button does: the project's Edit, from the records panel (designer, 17 Dec 2026). */
+  editOverview: () => void;
 }
 
 export function ProjectTab({
@@ -630,7 +632,6 @@ export function ProjectTab({
     changeOpenSections(new Set([...openSections, key]));
     return true;
   };
-  useImperativeHandle(ref, () => ({ addRestriction: () => setEditing("add-restriction") }));
   // A person is there when something of them is written: a contact or manager the form left blank is not one.
   const written = (p: { firstName: string; lastName: string; email: string }) => `${p.firstName}${p.lastName}${p.email}`.trim() !== "";
   // A person's details are for the project's team and the admins (the designer, 1 Dec 2026): anyone else sees the data owner's organisation and no one in it, and no Project managers card
@@ -688,6 +689,7 @@ export function ProjectTab({
     setEditingSection(null);
     onEditingChange?.(false);
   };
+  useImperativeHandle(ref, () => ({ addRestriction: () => setEditing("add-restriction"), editOverview: () => startSection("overview") }));
   const overviewIds: ProjectCardId[] = ["details", "owner"];
   const collectionIds: ProjectCardId[] = ["extent", "collection"];
   const privacyIds: ProjectCardId[] = enabled.map((m) => m.key);
