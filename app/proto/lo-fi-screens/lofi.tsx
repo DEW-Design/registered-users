@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DLA_SECTION_LABEL } from "@/lib/registered-user-nav";
 
 // LAB, not product (CONTRACTS 5.4): the low fidelity drawing the business uses in its BRD (the designer, 3 Dec 2026: "get me the entire project flow in the same style as this low fidelity ... the intention is to pass on
 // screenshots to the business team to add to the BRD"). The style is the Figma wireframe's (Biodata Wireframe Presentation, node 55:27498): black and white with greys, a text-only "BioData SA" header, a plain list for the
@@ -34,7 +35,7 @@ const Tick = () => (
   </svg>
 );
 
-const NAV = ["Home", "Projects", "Explore", "Data Licence Agreement", "Nominate Sensitive Species", "Template Finder", "Reports"];
+const NAV = ["Home", "Projects", "Explore", DLA_SECTION_LABEL, "Nominate Sensitive Species", "Template Finder", "Reports"];
 
 /** One screen of the flow: a numbered caption above, then the page. `id` is the anchor the index links to. */
 export function Frame({ id, number, title, note, active = "Projects", children }: { id: string; number: number; title: string; note?: string; active?: string; children: ReactNode }) {

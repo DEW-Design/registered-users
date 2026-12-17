@@ -99,12 +99,12 @@ const projectSortKeys: Record<string, (p: Project) => SortValue> = {
 const PAD = "@max-[1100px]:px-4 @max-[560px]:px-3";
 // Each band's shares add up to 100: a hidden column in a fixed table still holds its share unless the others take it.
 const COL = {
-  code: `w-[10%] @max-[860px]:w-[12%] @max-[700px]:w-[15%] @max-[560px]:w-[23%] ${PAD}`,
-  project: `w-[28%] @max-[860px]:w-[33%] @max-[700px]:w-[39%] @max-[560px]:w-[39%] ${PAD}`,
-  org: `w-[18%] @max-[860px]:w-[22%] @max-[700px]:w-[24%] @max-[560px]:hidden ${PAD}`,
-  status: `w-[16%] @max-[860px]:w-[19%] @max-[700px]:w-[22%] @max-[560px]:w-[38%] ${PAD}`,
-  contributor: `w-[16%] @max-[860px]:hidden ${PAD}`,
-  updated: `w-[12%] @max-[860px]:w-[14%] @max-[700px]:hidden ${PAD}`,
+  code: `w-[9%] @max-[860px]:w-[12%] @max-[700px]:w-[15%] @max-[560px]:w-[23%] ${PAD}`,
+  project: `w-[30%] @max-[860px]:w-[33%] @max-[700px]:w-[39%] @max-[560px]:w-[39%] ${PAD}`,
+  org: `w-[23%] @max-[860px]:w-[22%] @max-[700px]:w-[24%] @max-[560px]:hidden ${PAD}`,
+  status: `w-[13%] @max-[860px]:w-[19%] @max-[700px]:w-[22%] @max-[560px]:w-[38%] ${PAD}`,
+  contributor: `w-[15%] @max-[860px]:hidden ${PAD}`,
+  updated: `w-[10%] @max-[860px]:w-[14%] @max-[700px]:hidden ${PAD}`,
 };
 
 export function ProjectListContent({ scope }: { scope?: ProjectScope } = {}) {
@@ -223,12 +223,14 @@ export function ProjectListContent({ scope }: { scope?: ProjectScope } = {}) {
                   </Table.Cell>
                   <Table.Cell className={COL.project}>
                     {/* The name alone: a description under it is an antipattern (the designer, 11 Dec 2026). It is on the project's own page. */}
-                    <p className={`text-sm font-medium text-primary ${project.href ? "group-hover:text-brand-700 group-hover:underline" : ""}`}>
+                    <p title={project.name} className={`truncate text-sm font-medium text-primary ${project.href ? "group-hover:text-brand-700 group-hover:underline" : ""}`}>
                       {project.name}
                     </p>
                   </Table.Cell>
                   <Table.Cell className={COL.org}>
-                    <span className="text-sm text-secondary">{project.org}</span>
+                    <span className="block truncate text-sm text-secondary" title={project.org}>
+                      {project.org}
+                    </span>
                   </Table.Cell>
                   <Table.Cell className={COL.status}>
                     <Badge size="sm" color={project.statusColor}>
@@ -236,9 +238,9 @@ export function ProjectListContent({ scope }: { scope?: ProjectScope } = {}) {
                     </Badge>
                   </Table.Cell>
                   <Table.Cell className={COL.contributor}>
-                    <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
                       <Avatar size="xs" initials={project.contributorInitials} alt={project.contributorName} />
-                      <span className="text-sm text-secondary">{project.contributorName}</span>
+                      <span className="truncate text-sm text-secondary">{project.contributorName}</span>
                     </div>
                   </Table.Cell>
                   <Table.Cell className={COL.updated}>

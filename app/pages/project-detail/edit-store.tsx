@@ -23,6 +23,7 @@ import { logProjectChanges, logProjectEvent } from "@/app/pages/_shared/project-
 import type { UserRole } from "@/lib/user-role";
 import type { FormState } from "@/app/pages/project-registration/option-2/sections";
 import type { ProjectMeta, ProjectSeed } from "./project-seed";
+import { BCM_METHODOLOGY } from "../project-registration/methodology-fields";
 import { migrateRecord, withRedAlertWeeds, type SurveyRecord } from "./survey-data";
 import { canContain, eventTypeChoices, resolveInherited, retypeEvent } from "./record-rules";
 import { fieldNotesActions } from "./field-notes-store";
@@ -112,7 +113,7 @@ export function EditStoreProvider({ canEdit, role, seed, children }: { canEdit: 
   );
   // A record that inherits sections from its parent event is read with them filled in, once, here, so every screen shows the event's current values
   // and the record never stores them (record-rules.ts `resolveInherited`). A record that inherits nothing is returned as it is.
-  const bcm = project.collection.collectionMethods.includes("systematic") && !!project.collection.methodologies?.some((m) => m.id === "BCM");
+  const bcm = project.collection.collectionMethods.includes("systematic") && !!project.collection.methodologies?.some((m) => m.id === BCM_METHODOLOGY);
   const forMethodology = useCallback((record: SurveyRecord) => (bcm ? withRedAlertWeeds(record) : record), [bcm]);
   const records = useMemo(() => {
     const raw = [...seedRecords, ...reachable(seedRecords, addedHere)].map(forMethodology);

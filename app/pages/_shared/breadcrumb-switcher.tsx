@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import { ArrowRight, ChevronSelectorVertical } from "@untitledui/icons";
-import { Button as AriaButton, Dialog as AriaDialog, DialogTrigger as AriaDialogTrigger } from "react-aria-components";
+import {
+  Button as AriaButton,
+  Dialog as AriaDialog,
+  DialogTrigger as AriaDialogTrigger,
+} from "react-aria-components";
 import { Button } from "@/components/base/buttons/button";
 import { Popover } from "@/components/base/select/popover";
 import { Select } from "@/components/base/select/select";
@@ -23,6 +27,8 @@ export interface BreadcrumbSwitcherItem {
   label: string;
   /** A short secondary value shown after the label, e.g. the project's ID. Searchable too. */
   addon?: string;
+  /** A short value shown before the label in the supporting colour, e.g. the project's ID. Searchable too. */
+  lead?: string;
 }
 
 // The current record is the list's selected item (`selectedKey`), so it is drawn as the design system draws a selected item everywhere: its row tinted and a brand-coloured tick at the right. It was a small
@@ -75,10 +81,21 @@ export function BreadcrumbSwitcher({
         }
       >
         {label}
-        <ChevronSelectorVertical className="size-4 shrink-0 text-fg-quaternary" aria-hidden />
+        <ChevronSelectorVertical
+          className="size-4 shrink-0 text-fg-quaternary"
+          aria-hidden
+        />
       </AriaButton>
-      <Popover size="auto" placement="bottom start" offset={12} className="w-96 py-0">
-        <AriaDialog aria-label={ariaLabel} className="flex flex-col outline-hidden">
+      <Popover
+        size="auto"
+        placement="bottom start"
+        offset={12}
+        className="w-96 py-0"
+      >
+        <AriaDialog
+          aria-label={ariaLabel}
+          className="flex flex-col outline-hidden"
+        >
           <div className="p-2">
             <Select.ComboBox
               size="sm"
@@ -105,7 +122,12 @@ export function BreadcrumbSwitcher({
                   </Button>
                 </div>
               }
-              items={items.map((item) => ({ id: item.id, label: item.label, supportingText: item.addon }))}
+              items={items.map((item) => ({
+                id: item.id,
+                label: item.label,
+                supportingText: item.addon,
+                labelPrefix: item.lead,
+              }))}
               selectedKey={currentId}
               inputValue={query}
               onInputChange={setQuery}
@@ -118,7 +140,15 @@ export function BreadcrumbSwitcher({
               }}
             >
               {/* Choosing the row that is already the selection reports no change, so it closes the popup itself. */}
-              {(item) => <Select.Item {...item} onAction={item.id === currentId ? close : undefined} aria-label={item.id === currentId ? `${item.label}, current` : undefined} />}
+              {(item) => (
+                <Select.Item
+                  {...item}
+                  onAction={item.id === currentId ? close : undefined}
+                  aria-label={
+                    item.id === currentId ? `${item.label}, current` : undefined
+                  }
+                />
+              )}
             </Select.ComboBox>
           </div>
         </AriaDialog>

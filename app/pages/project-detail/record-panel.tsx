@@ -62,7 +62,11 @@ import {
   trapLabels,
 } from "./field-schema";
 import { RecordMap } from "./record-map";
-import { RecordHeaderMeta } from "./record-header-meta";
+import { HeaderFacts, RecordHeaderMeta } from "./record-header-meta";
+import { MethodologyBadge } from "./methodology-badge";
+import { speciesImage } from "@/app/pages/_shared/map-search/species-images";
+import { SiblingPager } from "./sibling-pager";
+import { RecordTypeTag } from "./record-type-tag";
 import { SiteScoresSection } from "./site-scores-section";
 import { flashElement } from "./flash";
 import { useShowSavedChanges } from "./record-changes";
@@ -525,17 +529,15 @@ export function SectionTitle({
   );
 }
 
-/** The record's path: in compact views the project and the current record, with every step between folded into "...". */
+/** The record's path, at most three levels: the project, the record, and between them its parent or a "..." menu of every step between. */
 export function Path({
   ancestors,
   current,
   onSelect,
-  fold = true,
 }: {
   ancestors: SurveyRecord[];
   current?: SurveyRecord;
   onSelect: (id: string | null) => void;
-  fold?: boolean;
 }) {
   const { project } = useEditStore();
   const crumb = (label: string, onPress: () => void, title?: string) => (
@@ -548,9 +550,10 @@ export function Path({
       {label}
     </button>
   );
-  // Compact views show only the first step (the project) and the current record; every step in
-  // between folds into one "..." menu. Full screen (fold={false}) shows the whole path.
-  const folded = fold && ancestors.length > 0;
+  // Never more than three levels (designer, 17 Dec 2026: "Breadcrumbs need to collapse sooner - not more than 3 levels deep"), in the panel and in the full view alike:
+  // the project, the record, and between them the record's parent, or, when there are two or more steps between, one "..." menu that holds them all (a menu of one
+  // would say less than the name it hides, so a single parent stays as a crumb, 17 Dec 2026).
+  const folded = ancestors.length > 1;
   const hidden = folded ? ancestors : [];
   const shown = folded ? [] : ancestors;
   return (
@@ -574,18 +577,27 @@ export function Path({
             >
               ...
             </Button>
-            <Dropdown.Popover placement="bottom start">
+            {/* The steps the path folds, outermost first, each with its shape, its name and its type tag at the right (designer, 17 Dec 2026: "the three
+                dot popup needs to be cleaned up"): a name alone does not say what the step is (a site or a visit), and the popup was as wide as its longest name. */}
+            <Dropdown.Popover placement="bottom start" className="w-72">
               <Dropdown.Menu
-                aria-label="Path"
+                aria-label="Steps between the project and this record"
                 onAction={(key) => onSelect(String(key))}
               >
                 {hidden.map((a) => (
                   <Dropdown.Item
                     key={a.id}
                     id={a.id}
-                    label={a.name}
+                    textValue={a.name}
                     icon={recordIcon(a)}
-                  />
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="min-w-0 grow truncate">{a.name}</span>
+                      <span className="shrink-0">
+                        <RecordTypeTag record={a} />
+                      </span>
+                    </span>
+                  </Dropdown.Item>
                 ))}
               </Dropdown.Menu>
             </Dropdown.Popover>
@@ -604,7 +616,12 @@ export function Path({
           <span
             aria-current="page"
             title={current.name}
-            className={cx("truncate px-1 py-0.5 font-medium text-primary", current.scientificName && current.name === current.scientificName && "italic")}
+            className={cx(
+              "truncate px-1 py-0.5 font-medium text-primary",
+              current.scientificName &&
+                current.name === current.scientificName &&
+                "italic",
+            )}
           >
             {current.name}
           </span>
@@ -805,6 +822,7 @@ export function RecordPanel({
   record,
   onSelect,
   onEdit,
+  onEditProject,
   onAdd,
   onFullscreen,
   focusField,
@@ -813,6 +831,8 @@ export function RecordPanel({
   onSelect: (id: string | null) => void;
   /** Opens the record full screen with a card in edit mode (the first, or a section and field). */
   onEdit: (sectionId?: string, fieldKey?: string, addSection?: boolean) => void;
+  /** The project's own Edit (the project's header, no record): the page opens the Overview's editor, where the project's details live. */
+  onEditProject?: () => void;
   onAdd: (parent: SurveyRecord | null, option: ChildOption) => void;
   onFullscreen: () => void;
   /** A field to scroll to and briefly highlight (from an artefact's "Open record"). */
@@ -878,21 +898,42 @@ export function RecordPanel({
           </nav>
           <FullscreenToggle isFullscreen={false} onToggle={onFullscreen} />
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
-          <div className="flex flex-col gap-1">
-            <p className="font-barlow flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
-              <EventShape className="size-4" />
-              Project, {store.meta.code}
-            </p>
-            <h2 className="text-xl font-semibold text-balance text-primary">
-              {store.project.details.shortTitle}
-            </h2>
+        {/* The record header's arrangement (designer, 17 Dec 2026, a picture of the record header: "clean up the UX"): the eyebrow
+            and title on the left, the actions at the right in line with them, the project's facts as the same bordered strip under (a try with the facts at the right and the actions beneath was reverted, designer, 17 Dec 2026: "Nah, revert back"). The line
+            that said how many records there are and to pick one is gone (2.12): the count is a fact, and the tree says to pick. */}
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <p className="font-barlow flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
+                <EventShape className="size-4" />
+                <span>Project</span>
+              </p>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h2 className="text-xl font-semibold text-balance text-primary">
+                  {store.project.details.shortTitle}
+                </h2>
+                <MethodologyBadge all />
+              </div>
+            </div>
+            <div className="shrink-0">
+              <RecordQuickActions
+                record={null}
+                onAdd={(o) => onAdd(null, o)}
+                onEdit={onEditProject}
+              />
+            </div>
           </div>
-          <RecordQuickActions record={null} onAdd={(o) => onAdd(null, o)} />
-          <p className="text-sm text-tertiary">
-            {store.records.length} records. Pick a record in the tree or the
-            table to see its details.
-          </p>
+          <HeaderFacts
+            facts={[
+              { label: "ID", value: store.meta.code },
+              ...(["event", "occurrence", "observation"] as const).map(
+                (kind) => ({
+                  label: `${kind[0].toUpperCase()}${kind.slice(1)}s`,
+                  value: store.records.filter((r) => r.kind === kind).length,
+                }),
+              ),
+            ]}
+          />
         </div>
       </div>
     );
@@ -912,69 +953,76 @@ export function RecordPanel({
           current={record}
           onSelect={onSelect}
         />
-        <FullscreenToggle isFullscreen={false} onToggle={onFullscreen} />
+        <div className="flex shrink-0 items-center gap-3">
+          <SiblingPager record={record} onSelect={onSelect} />
+          <FullscreenToggle isFullscreen={false} onToggle={onFullscreen} />
+        </div>
       </div>
 
       {/* Only the body scrolls, so the scrollbar starts under the header, as in the list beside it. */}
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">
         {/* The full view's header at the panel's size (designer, 23 Oct 2026: "make it look clean like it is in full
-            screen"): the kind's shape and type as the eyebrow, with the ID and date, then the name; the quick actions under it. */}
+            screen"): the kind's shape and type as the eyebrow (the ID is the strip's first fact, 17 Dec 2026), then the name, the quick actions at the right in line with them
+            (designer, 17 Dec 2026), and the facts as a bordered strip under them (a try with the facts at the right and the
+            actions beneath was reverted, designer, 17 Dec 2026: "Nah, revert back"). */}
         <div className="flex flex-col gap-3">
-          <div className="flex items-start gap-3">
-            {record.scientificName && (
-              <SpeciesPhoto
-                scientificName={record.scientificName}
-                alt={record.name}
-                fallbackIcon={recordIcon(record)}
-                className="size-12"
-              />
-            )}
-            <div className="flex min-w-0 flex-col gap-1">
-              <p className="font-barlow flex items-center gap-1 text-xs font-semibold tracking-wide text-quaternary uppercase">
-                <RecordIcon record={record} className="size-4 shrink-0" />
-                {/* One run of text, so the commas sit against the words and not in a flex gap. */}
-                <span>
-                  {typeLabel(record)}
-                  <span className="font-normal normal-case tracking-normal">
-                    , {record.code}
-                  </span>
-                </span>
-              </p>
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <h2
-                  className={cx(
-                    "text-xl font-semibold text-balance text-primary",
-                    record.scientificName === record.name && "italic",
-                  )}
-                >
-                  {record.name}
-                </h2>
-                <RedAlertWeedBadge record={record} />
-              </div>
-              {nameSubline(record) && (
-                <p
-                  className={cx(
-                    "text-sm text-tertiary",
-                    nameSubline(record)?.italic && "italic",
-                  )}
-                >
-                  {nameSubline(record)?.text}
-                </p>
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              {record.scientificName && speciesImage(record.scientificName) && (
+                <SpeciesPhoto
+                  scientificName={record.scientificName}
+                  alt={record.name}
+                  fallbackIcon={recordIcon(record)}
+                  className="size-12"
+                />
               )}
-              <div className="pt-1">
-                <RecordHeaderMeta record={record} />
+              <div className="flex min-w-0 flex-col gap-1">
+                <div className="flex items-start gap-2">
+                  <RecordIcon
+                    record={record}
+                    className="mt-2 size-4 shrink-0"
+                  />
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <h2
+                      className={cx(
+                        "text-xl font-semibold text-balance text-primary",
+                        record.scientificName === record.name && "italic",
+                      )}
+                    >
+                      {record.name}
+                    </h2>
+                  </div>
+                </div>
+                {nameSubline(record) && (
+                  <p
+                    className={cx(
+                      "text-sm text-tertiary",
+                      nameSubline(record)?.italic && "italic",
+                    )}
+                  >
+                    {nameSubline(record)?.text}
+                  </p>
+                )}
               </div>
             </div>
+            <div className="shrink-0">
+              <RecordQuickActions
+                record={record}
+                onAdd={(o) => onAdd(record, o)}
+                onEdit={() => onEdit()}
+                onDuplicate={onAdd}
+                onDelete={del.ask}
+                sections={record.sections.filter(
+                  (x) => !shownSections.includes(x),
+                )}
+                onAddSection={(id) => onEdit(id, undefined, true)}
+              />
+            </div>
           </div>
-          <RecordQuickActions
-            record={record}
-            onAdd={(o) => onAdd(record, o)}
-            onEdit={() => onEdit()}
-            onDuplicate={onAdd}
-            onDelete={del.ask}
-            sections={record.sections.filter((x) => !shownSections.includes(x))}
-            onAddSection={(id) => onEdit(id, undefined, true)}
-          />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <RecordHeaderMeta record={record} />
+            <RedAlertWeedBadge record={record} />
+          </div>
         </div>
 
         {record.locationNote && (

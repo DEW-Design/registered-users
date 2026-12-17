@@ -76,6 +76,7 @@ export const SelectItem = ({
     value,
     avatarUrl,
     supportingText,
+    labelPrefix,
     pill,
     pillColor = "gray",
     isDisabled,
@@ -94,7 +95,7 @@ export const SelectItem = ({
 
     const labelOrChildren = label || (typeof children === "string" ? children : "");
     const fullLabel = labelOrChildren + (labelEnd ?? "");
-    const textValue = supportingText ? fullLabel + " " + supportingText : fullLabel;
+    const textValue = [labelPrefix, fullLabel, supportingText].filter(Boolean).join(" ");
     // A label with a strategy for its cut (`labelEnd`, or the Select's `truncateAtWords`); any other label is cut at its end as before.
     const cutByStrategy = !!labelOrChildren && (!!labelEnd || !!truncateAtWords);
 
@@ -110,6 +111,7 @@ export const SelectItem = ({
                     labelEnd,
                     avatarUrl,
                     supportingText,
+                    labelPrefix,
                     pill,
                     pillColor,
                     isDisabled,
@@ -165,7 +167,8 @@ export const SelectItem = ({
                             {trailingText && <span className="max-w-[40%] shrink-0 truncate text-xs text-quaternary">{trailingText}</span>}
                         </div>
                     ) : (
-                    <div className={cx("flex w-full min-w-0 flex-1 flex-wrap", sizes[size].textContainer)}>
+                    <div className={cx("flex w-full min-w-0 flex-1", labelPrefix ? "flex-nowrap items-baseline gap-1.5" : "flex-wrap", sizes[size].textContainer)}>
+                        {labelPrefix && <span className={cx("shrink-0 whitespace-nowrap text-tertiary", sizes[size].text)}>{labelPrefix}</span>}
                         <AriaText slot="label" className={cx("font-medium whitespace-nowrap text-primary", cutByStrategy ? "min-w-0" : "truncate", sizes[size].text)}>
                             {cutByStrategy ? (
                                 <TruncatedLabel label={labelOrChildren} labelEnd={labelEnd} atWords={truncateAtWords} />

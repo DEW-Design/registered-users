@@ -5,6 +5,7 @@ import { firstNationsOptions } from "@/app/pages/_shared/dataset-upload/dataset-
 import { UploadScreens } from "./dataset-screens";
 import { RecordScreens } from "./record-screens";
 import { AuditScreens } from "./audit-screens";
+import { DlaScreens } from "./dla-screens";
 import { Area, Btn, Card, Check, Field, Footer, Frame, Group, Link, Nested, Notice, PageCard, Pair, Placeholder, Radio, Row, SectionHead, Summary } from "./lofi";
 
 // LAB, not product (CONTRACTS 5.4). The registered user's project flow, drawn in the low fidelity style (see lofi.tsx): Add Project from its first section to the project being created, then the first dataset upload.
@@ -343,6 +344,9 @@ export function Screens() {
 
       {/* ---------- The project's Audit Log tab ---------- */}
       <AuditScreens start={72} />
+
+      {/* ---------- The Restricted data access request (DLA): the list, the form, the record in each status, the menus and the reviewer ---------- */}
+      <DlaScreens start={76} />
     </>
   );
 }

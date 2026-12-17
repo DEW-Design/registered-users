@@ -1,0 +1,6 @@
+# 2026-12-17 - The path is never more than three levels deep
+
+- **Dec 17 2026: The path is never more than three levels deep.** Backstage note (REQ-38), a picture of the full view's path (Project > Site > Visit > Occurrence, four crumbs and the pager): "Breadcrumbs need to collapse sooner - not more than 3 levels deep." Principles: 1 (say less), 5 (where I am, how to get back). Revises `2026-12-17-11`.
+  - **What changed.** `Path` shows at most three levels in the panel and in the full view: the project, the record, and between them the parent (when there is one step) or one "..." menu holding every step between (when there are two or more). The full view no longer shows the whole path (`fold` is gone). The menu keeps the tree-style rows (shape, name, type tag). `record-panel.tsx`, `record-full-view.tsx`.
+  - **Verified.** `tsc`, `eslint` clean; live at 1440 wide, 0 console errors: an occurrence three steps down reads "Project > ... > Genista monspessulana". Not exercised: a record one or two steps down, the panel, the menu opened from the full view.
+  - **Open.** The parent is now behind the "..." for deep records, which `-11` had kept visible; the full view's "Location in hierarchy" card shows the whole chain, so the way back to every step is still one click away there.

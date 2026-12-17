@@ -1362,13 +1362,13 @@ function ObservationsSearch({ variant }: { variant: ExploreVariant }) {
   // see in South Australia (the map has nothing to plot then; a table has nothing to lose by showing the whole state). The keyword is the search card's field, passed to the
   // report as its search, so the screen has one search box, not two. A restricted record is kept to the areas by its block, as on the map, and no column shows a location.
   const tableAttributes = useMemo(() => exploreSpeciesAttributes(tableRows), [tableRows]);
-  // The split: the map keeps at least 240px and the table at least 280px (its toolbar, its header and a few rows); the map starts at half the height. The handle is the project
+  // The split: the map keeps at least 280px (the search card with its area chip, and the key under it, need about 275px; at 240px the card was squeezed and its search box cut off, the designer, 17 Dec 2026) and the table at least 280px (its toolbar, its header and a few rows); the map starts at half the height. The handle is the project
   // page's (drag, the arrow keys, a double click puts it back), and the table's full screen is the project page's details-panel control (`FullscreenToggle`): a way to read many
   // columns and rows, and back. The map is not given its own full screen: that is "Map only", one control per outcome (3.12).
   const splitHeight = () => splitRef.current?.getBoundingClientRect().height ?? 800;
   const clampMapPct = (pct: number) => {
     const total = splitHeight();
-    const px = Math.min(Math.max((pct / 100) * total, 240), total - 296);
+    const px = Math.min(Math.max((pct / 100) * total, 280), total - 296);
     return Math.round((px / total) * 1000) / 10;
   };
   const onSplitMove = ({ y }: { x: number; y: number }) => {

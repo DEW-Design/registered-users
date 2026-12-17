@@ -1,0 +1,6 @@
+# 2026-12-17 - The facts-right header try is reverted
+
+- **Dec 17 2026: The facts-right header try is reverted.** Backstage note (REQ-25), pointing at the "73" in the project header's facts strip: "Nah, revert back". It undoes `2026-12-17-14` (the facts strip at the right of the name with Add, Edit and "..." beneath it). Principle: 5 (the designer's reading of the screen wins where the repo cannot settle it).
+  - **What changed.** The side panel's headers (the project's and a record's) are back to the arrangement of `2026-12-17-01` and `-03`: the eyebrow and name at the left, the quick actions at the right in line with them, the bordered facts strip under the name. `app/pages/project-detail/record-panel.tsx`; the two header comments say a try was reverted. Nothing else from `-14` remains.
+  - **Verified.** `tsc`, `eslint`, `prettier --check` clean; live at 1440 wide, 0 console errors: a Site record (actions at the top right, ID and Type strip beneath). The project header (the same arrangement in the same file) was not screenshotted again.
+  - **Open.** The REQ-24 question (whether the facts belong at the right) is answered for now: no. `-14` is kept as history and is not rewritten (5.1).

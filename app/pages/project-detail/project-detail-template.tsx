@@ -681,6 +681,10 @@ function ProjectDetail({ basePath, notice }: ProjectDetailTemplateProps) {
                         onFilterChange={setRecordFilter}
                         view={recordsView}
                         onViewChange={setRecordsView}
+                        onEditProject={() => {
+                          flushSync(() => setDetailTab("project"));
+                          overviewRef.current?.editOverview();
+                        }}
                       />
                     </TabPanel>
 

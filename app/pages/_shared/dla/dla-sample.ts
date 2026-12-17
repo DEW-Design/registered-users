@@ -3,7 +3,7 @@ import { emptyDlaDraft, oneYearFrom, todayIso, type DlaDraft } from "@/app/pages
 
 // The request form's sample answers, for the Pre-fill sample content switch on the Prototype tools bar (CONTRACTS 3.14). It answers the fullest branch of the form:
 // every field of the requestor, the optional contact number and the critical start date too, and the key contact as someone else, so their name and email are asked
-// and answered. Honest (0.3): the organisation is a real BDBSA partner (ref-domain.md), both people are placeholders with example.com addresses, and the contact
+// and answered. Honest (0.3): the organisation is a real BDBSA partner (ref-domain.md), both people are placeholders (the key contact is Phoenix Baker at the same organisation, with the address the app already holds for them at that organisation, so the key contact field lists them and shows them chosen), and the contact
 // number is one the Australian Communications and Media Authority reserves for fiction.
 
 export interface DlaSample {
@@ -23,7 +23,7 @@ export function sampleDla(): DlaSample {
       purpose: "Monitoring biodiversity health and assessing threatened species distribution across the Flinders Ranges, to inform a collaborative regional ecology study.",
       proposedStart: inAMonth(),
       requestor: { firstName: "Olivia", lastName: "Wyatt", organisation: "South Australian Museum", email: "olivia.wyatt@example.com", phone: "0491 570 006" },
-      keyContact: { isRequestor: false, name: "Phoenix Baker", email: "phoenix.baker@example.com" },
+      keyContact: { isRequestor: false, name: "Phoenix Baker", email: "phoenix.baker@example.org" },
     },
   };
 }

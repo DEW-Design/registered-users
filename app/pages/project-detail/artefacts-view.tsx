@@ -52,6 +52,12 @@ import { segmentClass, segmentTrayClass } from "./segmented";
 export type FieldArtefact = Artefact & { recordId: string; fieldKey: string; addedBy: string };
 
 /** A file attached to a record's field, shaped for the artefact viewer. What the bulk upload template gave (`file.meta`) wins over the defaults. */
+// Sample pictures for the sample image attachments, from the species photos already in public/ (a bandicoot for the pouch check, a grass tree for the photopoint). A file with no entry here, or one a person uploads, keeps the file-type icon until it has a real picture; the Fairywren sample has none because there is no fairywren photo to use (0.3).
+const SAMPLE_PREVIEWS: Record<string, string> = {
+  "Pouch check photo.jpg": "/pages/species/isoodon-obesulus-2.jpg",
+  "Photopoint PP-0192, Oct 2025.jpg": "/pages/species/xanthorrhoea-semiplana.jpg",
+};
+
 export function fieldArtefact(
   { recordId, key, file }: { recordId: string; key: string; file: FieldFile },
   rec: Pick<SurveyRecord, "name" | "code"> & { type: string },
@@ -76,6 +82,7 @@ export function fieldArtefact(
     objectId: `${meta.objectPrefix}:${rec.code}:${file.id.toUpperCase()}`,
     description: `${m.description ? `${m.description.replace(/([^.!?])$/, "$1.")} ` : ""}${onProject ? `Attached to the project ${rec.code}, ${rec.name}.` : `Attached to "${field}" on ${rec.type} ${rec.code}, ${rec.name}.`}${file.review?.status === "rejected" ? ` Rejected by ${file.review.by}: ${file.review.reason}` : ""}`,
     review: file.review,
+    previewSrc: file.kind === "image" ? SAMPLE_PREVIEWS[file.name] : undefined,
     format: { image: "image/jpeg", pdf: "application/pdf", spreadsheet: "application/vnd.ms-excel", video: "video/mp4", link: "text/uri-list" }[file.kind],
     identifierUrl: file.url ?? "https://data.environment.sa.gov.au",
     licenseUrl: m.licence === "cc0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "https://creativecommons.org/licenses/by/4.0/",
@@ -145,7 +152,7 @@ export function ArtefactsView({
       (a) =>
         passesFilter(a) &&
         (!q ||
-          `${a.title} ${a.recordLabel} ${a.addedBy}`.toLowerCase().includes(q)),
+          `${a.objectId} ${a.title} ${a.recordLabel} ${a.addedBy}`.toLowerCase().includes(q)),
     );
     const key = sort.column as keyof FieldArtefact;
     return [...list].sort((a, b) => {
@@ -192,7 +199,7 @@ export function ArtefactsView({
       <div className="flex flex-wrap items-center gap-3">
         <ToolbarSearch
           label="Search artefacts"
-          placeholder="Search by file, record or who added it"
+          placeholder="Search by ID, file, record or who added it"
           value={query}
           onChange={(v) => {
             setQuery(v);
@@ -240,11 +247,11 @@ export function ArtefactsView({
           />
         </div>
       ) : view === "cards" ? (
-        <div className="flex flex-wrap gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
           {rows.map((a) => (
-            <div key={a.id} className="flex flex-col gap-1.5">
-              <ArtefactTile artefact={a} onOpen={() => onOpen(indexOf(a))} />
-              <div className="flex h-7 items-center gap-1">
+            <div key={a.id} className="flex flex-col rounded-lg border border-secondary bg-primary transition-colors duration-100 ease-linear hover:border-primary">
+              <ArtefactTile artefact={a} onOpen={() => onOpen(indexOf(a))} fluid />
+              <div className="flex h-10 items-center gap-1 border-t border-secondary px-3">
                 <Button
                   color="link-color"
                   size="sm"
@@ -261,7 +268,7 @@ export function ArtefactsView({
         </div>
       ) : (
         <TableCard.Root className="flex max-h-[calc(100dvh-16rem)] min-h-48 flex-col">
-          <Table layout="fixed" className="min-w-[1100px]"
+          <Table layout="fixed" className="min-w-[1200px]"
             aria-label="Attachments"
             bodyScrollable
             sortDescriptor={sort}
@@ -271,13 +278,14 @@ export function ArtefactsView({
             }}
           >
             <Table.Header sticky>
-              <Table.Head id="title" label="File" isRowHeader allowsSorting className="w-[21%]" />
-              <Table.Head id="type" label="Type" allowsSorting className="w-[13%]" />
-              <Table.Head id="size" label="Size" className="w-[7%]" />
-              <Table.Head id="recordLabel" label="Attached to" allowsSorting className="w-[16%]" />
-              <Table.Head id="addedBy" label="Added by" allowsSorting className="w-[11%]" />
-              <Table.Head id="created" label="Date" className="w-[9%]" />
-              <Table.Head id="open" label="" className="w-[23%]" />
+              <Table.Head id="objectId" label="Artefact/Object ID" isRowHeader allowsSorting className="w-[20%]" />
+              <Table.Head id="title" label="File" allowsSorting className="w-[20%]" />
+              <Table.Head id="type" label="Type" allowsSorting className="w-[10%]" />
+              <Table.Head id="size" label="Size" className="w-[6%]" />
+              <Table.Head id="recordLabel" label="Attached to" allowsSorting className="w-[15%]" />
+              <Table.Head id="addedBy" label="Added by" allowsSorting className="w-[10%]" />
+              <Table.Head id="created" label="Date" className="w-[8%]" />
+              <Table.Head id="open" label="" className="w-[11%]" />
             </Table.Header>
             <Table.Body items={paged}>
               {(a) => {
@@ -290,11 +298,20 @@ export function ArtefactsView({
                     className="cursor-pointer"
                   >
                     <Table.Cell>
-                      <span className={cx("flex min-w-0 items-center gap-2 text-sm font-medium text-primary", a.review && "opacity-50")}>
+                      <span className={cx("block truncate text-sm font-medium text-primary", a.review && "opacity-50")} title={a.objectId}>
+                        {a.objectId}
+                      </span>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <span className={cx("flex min-w-0 items-center gap-2 text-sm text-secondary", a.review && "opacity-50")}>
                         {createElement(meta.icon, {
                           className: "size-4 shrink-0 text-fg-quaternary",
                         })}
-                        <span className="truncate">{a.title}</span>
+                        <span className="flex min-w-0" title={a.title}>
+                          {/* Cut at the end of the base name, the extension kept so the file type stays visible. */}
+                          <span className="truncate">{a.title.replace(/\.[A-Za-z0-9]{1,5}$/, "")}</span>
+                          <span className="shrink-0">{/\.[A-Za-z0-9]{1,5}$/.exec(a.title)?.[0] ?? ""}</span>
+                        </span>
                       </span>
                     </Table.Cell>
                     <Table.Cell>
@@ -311,7 +328,7 @@ export function ArtefactsView({
                       </span>
                     </Table.Cell>
                     <Table.Cell>
-                      <span className="text-sm text-tertiary">
+                      <span className="block truncate text-sm text-tertiary" title={a.recordLabel}>
                         {a.recordLabel}
                       </span>
                     </Table.Cell>

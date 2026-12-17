@@ -5,16 +5,444 @@ The reasons are the agent's own account, summarised. Backstage rewrites this fil
 
 ## Recurring
 
-- Logs each design decision in a decision file and a sync table as it goes. (seen 31 times)
-- Checks its result in a real browser, including other screens that share the same component. (seen 28 times)
-- Measures pixel positions in the browser before and after a layout change. (seen 14 times)
-- Leaves out unrequested changes that would affect other screens, and says so. (seen 13 times)
-- Applies a change to every screen that shares the field so the forms stay consistent. (seen 8 times)
-- Reuses an existing design system component instead of building a new one. (seen 7 times)
-- Keeps older data and editors working rather than converting them, and flags the gap. (seen 4 times)
-- Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 3 times)
+- Logs each design decision in a decision file and a sync table as it goes. (seen 70 times)
+- Checks its result in a real browser, including other screens that share the same component. (seen 59 times)
+- Leaves out unrequested changes that would affect other screens, and says so. (seen 28 times)
+- Reuses an existing design system component instead of building a new one. (seen 26 times)
+- Measures pixel positions in the browser before and after a layout change. (seen 19 times)
+- Applies a change to every screen that shares the field so the forms stay consistent. (seen 16 times)
+- Keeps older data and editors working rather than converting them, and flags the gap. (seen 7 times)
+- Takes an ambiguous request literally, then flags the odd result and asks if it was meant. (seen 5 times)
 
 ## By request
+
+### 2026-12-17, Restore table pagination to design system version
+
+- Asked: Why did we remove pagination? This is violating the design system now
+- Screens: /pages/dla
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at the shared table component for the prop it had added to hide the pagination footer, named hideNavWhenSinglePage. It also checked a screenshot of the Projects list.
+- Found: Earlier follow-ups had changed the shared design system table so the footer could be hidden when there was only one page. That change was on by default, so it reached all 27 tables.
+- Chose: It restored the full pagination footer on every table and removed the prop. The table component is now identical to its committed version. It logged the revert in the decision file and added a sync row saying not to port that prop.
+- Why: It agreed with the designer. It had changed a shared design system component to suit one screen and then spread that change to every table.
+
+### 2026-12-17, Fix cut-off search box on Explore
+
+- Asked: See the top left search box getting cut off? Please see this and fix.
+- Screens: /pages/observations
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at screenshots, then searched the code for the map pane's minimum height and resize handle. Search terms included mapHeight, minMap, splitter, drag, max-h, clampMapPct, mapPct, and the text "Search the map".
+- Found: The map pane could shrink to 240px when the table was dragged up. The search card (title, search box, area chip) plus the key needs about 275px, so the box got clipped.
+- Chose: It raised the minimum map height from 240px to 280px in the Explore search page. It then pressed the map/table handle to its minimum in the browser and checked the card showed whole.
+- Why: The card needs about 275px, so a 280px floor keeps it fully visible. It said this rests on its measurement, since it did not reproduce the exact case with an area added and the key showing.
+- Did not check: It did not reproduce the designer's exact case, with an area added and the key showing. It said it had measured this but not seen it.
+- Corrected afterwards: An earlier change hid the pagination footer on single-page tables in the shared table component. That broke the design system on all 27 tables. It is now reverted.
+
+### 2026-12-17, Clean up the Projects list footer
+
+- Asked: Needs needs to be cleaned up
+- Screens: /pages/dla
+- Looked up before changing: design system, contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked for the numbered pagination footer component, searching for PaginationNumbered, and checked the component rules file and the table code around the footer.
+- Found: With only one page, the footer showed a disabled Previous button, a disabled Next button and a lone page number 1, next to the rows per page and the count.
+- Chose: It added an opt-in option on the shared numbered pagination footer that hides the page navigation when there is one page. It turned the option on only for the Projects list. The footer now shows just Rows per page and the range count.
+- Why: The buttons and the lone 1 do nothing with a single page. Making the option off by default meant no other table changed. The Datasets, Attachments and reports tables keep their full footer.
+- Did not check: It did not check a Projects list with more than one page, so it did not see the footer when navigation should appear. It also said the component's doc page was not covered.
+
+### 2026-12-17, Align cells in Projects list
+
+- Asked: Cells should be nicely aligned. We ned to fix this.
+- Screens: /pages/dashboard
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked for the Projects list table code, searching for 'Organisation', 'Search ID, name, organisation', 'Table.Head' and 'Table.Cell', and for the column width definitions (COL).
+- Found: The Projects list lives in one shared content file. Its Project, Organisation and Contributor cells wrapped to two lines, so some rows were taller than others. Column widths were set as percentages per breakpoint.
+- Chose: It kept the Project name, Organisation and Contributor cells to one line each, with the full text on hover. It also rebalanced the wide-screen column widths to 9/30/23/13/15/10 and left narrower breakpoints alone.
+- Why: It read 'nicely aligned' as the uneven row heights caused by two-line wrapping. It said so and asked the designer to say if they meant something else, such as vertical alignment inside the cells.
+
+### 2026-12-17, Clean up table, put ID first
+
+- Asked: Let's clean up the design of the table as well - Also, artefact/object id should be column 1.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the Attachments table in the artefacts view defines its columns, and where the object ID lives. It searched for objectId, sort keys, and recordLabel.
+- Found: The table is in the artefacts view. It had the title column first. An object ID field already existed in the data. Search only covered file, record and who added it.
+- Chose: Made Artefact/Object ID column 1 as the row header, with File after it. Tidied the rows: File in regular weight with its extension kept, Attached to on one line with full text on hover, and Go to record no longer clipped. Search now matches the ID and the placeholder says so. It widened the ID column twice after checking screenshots, then logged the change.
+- Why: The designer asked for the ID in column 1 and a cleaner table. It widened the ID column so the longest IDs fit.
+- Did not check: It did not look at the final column widths after the last adjustment. The longest IDs may still cut off at narrower widths than 1440px, with the full ID shown on hover.
+
+### 2026-12-17, Polish the Attachments cards view
+
+- Asked: One more thing - this attachments bit looks very weird and inconsistent. can we please polish this? /refine-prompt.
+- Screens: /pages/flagged-concepts
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at a screenshot of the Attachments section, then searched the artefacts view for "Go to record", grid, Cards, aspect, truncate and line-clamp. It also looked for the ArtefactCard and ArtefactTile components.
+- Found: The Cards view used seven cramped tiles. The tile was a shared ArtefactTile component that also serves the carousel. The "Go to record" link sat outside the card.
+- Chose: It put the cards in a responsive grid and moved the "Go to record" link inside each card. File names show in full where they fit, and longer ones are cut at the end with the extension kept. It added an opt-in fluid option to ArtefactTile so the carousel tile stays the same. It logged a follow-up in the decision file and added a row to the sync table.
+- Why: The cards looked weird and inconsistent because the tiles were cramped. A grid with the link inside each card fixes that. The opt-in fluid option avoids changing the carousel.
+- Did not check: It checked only at 1440px. It did not check narrower widths, even though the new grid is responsive. It did not check the Table view either. It said both gaps in its summary.
+
+### 2026-12-17, Keep file extension visible when truncating
+
+- Asked: still isn't fixed.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: The File column cell on the artefacts list, using searches for "truncate", "File" labels, and the file name "SU1300" from the designer's example. It also looked at the FittedText component.
+- Found: The File column on the artefacts list used a plain end cut that hid the file type. The Datasets File cell had the same issue.
+- Chose: It cut the end of the base name with an ellipsis and kept the extension visible. It applied this to both the artefacts File cell and the Datasets File cell, and logged it as a follow-up in the decision file.
+- Why: A plain end cut hid the file type, so the extension now stays visible. The start of the name is never changed. It said this sits between the designer's last two notes.
+- Did not check: It did not see the fix live on the Flinders artefact itself. It checked the Adelaide Hills Datasets tab instead, and said the Flinders case is untested.
+
+### 2026-12-17, Truncate file names instead of renaming
+
+- Asked: It should truncate not rename.
+- Screens: /pages/project-detail
+- Looked up before changing: contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the shared FittedText component cuts text, using the terms strategy and tail. It wanted a mode that cuts a file name at the end rather than the middle.
+- Found: The words mode only splits on spaces, so file names with no spaces would never cut. The existing file-name mode kept the end and extension, which was not what the designer wanted.
+- Chose: It dropped FittedText in the Datasets File cell and used a plain CSS ellipsis at the end of the name. The full name and any 'and N more' files show on hover. It logged the change in the decision file.
+- Why: It said the words mode splits only on spaces, so file names would never be cut. A plain end ellipsis does what was asked.
+- Did not check: It never saw the ellipsis on screen. No sample file name is long enough to trigger it at 1440px, so the new truncation was not seen working in the browser.
+- Corrected afterwards: The previous plain ellipsis at the end of the name hid the file extension, so the file type could no longer be seen.
+
+### 2026-12-17, Fix the record pager count
+
+- Asked: When I click a record under cleland stringybark it should show 1 of 4 no?
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at a screenshot of the record page and the pager code, with the thing in mind that a record under Cleland Stringybark should read 1 of 4.
+- Found: The pager only counted records of the same kind and type. A site holding a visit, a transect, a quadrat and a trap showed no count, because each was a different type.
+- Chose: It changed the pager to count every record under the same parent, in tree order. It then checked on the Adelaide Hills project that Spring survey 2025 reads 1 of 4 and that the next chevron opens Ridge-top bird transect at 2 of 4. It logged the decision.
+- Why: The designer expected 1 of 4. The old filter by type hid the siblings that sit under the same parent, so the count was wrong for mixed sites.
+
+### 2026-12-17, Project switcher: grey ID beside name
+
+- Asked: No need to add the hyphen between id and name of project. I liked the 60% black (use apt. token from the design system) and the name sitting side by side.
+- Screens: /pages/auth/setup-profile
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the select item styles supporting text, using terms like supporting-text, text-tertiary, text-secondary, labelSuffix and trailingText. It wanted a way to put a grey ID before the name.
+- Found: The select item only had grey supporting text after the label, not before it. The grey tertiary token (gray-600) was already available. In the first render the longest name wrapped to a second line.
+- Chose: Added an optional labelPrefix to the select item, about 9 lines, so the ID shows first in the grey tertiary token with the name beside it and no hyphen. Kept each row on one line and cut long names with an ellipsis. Left the other lists unchanged and logged the decision.
+- Why: The existing component could not put grey text before the name while keeping search by ID working. An opt-in prop kept other lists unaffected. The ellipsis stopped long names from making rows uneven.
+- Did not check: It did not update the component's doc page, so the new prop is not listed there. The agent said so itself.
+
+### 2026-12-17, Project switcher: ID before name
+
+- Asked: Let's make this better: ID first, then name.
+- Screens: /pages/bcm-site
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: The project switcher in the breadcrumb, found by searching for "Search projects" and the ProjectSwitcher component. It also checked how the select item handles supporting text and addons.
+- Found: The switcher listed the name first, then the ID. The contracts already have a pattern for an ID before a name: the ID, a hyphen, then the name, as in "BD-5137 - Flinders Ranges Reptile Atlas".
+- Chose: Rows now read "BD-5039 - Adelaide Hills Bushland Survey". It also sorted the list by ID, since the ID now leads. No component changed. It logged the decision and left the other switchers (nominations, vocabularies, users, roles, permissions, notifications) name first.
+- Why: The contract already defines the hyphen form for an ID before its name. Sorting by ID follows from the ID leading.
+- Corrected afterwards: The previous version joined the ID and name with a hyphen in one plain string. The designer wanted no hyphen, the ID in 60% black, and the name sitting side by side.
+
+### 2026-12-17, Fix header layout with long record names
+
+- Asked: Layout breaks, please fix.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at a screenshot of the broken layout, then searched the record panel and full view for the header row class 'flex flex-wrap items-start justify-between gap-x-4 gap-y-3' and for where the RecordQuickActions component is used.
+- Found: In the panel, a long record name pushed the Add, Edit and ⋯ actions onto their own line. The same header row pattern existed in the full view.
+- Chose: It kept the actions beside the name at the top right and let the name wrap inside its own column. It then moved the shape icon onto the first line of the title, after seeing it sat alone above the wrapped title. It applied this to both the panel and the full view, and logged the decision.
+- Why: The actions don't wrap, so the name should be the part that gives way. The shape icon was floating apart from the title after the first fix, so it went on the title's first line.
+- Did not check: It did not check the project header with a very long name, narrow widths, or a long name on a record with a photo.
+
+### 2026-12-17, Limit record breadcrumbs to three levels
+
+- Asked: Breadcrumbs need to collapse sooner - not more than 3 levels deep.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: Where the breadcrumb folding logic lived. It searched for the fold count and ancestor length in the record panel, and for where the full view passes its fold setting.
+- Found: The path component in the record panel decided how many steps to fold. The full view passed its own fold setting, so both views needed changing.
+- Chose: Show at most three levels: Project, then either the parent or a "…" menu holding every step in between, then the record. It applied this to both the full view and the side panel. The "…" menu keeps the same rows as before.
+- Why: The designer asked that breadcrumbs collapse sooner and never go past three levels deep. The agent applied it in both views so they match.
+- Did not check: It did not check a record one or two steps down, the side panel, or opening the "…" menu from the full view. It only checked an occurrence three steps down in the full view. For deep records the parent now sits behind the "…".
+
+### 2026-12-17, Explain record types on hover in tree
+
+- Asked: My question on this would be - how would i know what is population / individual etc.?
+- Screens: /pages/project-detail
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: Existing definitions of the record types, searching for "population" in the field help, record rules, survey data and shared record shapes files. It also looked for a tooltip component and any existing type hint.
+- Found: Definitions for all five types already existed in the survey data, written in the business's own words. A tooltip component was also available.
+- Chose: Hovering the quiet type text in the tree now shows what the type means. For example, "Population" on an observation shows "Observation-Population: Counts and structure of a group of one species". It reused the existing definitions and wrote nothing new.
+- Why: The definitions already existed in the business's own words, so there was no need to write new ones. It checked the right note text on all five types in the live tree, with no console errors, and type checks, lint and contract checks passed.
+- Did not check: It did not see the note rendered. It did not test touch or keyboard. It said a native hover note is only found by hovering and does not exist on touch.
+
+### 2026-12-17, Calm down the pills in the records tree
+
+- Asked: The pills on the right may get very overwhelming, are there better wasy of doing this?
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at a screenshot of the records tree to see how crowded the pills on the right were. The record does not show search terms.
+- Found: Every row carried a long coloured pill with its type. The pills crowded the names. The shape and colour of each row already say its kind, and the key above the tree explains them with counts.
+- Chose: Occurrences and observations now show their type as quiet text at the right, such as "Population" and "Non-biotic". Only the project, sites and visits keep a pill. Names get more room.
+- Why: It said the shape and colour already show the kind, so the pill repeated that. Quiet text is calmer and gives names space.
+- Did not check: It did not measure the contrast of the new quiet text. The text is small and in the tertiary colour. It said this itself.
+- Corrected afterwards: The previous change moved the type into quiet text at the right. That left the designer unable to tell what words like Population or Individual mean. This request adds the missing explanation.
+
+### 2026-12-17, Turn tree key counts into number pills
+
+- Asked: Number pills, please.
+- Screens: /pages/reports/events-occurrences-observations
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the design system already shows small counts. It searched for "badge" in the tabs component and for the Badge component in the badges file, including BadgeWithDot and BadgeIcon.
+- Found: The tab counts use the small gray Badge from the design system. The designer had to remind it to look at the design system, and it then searched the application tabs file and read how the tab badge is built.
+- Chose: It swapped the plain bold numbers in the tree key for the design system Badge, near-round like the tab counts. It left the "129 records" total as plain text. It logged the decision and added a sync row.
+- Why: The designer asked it to use the design system. The pills reuse Badge with no new component or custom classes. The total stays plain because a pill there would repeat the tab's 129.
+
+### 2026-12-17, Improve the records tree key
+
+- Asked: Can we improve this, please? thank you
+- Screens: /pages/reports/events-occurrences-observations, /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at a screenshot first. Then it searched the records explorer for the record count, KindShapeLegend, the expand and collapse all controls, and ExpandAllToggle. It was checking what sits around the tree and how the key is built.
+- Found: The tree has a key, KindShapeLegend, that shows the shape for each record kind. It is shared and lives in the shared record shapes file. The key showed no numbers. The total of 129 records sits elsewhere, and a search or filter rewrites it as N of M match.
+- Chose: It added an optional counts prop to KindShapeLegend. The key now reads like Event 3, Occurrence 53, Observation 73. The counts follow the search and filter. It kept the 129 records total. It logged the decision and updated the sync file.
+- Why: The key now also tells you what the project holds. Making counts optional means no other place that uses the key changes. The total stays because a filter turns it into N of M match, though it noted this could go.
+
+### 2026-12-17, Use the tree component for hierarchy
+
+- Asked: Brilliant. Next: Let's please bring the tree component here. Thanks.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: Where the records tree used its TreeView, and how its rows were built (TreeView, row label, type tag, row action). It wanted to match those rows in the full record view.
+- Found: The full view had a hand-built list for 'Location in hierarchy'. The records tree already had a real TreeView with shape, name, type tag, connectors and chevrons.
+- Chose: It replaced the hand-built list with the real TreeView, using the same row markup as the records tree. The tree opens down to the current record, which is highlighted like a selected row. The current row has no type tag, and pressing it does nothing. It logged the decision and updated the sync file.
+- Why: The designer asked for the tree component here. The header already says what the current record is, so the tag was dropped. Its first try dimmed the current row and overflowed the narrow card, so it changed that.
+- Did not check: It did not test pressing or folding a step, editing mode, or a very long project name. It checked only one occurrence at 1440 wide.
+
+### 2026-12-17, Move the sibling pager to the path bar
+
+- Asked: Need a better position for this, please.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at a screenshot of the current screen to see where the pager sat. It had in mind a better home for the pager that was floating beside the facts strip.
+- Found: The pager floated loose beside the strip. It was wayfinding, so it fit better with the path bar at the top, next to the full-screen control.
+- Chose: It moved the '1 of 13' pager to the right end of the path bar, beside the full-screen control. It did this in both the full view and the side panel. It logged the decision and added a sync row.
+- Why: The pager is wayfinding, so it belongs in the path bar and not next to the facts strip.
+- Did not check: It did not click the chevrons. It did not check a narrow width. It checked only one occurrence in the full view at 1440 wide.
+
+### 2026-12-17, Declutter the record header
+
+- Asked: This is extremely messy. Let's /emil-design-foundations this bit.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at a screenshot of the messy header. It loaded the emil-design-foundations skill. It searched for the species photo component and the occurrence and flex-wrap header markup it might remove or change.
+- Found: The header had an empty grey photo tile and an eyebrow line above the name. The type showed in more than one place. The pager sat at the far edge, away from the strip.
+- Chose: It removed the empty photo tile and the eyebrow line. The kind's shape now leads the name. The type shows once, in the strip's Type. The pager moved next to the strip. It made the same change in the full view and the side panel. It dropped an unused import and logged the decision.
+- Why: A record header should say its type once. The agent logged this as the rule: a record's header says its type once. It kept the project header's eyebrow because a project has no Type fact.
+- Did not check: It did not re-check the side panel after the change. It also did not check an event, a record with a photo, a new record or editing. It only checked an occurrence in the full view at 1440 wide.
+
+### 2026-12-17, Tidy full record view, add pager
+
+- Asked: The expanded view needs to be tidied up. once done, we'll need to look at a couple of things: 1. if a site, for example, has 3 visits, we should have a little < 1 of 3 >. Clicking on the chevron shoul
+- Screens: /pages/project-detail
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at screenshots of the current full view. Then it searched the record view code for "Location in hierarchy", "Observers", "RecordHeaderMeta", "RecordQuickActions" and "siblings". It also looked for a utility button to use for the chevrons, and for how the tree finds children.
+- Found: It found the full view code with its header, summary rows and hierarchy block. It found an existing utility button it could use for the chevrons. After the first build, it saw the current row in the hierarchy was cut off as "Geni…" because its type tag was long.
+- Chose: It added a small "1 of N" pager with chevrons that steps through records of the same type under the same parent. It moved Add, Edit and the menu to the right of the name, with the ID, Type and Start date strip below. It dropped the type tag on the current hierarchy row. It did not settle point 4, the overall redesign, and asked the designer for a direction.
+- Why: The header already says what the record is, so the tag on the current row was repeating it and causing the cut-off. The pager hides when a record is alone, new or being edited. It left the whole-screen redesign open because it needs a direction from the designer.
+- Did not check: It said it had not yet clicked the chevrons to test stepping between records. The record does not show whether the hierarchy component matches the tree's one or whether all observers are shown, so those are not confirmed here.
+- Corrected afterwards: The previous header was still too busy. It had a grey photo tile, an eyebrow line, and the type repeated. The pager was also too far from the strip.
+
+### 2026-12-17, Make record headers show ID and Type
+
+- Asked: There needs to be a level of consistency, should have id and type = observation
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the header strip differed between record kinds. It looked at a screenshot and the record header meta component for the ID and Type facts.
+- Found: Observations and occurrences showed only an ID. Events showed both ID and Type.
+- Chose: Give every record kind a Type fact in the header strip, worded the same as the tree's tag. It checked the result live on an observation, then logged a decision and a sync row.
+- Why: The designer asked for consistency across records. It reused the tree's tag wording so the two match.
+- Did not check: It did not check an occurrence, a new record's strip or the full view. The eyebrow above the name now repeats the Type, so the same words show twice.
+
+### 2026-12-17, Add Edit button to project header
+
+- Asked: Also, I should be able to edit project from here as well - no?
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: Where a project gets edited today. It searched for terms like edit-project, EditProject, onEditProject, Edit details, startEdit and editingSection, and looked at how the Overview tab opens its card editors.
+- Found: The project header in the records panel only had Add, while a record's header had both. Editing a project happens per section on the Overview tab, through its own Edit details button. The existing add restriction flow already switches tabs and calls into the project tab, so it could be copied.
+- Chose: Add an Edit button beside Add in the project header. It switches to the Overview tab and opens the Overview chapter editor (Project details and Data owner), the same one the chapter's own Edit details button opens.
+- Why: It matches how a record's header works. It reuses the existing editor and the existing tab switch pattern instead of building a new project edit screen.
+- Did not check: It did not test a role that cannot edit a project. It only checked as the registered user, so whether the button hides or disables for other roles is unknown.
+
+### 2026-12-17, Move panel header facts right, actions below
+
+- Asked: Also, metadata sitting on the right and add, edit and three dots sitting below would work better? /mobbin please :)
+- Screens: /pages/project-detail
+- Looked up before changing: contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: Mobbin reference screens for a record detail header with the title on the left, metadata on the right and action buttons below. It also looked in the code for the record actions, the facts strip and the header row.
+- Found: Mobbin had no screen with that exact layout. The common pattern was metadata in a right-hand block with actions in a top bar. In the code, the metadata sat in a separate column under the title row. At 1440 wide, the project's four-fact strip was too wide to fit beside the long project name.
+- Chose: It put the facts strip on the right of the name, with Add, Edit and the three dots beneath it, right-aligned. It used a wrapping row so the right column drops under the title when space runs out. It right-aligned the project header's column too, and accepted the wrap there.
+- Why: The designer's note asked for this arrangement. It took only the structure from Mobbin, not the styling. It judged the wrapped project header acceptable because the project name is simply longer than the record names, which fit fine.
+
+### 2026-12-17, Match path menu type labels to tree badges
+
+- Asked: Needs to be consistent with badges
+- Screens: /pages/project-detail
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the tree draws its type badges, and whether the dropdown item's addon slot could show a Badge. It looked at the Dropdown.Item addon prop and searched for other uses of addon.
+- Found: The tree already had a type tag. Dropdown.Item's addon only accepts a string, so a badge could not go there without changing the component.
+- Chose: It moved the tree's type tag into one shared component, RecordTypeTag, and used it in both the tree and the path menu rows. It passed the row content as children and left Dropdown.Item unchanged. It then logged the decision and the parent sync row.
+- Why: Using one shared tag means the tree and the menu cannot drift apart. Passing children avoided changing a design system component. It first considered widening addon to accept a node, then dropped that once children worked.
+- Did not check: The record cuts off as it says it did not check keyboard use, so that was left unchecked. The visible check was one menu opened on an observation under a visit at 1440 wide.
+
+### 2026-12-17, Clean up the three dot path menu
+
+- Asked: The three dot popup needs to be cleaned up, please look into this
+- Screens: /pages/project-detail
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at a screenshot of the "..." menu in the path bar. It then checked the Dropdown.Item props for an addon or supporting-text slot that could hold a type label. It also had in mind the menu width, placement, indentation by depth, and whether the trigger tooltip should stay.
+- Found: The menu showed only a square icon and a name for each folded step. Its width followed the longest name. The first screenshot scrolled the page, so it captured the popover by its own element. In the final capture the menu sat a little left of the "..." button.
+- Chose: It gave each folded step a shape icon, its name, and its type label on the right, such as "Site" or "Visit". It set the popup to a fixed 288px width. It left the slight left offset alone. It skipped indenting items by depth. It logged the decision.
+- Why: It wanted the menu to match the type labels the tree already uses. It also wanted a width that suits long names. It judged the left offset close enough to leave. It read "the three dot popup" as the path fold menu, since that is the three-dot control in the marked area.
+- Did not check: It did not test keyboard navigation or a very long step name. It also did not touch or look at the record's "More actions" menu, which the designer could have meant.
+- Corrected afterwards: The previous popup showed the type as plain text on the right, such as Site or Visit. That did not match the badges used in the tree.
+
+### 2026-12-17, Fix the inaccurate record breadcrumb
+
+- Asked: So the breadcrumb on the right top - this is weird, can we please make sure it's accurate?
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at the path bar in the record panel, and at the Path component's fold logic (the "…" menu) and the ProjectCrumb. It wanted to know why the path read as wrong and where the "..." came from.
+- Found: The path read "Stringybark Woodland Condition ... > ... > Landform & Soil". The fold menu hid only one step, the site. The project name was cut off at 192px, so it ended in a second "..." that looked like the fold button. The panel had about 805px of room.
+- Chose: It made the path always show the record's parent. Steps above the parent fold into "…" only when there are two or more. It widened the project crumb from 192px to 288px. It checked a site's child and an occurrence under a visit in the browser. They read Project > Site > Record and Project > Site > Visit > Occurrence. It logged the decision.
+- Why: A "…" standing in for a single step is not worth it. The truncation mark and the fold button looked alike, which was confusing. It kept the width change small because the narrow crumb was not the main problem.
+
+### 2026-12-17, Make tree tags name their record kind
+
+- Asked: Also, what's non-biotic? is it a observation or occurrence? how would i know? Think about this from a users' perspective.
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the tree tag for "Non-biotic" could tell a user whether the row is an observation or an occurrence. It checked the badge component's colour options (success, blue) and looked at the tag in the browser.
+- Found: The tag only showed the type, so a user could not tell if "Non-biotic" was an observation or an occurrence. The badge component already had blue and green colours that could carry the difference.
+- Chose: Tags on occurrences and observations now name the kind, for example "Observation-Non-biotic". Observations are blue, to match the triangle shape. Occurrences are green. Events stay "Site" and "Visit" in grey. It logged the decision and added a sync row.
+- Why: The user asked how someone would know what kind of record it is. The agent treated its earlier type-only tag as the ambiguity it had flagged before, and reversed it. Matching the colour to the shape gives a second cue.
+- Did not check: It did not look at occurrence rows (green) or narrow widths. It noted that a long tag will squeeze the name first. The legend was also left as it was.
+
+### 2026-12-17, Handle long names in tree rows
+
+- Asked: What if the names were really long? We can't control that. I think the ids on the right, we need to weigh the viability of whether it's important enough to be there.
+- Screens: /pages/project-detail
+- Looked up before changing: design system
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the tree row component lays out its content, looking at ItemContent, children, action, truncate and flex, so it could see how a long name and a tag share the row.
+- Found: The tree view component and the records explorer page that builds each row. The record does not show the full details of what it found in them.
+- Chose: Cut a long name with an ellipsis, show the full name on hover, keep the type tag always visible, and remove the ID from the row.
+- Why: It said the ID is already in the panel header, the table's first column and the search. So the row does not need it.
+- Did not check: It did not check a flagged row, the add-preview row with a long type, narrow tree widths or touch. It also said you can no longer read a record's ID from the tree row.
+
+### 2026-12-17, Simplify type labels in records tree
+
+- Asked: We'll also need to look at improving labels in general "Event-Site" - similar to BCM is there a better way to show how we show Sites, visits, obs, occurrence?
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the records tree labels each row, such as 'Event-Site', and how the BCM tag shows its kind. It looked for a clearer way to show site, visit, observation and occurrence.
+- Found: The tree showed type as text like 'Event-Site'. The BCM tag already used a small grey tag. The panel eyebrow, breadcrumb and table column also carry the full 'Event-Site' name.
+- Chose: Show each tree row's type as a small grey tag with only the type: Site, Visit, Individual, Project. Keep the full 'Event-Site' name in the panel eyebrow, breadcrumb and table column.
+- Why: It matches the BCM tag style. The row shape already says the kind, so the long label was not needed in the tree. This reverses an earlier 23 Oct decision to show the kind on the row.
+- Did not check: It did not look at occurrence or observation rows, or narrow tree widths. It checked only the project and site rows live.
+
+### 2026-12-17, Fix record edit bar and its copy
+
+- Asked: The edit bar at the bottom falls out of place, we'll need to fix this, also, of course you're editing the entire section, UX copy is poor, can we look into this? Thanks!
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: The sticky bar with 'Editing every section', Cancel and Save changes in the record panel. It searched for that wording and for where the bar is positioned, to see why it looked out of place.
+- Found: The bar was fixed to the window's bottom edge, but the panel ends 11px above that. So the bar overhung the panel's rounded corners. The 'Editing every section' text also told the person nothing, since the whole record is being edited anyway.
+- Chose: It made the bar stick to the bottom of the panel's own scroller. It replaced the left text with 'Unsaved changes', shown only once there are edits. It removed the extra bottom padding that made room for the old fixed bar. It updated the written contract for this pattern and logged the decision.
+- Why: A bar in the panel's scroller sits flush with the panel's bottom edge and stays inside the rounded container. A sticky bar sits in the flow, so it no longer covers content and the padding is not needed. Scope text adds nothing when the whole record is being edited.
+- Did not check: The record shows it considered trying a full view outside the panel, but it only measured the panel case. It also noted that at short window heights the panel could extend below the viewport, and it did not test a short window.
+
+### 2026-12-17, Move visit ID into header metadata boxes
+
+- Asked: Visit ID should also come into the metadata boxes below no? ID, Type, Start date. Thinking if "parent" might be relevant here? I mean, the tree has it and the little breadcrumb also has it. so we'll n
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: It looked at the record header strip and at how the eyebrow, the full view side card, and the project header show the ID, type and parent. It also checked whether anything depended on the eyebrow format with the comma and code.
+- Found: The strip showed type and a parent reference. The ID sat in the eyebrow. The full view side card already shows Type, ID, Date and hierarchy, so the strip repeats some of it. The path bar collapses its middle segments, so the site name can hide behind an ellipsis. Nothing in tests depended on the eyebrow ID.
+- Chose: It made the strip read ID, Type, Start date and removed the ID from the eyebrow. Parent now shows only when a record is being added. The project header strip also leads with its ID, and its eyebrow reads just Project. It did not build a new way to show provenance. It logged the decision and noted that this replaces an earlier request to show parent in saved records.
+- Why: The tree and the path bar already show where a saved record sits, so Parent in the strip repeated them. A new record has no ID yet, so Parent is the only anchor for where it will be filed.
+- Did not check: It did not check the full view in the browser, only with the type check. It also left the ID repeated between the strip and the side card. The collapsed path bar means provenance is only partly visible, and it did not fix that.
+
+### 2026-12-17, Add methodology badge to records tree
+
+- Asked: We'll also need to clean this up as well - can we have a tag if it's a methodology? Like BCM Badge. Maybe we'll need to find a way to better show Project, Site, Visit, Occurrence, Obs in general. I th
+- Screens: /pages/project-detail
+- Looked up before changing: design system, decision log
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: Where a project's methodology comes from, such as the BCM id in the project's methodologies list. It also looked at the tree row code, the Badge component, and an earlier decision about type names like Event-Site.
+- Found: The project's methodology list holds ids like BCM, and the edit store already detects BCM. Tree rows show a name, a grey type label and an ID. The tree is only 38% wide, so a project row cannot fit the title, the type text and a badge together. Badges are heavy uppercase pills, too loud for 129 rows. An earlier decision had settled on full type names like Event-Site.
+- Chose: It added a small methodology badge component. The badge shows in the panel header beside the project name. On the tree's project row it replaces the grey Project text when a methodology exists. A project without one keeps the Project text. It left the type labels for Site, Visit, Occurrence and Observation as they were, and logged the decision.
+- Why: The tree row was too narrow for both, and the first try cut off the badge. Swapping it in for the type text fixed that. It kept type labels as quiet text and used a badge only for methodology. It did not reopen the type-name question because that was already decided. It also dropped a tooltip because a button inside a tree row nests controls.
+
+### 2026-12-16, Pre-select the user's organisation on DLA form
+
+- Asked: Let's also pre-select the organisation the logged in user is part of :)
+- Screens: /pages/dla/new, /proto/lo-fi-screens
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: Where the app stores the signed-in user's organisation. It searched for terms like userOrganisation, currentOrganisation, CURRENT_USER_ORG, org pill, and checked the user management data, the auth pages and the setup-profile page.
+- Found: The app holds no organisation on a registered user's account. The setup-profile page only offers Birds SA and BirdLife as choices. Olivia Wyatt's own earlier requests in the seed data name the South Australian Museum.
+- Chose: A new DLA request opens with the organisation taken from the person's most recently updated request. If they have none, the field stays empty. The field can still be changed. Prefilling does not mark the form as edited, so closing it straight away shows no discard prompt. It also updated the lo-fi frames so the organisation is filled in, and logged a decision.
+- Why: There was no real account organisation to use, so the person's own request history was the best real source in the app's data. It called this a stand-in until the account or sign-up profile stores an organisation.
+
+### 2026-12-16, Merge key contact fields into one picker
+
+- Asked: Can we convert the key contact name and key contact email fields into one. Similar to the organisation search. When the user clicks on this new consolidated field, they should see users that currently
+- Screens: /, /pages/dla/new, /proto/lo-fi-screens
+- Looked up before changing: design system, contracts
+- Loaded automatically: contracts-core.md, contracts-prototyping.md, contracts-build.md, contracts-components.md, contracts-shell.md, contracts-governance.md, CONTEXT.md
+- Looked for: How the organisation search field is built, and where the user list lives. It searched for the key contact fields, the combo box and select item components, the user management data and store, and the trailingText prop for putting the email on the right.
+- Found: The system's seeded users belong to DEW and made-up organisations, so they don't match the partner organisations in the DLA list. Picking a partner like South Australian Museum would show nobody. The species picker already uses a stacked item with trailing text, which can place the email on the right. The popover also closed itself on first open, and it turned out the field sat under the sticky footer, so the earlier clicks hit the footer rather than the field.
+- Chose: It replaced the two inputs with one Key contact combo box. The field stays off until an organisation is chosen. It lists active users from User Management plus people already on a DLA request at that organisation, with the requestor left out. Each row shows the name on the left and the email on the right. After a pick, the email shows as a hint under the field. Saved data keeps the same name and email shape. It also added a new lo-fi frame for the open list, taking the lo-fi page from 103 to 104 screens, and logged a decision.
+- Why: It reused the existing combo box and the species picker's row layout, so no new component was needed. Merging in people from DLA data gives partner organisations someone to pick without adding seed users, which would have needed a store migration nobody asked for. Keeping the saved shape means older requests still work.
+- Did not check: It did not test the sample content switch live, because that control isn't in this edition of the prototype tools bar. It relied on the hook logic for that path instead. It also noted that keyboard focus scrolling could close the popover the same way, and that the organisation field shares this, but it did not test that.
+
+### 2026-12-15, Fix field row that won't collapse
+
+- Asked: Can't collapse accordion when clicking accordion, can you please fix. See video
+- Screens: /pages/project-detail
+- Looked up before changing: none of design system, decision log or contracts
+- Loaded automatically: contracts-core.md, contracts-shell.md, contracts-prototyping.md, contracts-build.md, CONTEXT.md
+- Looked for: It looked at the video frames first. Then it searched for the text "A concept has one comment" and for open, expanded, composer and aria-expanded handling in the field notes code, to find the accordion on each field row.
+- Found: Only rows that already had notes worked as a toggle. When a row was open for writing a first comment, clicking the row did nothing.
+- Chose: It made the row a toggle while its first comment is being written too. Clicking the row now closes the comment box and discards the unsent comment, the same as Cancel. It logged the change in a decision file and a sync row.
+- Why: The row only toggled when notes existed, so the open comment box ignored clicks on the row. It treated that as the cause of the stuck accordion.
+- Did not check: It did not check the fix in a browser. Its browser check failed, and it said Playwright's Chromium isn't installed here. Only type checking and linting passed. It also did not look at other screens that use the same field row, as the record shows no such check.
 
 ### 2026-12-15, List field concept mappings for all record types
 

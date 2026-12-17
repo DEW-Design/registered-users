@@ -897,3 +897,40 @@ Not imported into every session on purpose: read or grep it when a task needs hi
 - [2026-12-14] Parent sync: the type pass is in Biodata main, and the Ported column is stale - `2026-12-14-12-parent-sync-the-type-pass-is-in-biodata-main.md`
 - [2026-12-14] Scientific names are italic, in Aptos Italic, across the webapp - `2026-12-14-13-scientific-names-are-italic-in-aptos-italic-across.md`
 - [2026-12-15] The guest home's search button is the search box's height - `2026-12-15-01-the-guest-home-s-search-button-is-the.md`
+- [2026-12-15] A field row closes its comment composer when its row is clicked - `2026-12-15-02-a-field-row-closes-its-comment-composer-when.md`
+- [2026-12-15] The open comment row closes when its chevron is clicked - `2026-12-15-03-the-open-comment-row-closes-when-its-chevron.md`
+- [2026-12-16] The DLA lo-fi screens: 28 frames for the BRD - `2026-12-16-01-the-dla-lo-fi-screens-28-frames-for.md`
+- [2026-12-16] The DLA key contact is one field, chosen from the people at the organisation - `2026-12-16-02-the-dla-key-contact-is-one-field-chosen.md`
+- [2026-12-16] A new DLA request opens with the person's organisation chosen - `2026-12-16-03-a-new-dla-request-opens-with-the-person.md`
+- [2026-12-17] The project panel header follows the record header: facts as one bordered strip, actions at the right - `2026-12-17-01-the-project-panel-header-follows-the-record-header.md`
+- [2026-12-17] A project's methodology is a tag on the records tree and the panel header - `2026-12-17-02-a-project-s-methodology-is-a-tag-on.md`
+- [2026-12-17] The header strip leads with the ID; the parent leaves a saved record's header - `2026-12-17-03-the-header-strip-leads-with-the-id-the.md`
+- [2026-12-17] The record edit bar sticks to the panel and says only Unsaved changes - `2026-12-17-04-the-record-edit-bar-sticks-to-the-panel.md`
+- [2026-12-17] BCM stands alone; datasets show the methodology they are tagged to - `2026-12-17-05-bcm-stands-alone-datasets-show-the-methodology-they.md`
+- [2026-12-17] A record being added shows in the tree under its parent - `2026-12-17-06-a-record-being-added-shows-in-the-tree.md`
+- [2026-12-17] The records tree shows each row's type as a tag - `2026-12-17-07-the-records-tree-shows-each-row-s-type.md`
+- [2026-12-17] Tree rows cut a long name and drop the ID - `2026-12-17-08-tree-rows-cut-a-long-name-and-drop.md`
+- [2026-12-17] Tree row tags sit at the far right - `2026-12-17-09-tree-row-tags-sit-at-the-far-right.md`
+- [2026-12-17] Tree tags name the kind for occurrences and observations - `2026-12-17-10-tree-tags-name-the-kind-for-occurrences-and.md`
+- [2026-12-17] The panel's path shows the parent and folds only two or more steps - `2026-12-17-11-the-panel-s-path-shows-the-parent-and.md`
+- [2026-12-17] The path's folded-steps menu shows each step's type - `2026-12-17-12-the-path-s-folded-steps-menu-shows-each.md`
+- [2026-12-17] The path menu tags a step's type with the same badge as the tree - `2026-12-17-13-the-path-menu-tags-a-step-s-type.md`
+- [2026-12-17] The panel header puts the facts at the right with the actions beneath - `2026-12-17-14-the-panel-header-puts-the-facts-at-the.md`
+- [2026-12-17] The facts-right header try is reverted - `2026-12-17-15-the-facts-right-header-try-is-reverted.md`
+- [2026-12-17] The project's header in the records panel has an Edit - `2026-12-17-16-the-project-s-header-in-the-records-panel.md`
+- [2026-12-17] Every record's header strip has a Type, not only events - `2026-12-17-17-every-record-s-header-strip-has-a-type.md`
+- [2026-12-17] The full view's header, pager, hierarchy and observers - `2026-12-17-18-the-full-view-s-header-pager-hierarchy-and.md`
+- [2026-12-17] A record's header says its type once and drops the empty photo tile - `2026-12-17-19-a-record-s-header-says-its-type-once.md`
+- [2026-12-17] The sibling pager moves to the path bar - `2026-12-17-20-the-sibling-pager-moves-to-the-path-bar.md`
+- [2026-12-17] Location in hierarchy is the tree component - `2026-12-17-21-location-in-hierarchy-is-the-tree-component.md`
+- [2026-12-17] The tree's key carries the count of each kind - `2026-12-17-22-the-tree-s-key-carries-the-count-of.md`
+- [2026-12-17] The tree key's counts are the design system's number pills - `2026-12-17-23-the-tree-key-s-counts-are-the-design.md`
+- [2026-12-17] Tree tags are quiet for occurrences and observations - `2026-12-17-24-tree-tags-are-quiet-for-occurrences-and-observations.md`
+- [2026-12-17] A tree row's type text says what the type means on hover - `2026-12-17-25-a-tree-row-s-type-text-says-what.md`
+- [2026-12-17] The path is never more than three levels deep - `2026-12-17-26-the-path-is-never-more-than-three-levels.md`
+- [2026-12-17] A long record name no longer breaks the header - `2026-12-17-27-a-long-record-name-no-longer-breaks-the.md`
+- [2026-12-17] The red alert weed badge moves beside the facts strip - `2026-12-17-28-the-red-alert-weed-badge-moves-beside-the.md`
+- [2026-12-17] The project switcher leads with the ID - `2026-12-17-29-the-project-switcher-leads-with-the-id.md`
+- [2026-12-17] Project switcher: grey ID beside the name, no hyphen - `2026-12-17-30-project-switcher-grey-id-beside-the-name-no.md`
+- [2026-12-17] The pager counts every record under the same parent - `2026-12-17-31-the-pager-counts-every-record-under-the-same.md`
+- [2026-12-17] Truncation cuts at a word and keeps the file extension - `2026-12-17-32-truncation-cuts-at-a-word-and-keeps-the.md`
